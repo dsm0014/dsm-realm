@@ -27,7 +27,6 @@ not fixed here: check the installed CLI.
 - [ ] [needs-owner] **Style bible (S):** create the new file `art/STYLE.md` with the fixed look every prompt shares: top-down three-quarter view, one palette of
   about 24 colours, outline weight, light direction, tile size (proposed 32 px), villager height (proposed 24 px), warm
   fantasy-village mood, no text in images. Include the do-not list (no wizards, no castles, no real people or existing characters).
-- [ ] [swarm] **Asset manifest (S, offline):** create the new file `art/manifest.json` as valid JSON listing every asset: `id`, `kind` (tile, villager, prop, icon), `frames`,
   `size`, `prompt` (the part after the shared style prefix), `transparent` (bool), `status` (todo, generated, approved).
   First set, matching the procedural placeholders in the web UI: villagers (farmer, cook, fisherman, town crier, guard, scribe, blacksmith, idle
   at tavern) with work and idle frames; field states (bare, growing, golden, blight); pond, cookpot, quest board, inn, house, mill,
