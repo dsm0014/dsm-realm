@@ -1,0 +1,163 @@
+import json, os, signal, time, unittest
+from realm import executor
+from tests.helpers import Env, FakeProc, cmd
+
+
+class ValidateTests(unittest.TestCase):
+    def setUp(self):
+        self.e = Env()
+        self.cat = executor.load_catalog(self.e.ecfg)
+
+    def tearDown(self):
+        self.e.close()
+
+    def v(self, c, **ov):
+        cfg = dict(self.e.ecfg, **ov)
+        return executor.validate(c, self.cat, cfg)
+
+    def test_good_plan_and_run(self):
+        self.assertTrue(self.v(cmd())[0])
+        self.assertTrue(self.v(cmd(verb="run", confirm=True))[0])
+
+    def test_refusals(self):
+        bad = {
+            "not a dict": ["x"],
+            "unknown verb": cmd(verb="rm"),
+            "shell in task": cmd(task="swarm-example;id"),
+            "traversal in task": cmd(task="../../etc/passwd"),
+            "space in repo": cmd(repo="dsm0014/dsm shai"),
+            "stale": cmd(ts=int(time.time()) - 500),
+            "future": cmd(ts=int(time.time()) + 500),
+            "no ts": cmd(ts=None),
+            "bool ts": cmd(ts=True),
+            "bad id": cmd(id="x"),
+            "repo not allowed": cmd(repo="evil/repo"),
+            "task of another repo": cmd(repo="dsm0014/fishdex", task="swarm-example"),
+            "unknown task": cmd(task="nope"),
+            "run without confirm": cmd(verb="run"),
+            "run confirm string": cmd(verb="run", confirm="true"),
+            "maint repo not allowed": cmd(verb="maint-run", repo="dsm0014/fishdex", task=None, confirm=True),
+            "maint without confirm": cmd(verb="maint-run", repo="dsm0014/dsm-shai", task=None),
+            "cron switch off by default": cmd(verb="maint-suspend", repo=None, task=None),
+        }
+        for label, c in bad.items():
+            with self.subTest(label):
+                self.assertFalse(self.v(c)[0], label)
+
+    def test_empty_allowlist_fails_closed(self):
+        self.assertFalse(self.v(cmd(), swarm_repos=[])[0])
+
+    def test_global_verbs_need_no_repo(self):
+        for verb in ("stop", "pause", "resume"):
+            self.assertTrue(self.v(cmd(verb=verb, repo=None, task=None))[0], verb)
+
+
+class HandleTests(unittest.TestCase):
+    def setUp(self):
+        self.e = Env()
+        self.started = []
+
+        def popen(argv, **kw):
+            self.started.append(argv)
+            return FakeProc(argv)
+        self.runs = []
+
+        def runner(argv, **kw):
+            self.runs.append(argv)
+            return type("R", (), {"returncode": 0})()
+        self.kills = []
+        self.x = executor.Executor(self.e.ecfg, popen=popen, runner=runner, killer=lambda p, s: self.kills.append((p, s)))
+
+    def tearDown(self):
+        self.e.close()
+
+    def result(self, cid="c1-abcdef123456"):
+        return json.load(open("%s/results/%s.json" % (self.e.spool, cid)))
+
+    def test_run_uses_argv_list_and_known_path(self):
+        self.assertEqual(self.x.handle(cmd(verb="run", confirm=True)), "running")
+        argv = self.started[0]
+        self.assertIsInstance(argv, list)
+        self.assertEqual(argv[:2], ["bash", "/x/swarm/run.sh"])
+        self.assertTrue(argv[2].endswith("jobs/swarm-example/task.yaml"))
+        self.assertIn("--run-id", argv)
+        self.assertNotIn("--dry-run", argv)
+        rid = argv[argv.index("--run-id") + 1]
+        self.assertTrue(rid.startswith("swarm-example-"))
+        self.assertLessEqual(len(rid), 64)
+
+    def test_plan_is_dry_run(self):
+        self.x.handle(cmd())
+        self.assertIn("--dry-run", self.started[0])
+
+    def test_second_run_is_busy(self):
+        self.x.handle(cmd(verb="run", confirm=True))
+        self.x.handle(cmd(id="c2-abcdef123456", verb="run", repo="dsm0014/fishdex", task="fishdex-digest", confirm=True))
+        self.assertEqual(self.result("c2-abcdef123456")["state"], "refused")
+        self.assertIn("busy", self.result("c2-abcdef123456")["message"])
+        self.assertEqual(len(self.started), 1)
+
+    def test_busy_when_run_dir_has_no_audit_entry(self):
+        self.e.make_run("20261201T010101", [{"id": "s1", "deps": []}])
+        self.x.handle(cmd(verb="run", confirm=True))
+        self.assertEqual(self.result()["state"], "refused")
+
+    def test_plan_allowed_while_busy(self):
+        self.e.make_run("20261201T010101", [{"id": "s1", "deps": []}])
+        self.assertEqual(self.x.handle(cmd()), "running")
+
+    def test_stop_signals_tracked_children(self):
+        self.x.handle(cmd(verb="run", confirm=True))
+        self.x.handle(cmd(id="c3-abcdef123456", verb="stop", repo=None, task=None))
+        self.assertEqual(self.kills, [(4242, signal.SIGTERM)])
+
+    def test_pause_resume_call_hermes(self):
+        self.x.handle(cmd(verb="pause", repo=None, task=None))
+        self.x.handle(cmd(id="c4-abcdef123456", verb="resume", repo=None, task=None))
+        self.assertEqual(self.runs[0][:2], ["hermes", "pause"])
+        self.assertEqual(self.runs[1], ["hermes", "resume"])
+
+    def test_maint_run_args(self):
+        self.x.handle(cmd(verb="maint-run", task=None, confirm=True))
+        self.assertEqual(self.started[0], ["bash", "/x/maint/run.sh", "--manual", "--repo", "dsm0014/dsm-shai", "--confirm"])
+
+    def test_refused_command_starts_nothing(self):
+        self.x.handle(cmd(repo="evil/repo"))
+        self.assertEqual(self.started, [])
+        self.assertEqual(self.result()["state"], "refused")
+
+    def test_garbage_does_not_raise(self):
+        for junk in (None, [], "x", {"id": 5}, {"id": "../../etc/x1234567"}):
+            self.assertIsNone(self.x.handle(junk))
+
+    def test_tick_processes_spool_once_and_publishes(self):
+        os.makedirs(self.e.spool + "/commands", exist_ok=True)
+        json.dump(cmd(), open(self.e.spool + "/commands/c1-abcdef123456.json", "w"))
+        self.x.tick()
+        self.x.tick()
+        self.assertEqual(len(self.started), 1)
+        self.assertTrue(os.path.exists(self.e.spool + "/catalog.json"))
+        self.assertTrue(os.path.exists(self.e.spool + "/heartbeat.json"))
+
+    def test_tick_refuses_id_mismatch(self):
+        os.makedirs(self.e.spool + "/commands", exist_ok=True)
+        json.dump(cmd(id="c9-zzzzzzzzzzzz"), open(self.e.spool + "/commands/c1-abcdef123456.json", "w"))
+        self.x.tick()
+        self.assertEqual(self.started, [])
+        self.assertEqual(self.result()["state"], "refused")
+
+    def test_reap_updates_result(self):
+        self.x.handle(cmd(verb="run", confirm=True))
+        self.x.children["c1-abcdef123456"][0].rc = 0
+        self.x.reap()
+        self.assertEqual(self.result()["state"], "done")
+        self.assertIn("run_id", self.result())
+
+    def test_catalog_has_modes_and_tasks(self):
+        cat = executor.load_catalog(self.e.ecfg)
+        self.assertEqual(cat["maint_modes"]["dsm0014/dsm-shai"], "merge-and-run")
+        self.assertIn(("swarm-example", "dsm0014/dsm-shai"), [(t["name"], t["repo"]) for t in cat["tasks"]])
+
+
+if __name__ == "__main__":
+    unittest.main()

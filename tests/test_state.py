@@ -1,0 +1,108 @@
+import json, os, time, unittest
+from realm import state
+from tests.helpers import Env
+
+STEPS = [{"id": "s1", "title": "a", "tag": "normal", "deps": []}, {"id": "s2", "title": "b", "tag": "normal", "deps": []},
+         {"id": "s3", "title": "c", "tag": "normal", "deps": []}, {"id": "merge", "title": "m", "tag": "hard", "deps": ["s1", "s2", "s3"]}]
+
+
+class WorldTests(unittest.TestCase):
+    def setUp(self):
+        self.e = Env()
+
+    def tearDown(self):
+        self.e.close()
+
+    def world(self):
+        return state.build_world(self.e.scfg)
+
+    def repo(self, w, name):
+        return next(r for r in w["repos"] if r["repo"] == name)
+
+    def test_unknown_when_nothing_published(self):
+        w = self.world()
+        self.assertTrue(any("catalog" in x for x in w["global"]["source_errors"]))
+        self.assertTrue(any("executor" in x for x in w["global"]["source_errors"]))
+        self.assertIsNone(w["global"]["gpu"]["vram_used_mb"])
+        self.assertFalse(w["global"]["executor"]["alive"])
+
+    def test_catalog_builds_villages_per_repo(self):
+        self.e.publish_catalog()
+        w = self.world()
+        self.assertEqual({r["repo"] for r in w["repos"]}, {"dsm0014/dsm-shai", "dsm0014/dsm-realm", "dsm0014/fishdex"})
+        self.assertEqual({t["name"] for t in self.repo(w, "dsm0014/dsm-shai")["tasks"]}, {"swarm-example", "swarm-repo-work"})
+        self.assertEqual(self.repo(w, "dsm0014/dsm-shai")["maintainer"]["mode"], "merge-and-run")
+
+    def test_recent_maps_task_to_repo_and_orders_newest_first(self):
+        self.e.publish_catalog()
+        r = self.repo(self.world(), "dsm0014/dsm-shai")
+        self.assertEqual(r["recent"][0]["task"], "maintainer")
+        self.assertIn("swarm-example", [x["task"] for x in r["recent"]])
+        self.assertEqual(self.repo(self.world(), "dsm0014/fishdex")["recent"][0]["status"], "capped")
+
+    def test_running_run_and_slot_caps(self):
+        self.e.publish_catalog()
+        self.e.make_run("swarm-example-20261201T010101", STEPS, done=["s1"])
+        w = self.world()
+        run = self.repo(w, "dsm0014/dsm-shai")["running"]
+        self.assertEqual(run["task"], "swarm-example")
+        st = {s["id"]: s["state"] for s in run["steps"]}
+        self.assertEqual(st["s1"], "passed")
+        self.assertEqual(st["merge"], "queued")
+        self.assertLessEqual(sum(1 for s in run["steps"] if s["state"] == "running" and s["worker"] == "chat"), 2)
+        self.assertLessEqual(w["global"]["local_slots"]["in_use"], 2)
+
+    def test_cap_never_exceeded_with_many_ready_steps(self):
+        steps = [{"id": "s%d" % i, "title": "x", "tag": "normal", "deps": []} for i in range(8)]
+        self.e.publish_catalog()
+        self.e.make_run("swarm-example-20261201T010102", steps)
+        run = self.repo(self.world(), "dsm0014/dsm-shai")["running"]
+        self.assertEqual(sum(1 for s in run["steps"] if s["state"] == "running"), 2)
+
+    def test_finished_stale_and_planless_runs_are_not_running(self):
+        self.e.publish_catalog()
+        self.e.make_run("20261120T030000", STEPS)  # has an audit entry in the demo history
+        self.e.make_run("swarm-example-old", STEPS, age=7200)  # stale
+        os.makedirs(self.e.state_dir + "/runs/noplan")
+        w = self.world()
+        self.assertTrue(all(r["running"] is None for r in w["repos"]))
+
+    def test_unattributable_run_goes_to_unassigned(self):
+        self.e.publish_catalog()
+        self.e.make_run("20269999T000000", STEPS)
+        w = self.world()
+        self.assertEqual(w["repos"][-1]["repo"], "unassigned")
+        self.assertIsNotNone(w["repos"][-1]["running"])
+
+    def test_kill_switches(self):
+        os.makedirs(self.e.data + "/maintainer", exist_ok=True)
+        open(self.e.data + "/ESTOP", "w").close()
+        open(self.e.data + "/claude-haiku/disabled", "w").close()
+        g = self.world()["global"]
+        self.assertTrue(g["paused"])
+        self.assertEqual(set(g["kill_switches"]), {"estop", "haiku-disabled"})
+
+    def test_haiku_gauge_and_missing_file_is_zero(self):
+        self.assertEqual(self.world()["global"]["haiku"], {"used_today": 37, "daily_cap": 200})
+        os.remove(self.e.data + "/claude-haiku/calls-" + time.strftime("%Y-%m-%d"))
+        self.assertEqual(self.world()["global"]["haiku"]["used_today"], 0)
+
+    def test_prometheus_down_is_unknown_not_error(self):
+        cfg = dict(self.e.scfg, prom_url="http://127.0.0.1:9", prom_timeout=0.3)
+        g = state.build_world(cfg)["global"]
+        self.assertIsNone(g["gpu"]["vram_used_mb"])
+        self.assertTrue(any(x.startswith("prometheus") for x in g["source_errors"]))
+
+    def test_torn_and_bad_audit_lines_are_skipped(self):
+        with open(self.e.state_dir + "/audit.jsonl", "a") as f:
+            f.write("not json\n{\"task\": \"swarm-example\", \"stat")
+        self.e.publish_catalog()
+        self.assertTrue(self.world()["repos"])
+
+    def test_snapshot_is_json_serialisable(self):
+        self.e.publish_catalog()
+        json.dumps(self.world())
+
+
+if __name__ == "__main__":
+    unittest.main()

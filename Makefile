@@ -1,0 +1,16 @@
+.PHONY: help test demo check image
+help: ## List targets
+	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
+
+test: ## Offline tests (no cluster, no network)
+	python3 -W error::ResourceWarning -m unittest discover -s tests -t .
+
+demo: ## Playground with fake swarm + real executor at http://127.0.0.1:8080 (token: demo)
+	python3 -m realm demo 8080
+
+check: ## Syntax check python and js
+	python3 -m compileall -q realm tests
+	@for f in web/*.js; do node --check $$f 2>/dev/null || echo "node not available or syntax error in $$f"; done
+
+image: ## Build the container image (tag realm:dev)
+	docker build -t realm:dev .

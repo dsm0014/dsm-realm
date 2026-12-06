@@ -1,0 +1,48 @@
+import json, os, shutil, tempfile, time
+from realm import demo, executor, state
+
+
+class Env:
+    """A temp swarm environment (demo.build) with configs for the executor and state builder."""
+    def __init__(self, **ov):
+        self.root = tempfile.mkdtemp(prefix="realm-test-")
+        self.data, self.jobs = demo.build(self.root)
+        self.spool = self.data + "/realm"
+        self.state_dir = self.data + "/swarm"
+        base = {"jobs": self.jobs, "spool": self.spool, "state": self.state_dir,
+                "swarm_repos": ["dsm0014/dsm-shai", "dsm0014/dsm-realm", "dsm0014/fishdex"],
+                "maint_repos": ["dsm0014/dsm-shai"], "swarm_run": "/x/swarm/run.sh", "maint_run": "/x/maint/run.sh"}
+        base.update(ov)
+        self.ecfg = executor.config(base)
+        self.scfg = state.config({"state": self.state_dir, "haiku_state": self.data + "/claude-haiku", "data": self.data, "spool": self.spool})
+
+    def publish_catalog(self):
+        executor.write_json(self.spool + "/catalog.json", executor.load_catalog(self.ecfg))
+
+    def make_run(self, rid, steps, done=(), age=0):
+        d = "%s/runs/%s" % (self.state_dir, rid)
+        os.makedirs(d + "/steps", exist_ok=True)
+        json.dump({"steps": steps}, open(d + "/plan.json", "w"))
+        for s in done:
+            open("%s/steps/%s.out" % (d, s), "w").write("x")
+        if age:
+            t = time.time() - age
+            os.utime(d, (t, t))
+        return d
+
+    def close(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+
+def cmd(**kw):
+    c = {"id": "c1-abcdef123456", "ts": int(time.time()), "verb": "plan", "repo": "dsm0014/dsm-shai", "task": "swarm-example"}
+    c.update(kw)
+    return {k: v for k, v in c.items() if v is not None}
+
+
+class FakeProc:
+    def __init__(self, argv, rc=None):
+        self.argv, self.rc, self.pid = argv, rc, 4242
+
+    def poll(self):
+        return self.rc

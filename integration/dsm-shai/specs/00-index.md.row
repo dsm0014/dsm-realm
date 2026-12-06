@@ -1,0 +1,1 @@
+| 17 | [Realm (dsm-realm View and Command Path)](./17-realm.md) | PLANNED | Not started. The app lives in dsm0014/dsm-realm; open: image digest, realm-exec patch, Prometheus allow rule in deploy/istio/policies, the live checks, and the open items in the spec |

@@ -1,0 +1,84 @@
+# dsm-realm contract
+
+The realm is a **read-mostly** view of a dsm-shai swarm. Every figure on screen comes from a file or metric; a missing
+source is `null` / `"unknown"` and the UI draws it as unknown (a covered well, a fogged field), never as a guess.
+
+## Inputs (read-only mounts in the pod)
+
+| Source | Path (env) | Used for |
+|---|---|---|
+| swarm audit | `$SWARM_STATE/audit.jsonl` (default `/opt/data/swarm`) | recent outcomes per task; maintainer `run`/`merge`/`close` events carry `repo` |
+| run dirs | `$SWARM_STATE/runs/<run-id>/plan.json`, `steps/<id>.out` | the quest board: step graph, verified steps |
+| kill switches | `$SWARM_STATE/disabled`, `$HAIKU_STATE/disabled`, `$DATA/ESTOP` | portcullis / curfew bell |
+| Haiku cap | `$HAIKU_STATE/calls-YYYY-MM-DD`, `$REALM_HAIKU_DAILY_CAP` (default 200) | granary gauge |
+| catalog | `$REALM_SPOOL/catalog.json` (written by the executor) | tasks per repo, allowlists, maintainer modes |
+| Prometheus (optional) | `$REALM_PROM_URL` | GPU VRAM (mill water level), maintainer CronJob suspend |
+
+A run is **running** only if its dir has `plan.json`, no audit entry carries its `run_id`, and the dir was touched within
+`$REALM_RUN_FRESH_SECONDS` (default 3600). Otherwise it is not shown as running.
+A task's repo comes from the catalog (`repo:` in `task.yaml`); audit lines without a repo and an unknown task map to the
+pseudo-repo `unassigned`.
+
+## World snapshot (`GET /api/world`, and SSE event `world`, same JSON)
+
+```json
+{
+  "ts": 1790000000,
+  "global": {
+    "paused": false,
+    "kill_switches": ["haiku-disabled"],
+    "haiku": {"used_today": 9, "daily_cap": 200},
+    "local_slots": {"in_use": 1, "cap": 2},
+    "haiku_slots": {"in_use": 0, "cap": 2},
+    "gpu": {"vram_used_mb": null, "vram_total_mb": null},
+    "source_errors": ["prometheus: unreachable"]
+  },
+  "repos": [{
+    "repo": "dsm0014/dsm-shai",
+    "allowed": true,
+    "maintainer": {"mode": "merge-and-run", "suspended": null, "last_ts": 1790000000, "last_status": "ok"},
+    "running": {"task": "swarm-example", "run_id": "...", "started_ts": 1790000000,
+                "steps": [{"id": "s0", "title": "summarise a.md", "tag": "normal", "worker": "chat",
+                           "state": "queued|running|passed", "deps": []}]},
+    "recent": [{"ts": 1, "task": "swarm-example", "run_id": "...", "status": "ok|failed|capped|skipped",
+                "reason": "", "chat_calls": 7, "haiku_calls": 2, "seconds": 120, "dry_run": false, "pr_url": null}],
+    "tasks": [{"name": "swarm-example", "kind": "swarm"}]
+  }],
+  "commands": {"recent": [{"id": "...", "verb": "run", "repo": "...", "task": "...", "state": "queued|running|done|refused|failed", "message": ""}]}
+}
+```
+Step `state`: `passed` if `steps/<id>.out` exists; else `running` if all deps passed and (local+haiku in use > count of
+running so far); else `queued`. When it cannot be told, `running` is not claimed: first unmet-dependency-free step
+without output is `running` only if the run is running; others `queued`. `worker` = `haiku` when `tag == "hard"`, else `chat`.
+
+## HTTP API (`realm/server.py`, stdlib)
+
+- `GET /` static UI from `web/`
+- `GET /api/world` snapshot; `GET /api/events` SSE (`event: world`, sends on change, keep-alive comment every 15 s)
+- `GET /api/health`
+- `POST /api/command` body `{"verb","repo","task"?,"confirm"?}` header `X-Realm-Token: <token>`; returns `{"id","state"}` (202)
+  or `{"error"}` (400/403/409/429). Writes one JSON file into the spool; the **server never executes anything**.
+- Token: `$REALM_TOKEN` (required for commands; if unset commands are refused 403). `GET /api/session` returns
+  `{"commands_enabled": bool}`; the UI asks for the token once and keeps it in memory only.
+
+## Commands (verbs; the only vocabulary the executor accepts)
+
+| verb | needs | spends Haiku | executor action (same scripts as `make swarm-*`) |
+|---|---|---|---|
+| `plan` | repo, task | no | `swarm.py <task.yaml> --dry-run` |
+| `run` | repo, task, `confirm:true` | yes | `swarm.py <task.yaml>` in the background, one at a time (see below) |
+| `stop` | none | no | SIGTERM `swarm.py` |
+| `maint-run` | repo, `confirm:true` | yes | `maintain.py --manual --repo <repo>` |
+| `maint-suspend` / `maint-resume` | none | no | refused by the executor unless `$REALM_ALLOW_CRON_SWITCH=1` (needs kube API; v2) |
+| `pause` / `resume` | none | no | `hermes pause` / `hermes resume` |
+
+Executor rules (fail closed): verb in the table; `task` must be a catalog task whose `repo` equals the command's repo;
+the repo must be in `SWARM_ALLOWED_REPOS` (and `MAINT_ALLOWED_REPOS` for `maint-run`); names match `^[A-Za-z0-9._/-]{1,100}$`;
+commands older than `$REALM_COMMAND_TTL` (default 120 s) are refused as stale; spending verbs need `confirm:true`;
+**only one swarm run at a time across all repos** (the local 2-slot cap is enforced per scheduler process, so the realm does
+not start a second concurrent swarm; refused with `busy`); a command id is processed once.
+
+## Spool (`$REALM_SPOOL`, default `/opt/data/realm`)
+
+`commands/<id>.json` (written by the server), `results/<id>.json` (written by the executor: `state`, `message`, `ts`),
+`catalog.json` (written by the executor every tick). The server mounts only this directory read-write; everything else is read-only.

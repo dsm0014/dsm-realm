@@ -1,0 +1,305 @@
+"""Build the world snapshot (see docs/contract.md) from read-only swarm state. Standard library only.
+
+Rule: a value we cannot prove is None / absent, never a guess. Every reader swallows I/O errors and records them in
+`global.source_errors` so the UI can fog the affected part instead of showing stale or invented state."""
+import datetime, json, os, re, time, urllib.parse, urllib.request
+
+UNASSIGNED = "unassigned"
+RECENT_PER_REPO = 8
+AUDIT_TAIL_BYTES = 1_000_000
+
+
+def config(overrides=None):
+    e = os.environ.get
+    data = e("HERMES_HOME", "/opt/data")
+    c = {
+        "state": e("SWARM_STATE", os.path.join(data, "swarm")),
+        "haiku_state": e("CLAUDE_HAIKU_STATE", os.path.join(data, "claude-haiku")),
+        "data": data,
+        "spool": e("REALM_SPOOL", os.path.join(data, "realm")),
+        "haiku_cap": int(e("REALM_HAIKU_DAILY_CAP") or e("CLAUDE_HAIKU_DAILY_CALLS") or 200),
+        "local_cap": int(e("REALM_LOCAL_SLOTS", "2")),
+        "haiku_slot_cap": int(e("SWARM_HAIKU_PARALLEL", "2")),
+        "fresh": int(e("REALM_RUN_FRESH_SECONDS", "3600")),
+        "heartbeat_max_age": 30,
+        "prom_url": e("REALM_PROM_URL", ""),
+        "prom_timeout": 2.0,
+        "maint_cronjob": e("REALM_MAINT_CRONJOB", "repo-maintainer"),
+    }
+    c.update(overrides or {})
+    return c
+
+
+# ---- readers -------------------------------------------------------------------------------------------------------
+def read_json(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def tail_jsonl(path, nbytes=AUDIT_TAIL_BYTES):
+    """Last ~nbytes of a JSONL file as dicts; a torn first line and bad lines are skipped."""
+    out = []
+    with open(path, "rb") as f:
+        f.seek(0, os.SEEK_END)
+        size = f.tell()
+        f.seek(max(0, size - nbytes))
+        raw = f.read()
+    lines = raw.split(b"\n")
+    if size > nbytes:
+        lines = lines[1:]
+    for ln in lines:
+        try:
+            obj = json.loads(ln)
+        except ValueError:
+            continue
+        if isinstance(obj, dict):
+            out.append(obj)
+    return out
+
+
+def haiku_used_today(cfg):
+    day = datetime.date.today().isoformat()
+    try:
+        with open(os.path.join(cfg["haiku_state"], "calls-" + day)) as f:
+            return int(f.read().strip() or 0)
+    except FileNotFoundError:
+        return 0  # no file means no call today (the wrapper creates it on the first call)
+
+
+def prom_query(cfg, q):
+    url = cfg["prom_url"].rstrip("/") + "/api/v1/query?" + urllib.parse.urlencode({"query": q})
+    with urllib.request.urlopen(url, timeout=cfg["prom_timeout"]) as r:  # noqa: S310 (fixed, configured internal URL)
+        body = json.load(r)
+    res = body.get("data", {}).get("result", [])
+    return float(res[0]["value"][1]) if res else None
+
+
+# ---- derived pieces ------------------------------------------------------------------------------------------------
+def repo_for_entry(e, task_repo):
+    if isinstance(e.get("repo"), str):
+        return e["repo"]
+    return task_repo.get(e.get("task"), UNASSIGNED)
+
+
+def entry_to_recent(e):
+    ev = e.get("event")
+    if ev == "merge":
+        task, status, reason = "maintainer", "ok", "merged PR #%s" % e.get("pr", "?")
+    elif ev == "close":
+        task, status, reason = "maintainer", "failed", "closed PR #%s" % e.get("pr", "?")
+    elif ev == "run":
+        task, status, reason = "maintainer", e.get("status", "unknown"), e.get("reason", "")
+    elif ev:
+        task, status, reason = "maintainer", "skipped", str(ev)
+    else:
+        task, status, reason = e.get("task", "?"), e.get("status", "unknown"), e.get("reason", "")
+    if status not in ("ok", "failed", "capped", "skipped"):
+        status = "skipped"
+    return {"ts": e.get("ts"), "task": task, "run_id": e.get("run_id"), "status": status, "reason": str(reason)[:160],
+            "chat_calls": e.get("chat_calls"), "haiku_calls": e.get("haiku_calls"), "seconds": e.get("seconds"),
+            "dry_run": bool(e.get("dry_run")), "pr_url": e.get("pr_url")}
+
+
+def find_runs(cfg, audit, catalog, now):
+    """Runs that are provably in progress, newest first. Returns (runs, errors)."""
+    runs_dir = os.path.join(cfg["state"], "runs")
+    done = {e.get("run_id") for e in audit if e.get("run_id")}
+    names = [t["name"] for t in catalog.get("tasks", [])]
+    out = []
+    try:
+        ids = os.listdir(runs_dir)
+    except FileNotFoundError:
+        return [], []
+    except OSError as e:
+        return [], ["runs: %s" % type(e).__name__]
+    for rid in ids:
+        d = os.path.join(runs_dir, rid)
+        plan_path = os.path.join(d, "plan.json")
+        try:
+            if rid in done or not os.path.isfile(plan_path):
+                continue
+            if now - os.stat(d).st_mtime > cfg["fresh"]:
+                continue
+            plan = read_json(plan_path)
+            steps_in = plan.get("steps") if isinstance(plan, dict) else None
+            if not isinstance(steps_in, list):
+                continue
+            passed = {s["id"] for s in steps_in if isinstance(s, dict) and os.path.isfile(os.path.join(d, "steps", str(s.get("id")) + ".out"))}
+            steps = []
+            for s in steps_in:
+                if not isinstance(s, dict) or not isinstance(s.get("id"), str):
+                    continue
+                deps = [x for x in (s.get("deps") or []) if isinstance(x, str)]
+                if s["id"] in passed:
+                    st = "passed"
+                elif all(x in passed for x in deps):
+                    st = "running"
+                else:
+                    st = "queued"
+                steps.append({"id": s["id"], "title": str(s.get("title", s["id"]))[:80], "tag": s.get("tag", "normal"),
+                              "worker": "haiku" if s.get("tag") == "hard" else "chat", "state": st, "deps": deps})
+            # task: the run id convention `<task>-[plan-]<timestamp>` set by the executor; otherwise unknown
+            task = next((n for n in sorted(names, key=len, reverse=True) if rid.startswith(n + "-")), None)
+            out.append({"task": task, "run_id": rid, "started_ts": int(os.stat(plan_path).st_mtime), "steps": steps,
+                        "dry_run": "-plan-" in rid})
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    out.sort(key=lambda r: r["started_ts"], reverse=True)
+    return out, []
+
+
+def cap_slots(steps, local_cap, haiku_cap):
+    """Mark at most `cap` steps per worker as running (the scheduler never exceeds them); the rest are queued.
+    Returns (local_in_use, haiku_in_use)."""
+    used = {"chat": 0, "haiku": 0}
+    caps = {"chat": local_cap, "haiku": haiku_cap}
+    for s in steps:
+        if s["state"] == "running":
+            if used[s["worker"]] < caps[s["worker"]]:
+                used[s["worker"]] += 1
+            else:
+                s["state"] = "queued"
+    return used["chat"], used["haiku"]
+
+
+def command_log(cfg, now, limit=12):
+    cmds, results = {}, {}
+    for sub, bucket in (("commands", cmds), ("results", results)):
+        d = os.path.join(cfg["spool"], sub)
+        try:
+            for n in os.listdir(d):
+                if n.endswith(".json"):
+                    try:
+                        bucket[n[:-5]] = read_json(os.path.join(d, n))
+                    except (OSError, ValueError):
+                        pass
+        except OSError:
+            pass
+    rows = []
+    for cid, c in cmds.items():
+        r = results.get(cid) or {}
+        rows.append({"id": cid, "verb": c.get("verb"), "repo": c.get("repo"), "task": c.get("task"), "ts": c.get("ts"),
+                     "state": r.get("state", "queued"), "message": r.get("message", "")})
+    rows.sort(key=lambda x: x.get("ts") or 0, reverse=True)
+    return rows[:limit]
+
+
+def maint_modes(catalog):
+    return catalog.get("maint_modes") or {}
+
+
+def build_world(cfg=None, now=None):
+    cfg = cfg or config()
+    now = time.time() if now is None else now
+    errors = []
+
+    catalog = {}
+    try:
+        catalog = read_json(os.path.join(cfg["spool"], "catalog.json"))
+    except FileNotFoundError:
+        errors.append("catalog: executor has not published one")
+    except (OSError, ValueError):
+        errors.append("catalog: unreadable")
+    task_repo = {t["name"]: t["repo"] for t in catalog.get("tasks", []) if "name" in t and "repo" in t}
+
+    audit = []
+    try:
+        audit = tail_jsonl(os.path.join(cfg["state"], "audit.jsonl"))
+    except FileNotFoundError:
+        pass  # no runs yet is a normal state
+    except OSError:
+        errors.append("audit: unreadable")
+
+    runs, rerr = find_runs(cfg, audit, catalog, now)
+    errors += rerr
+
+    allowed = set(catalog.get("swarm_repos") or [])
+    repos = {}
+
+    def repo_obj(name):
+        if name not in repos:
+            repos[name] = {"repo": name, "allowed": name in allowed, "maintainer": None, "running": None, "recent": [], "tasks": []}
+        return repos[name]
+
+    for name in sorted(allowed):
+        repo_obj(name)
+    for t in catalog.get("tasks", []):
+        repo_obj(t["repo"])["tasks"].append({"name": t["name"], "kind": t.get("kind", "swarm")})
+
+    modes = maint_modes(catalog)
+    for e in audit:
+        r = repo_obj(repo_for_entry(e, task_repo))
+        if e.get("event") == "run":
+            r["maintainer"] = {"mode": modes.get(r["repo"]), "suspended": None, "last_ts": e.get("ts"), "last_status": e.get("status")}
+        r["recent"].append(entry_to_recent(e))
+    for name, mode in modes.items():
+        r = repo_obj(name)
+        if r["maintainer"] is None:
+            r["maintainer"] = {"mode": mode, "suspended": None, "last_ts": None, "last_status": None}
+        else:
+            r["maintainer"]["mode"] = mode
+    for r in repos.values():
+        r["recent"] = r["recent"][-RECENT_PER_REPO:][::-1]
+
+    local_in = haiku_in = 0
+    for run in runs:
+        repo = task_repo.get(run["task"], UNASSIGNED)
+        if run["task"] is None and len(repos) == 1:
+            repo = next(iter(repos))
+        li, hi = cap_slots(run["steps"], cfg["local_cap"], cfg["haiku_slot_cap"])
+        local_in, haiku_in = local_in + li, haiku_in + hi
+        target = repo_obj(repo)
+        if target["running"] is None:  # one swarm at a time is the rule; a second fresh run dir is shown only as the newest
+            target["running"] = run
+
+    gpu = {"vram_used_mb": None, "vram_total_mb": None}
+    if cfg["prom_url"]:
+        try:
+            gpu["vram_used_mb"] = prom_query(cfg, "max(gpu_memory_used_mib)")
+            gpu["vram_total_mb"] = prom_query(cfg, "max(gpu_memory_total_mib)")
+            sus = prom_query(cfg, 'max(kube_cronjob_spec_suspend{cronjob="%s"})' % cfg["maint_cronjob"])
+            if sus is not None:
+                for r in repos.values():
+                    if r["maintainer"] is not None:
+                        r["maintainer"]["suspended"] = bool(sus)
+        except Exception as e:  # network, JSON, HTTP: all mean "unknown"
+            errors.append("prometheus: %s" % type(e).__name__)
+
+    switches = []
+    for name, path in (("swarm-disabled", os.path.join(cfg["state"], "disabled")),
+                       ("haiku-disabled", os.path.join(cfg["haiku_state"], "disabled")),
+                       ("maintainer-disabled", os.path.join(cfg["data"], "maintainer", "disabled")),
+                       ("estop", os.path.join(cfg["data"], "ESTOP"))):
+        if os.path.exists(path):
+            switches.append(name)
+
+    hb = None
+    try:
+        hb = read_json(os.path.join(cfg["spool"], "heartbeat.json")).get("ts")
+    except (OSError, ValueError):
+        pass
+    executor_alive = isinstance(hb, (int, float)) and now - hb < cfg["heartbeat_max_age"]
+    if not executor_alive:
+        errors.append("executor: no recent heartbeat (commands will not run)")
+
+    try:
+        used = haiku_used_today(cfg)
+    except (OSError, ValueError):
+        used = None
+        errors.append("haiku calls: unreadable")
+
+    return {
+        "ts": int(now),
+        "global": {
+            "paused": "estop" in switches,
+            "kill_switches": switches,
+            "haiku": {"used_today": used, "daily_cap": cfg["haiku_cap"]},
+            "local_slots": {"in_use": local_in, "cap": cfg["local_cap"]},
+            "haiku_slots": {"in_use": haiku_in, "cap": cfg["haiku_slot_cap"]},
+            "gpu": gpu,
+            "executor": {"alive": executor_alive, "ts": hb},
+            "source_errors": errors,
+        },
+        "repos": sorted(repos.values(), key=lambda r: (r["repo"] == UNASSIGNED, r["repo"])),
+        "commands": {"recent": command_log(cfg, now)},
+    }
