@@ -24,7 +24,7 @@ not fixed here: check the installed CLI.
   small image into a scratch directory. Record in `art/SPIKE.md`: CLI version, whether a real PNG is written headlessly and its path, how
   to pin the model, how long one image takes, what it consumed, any limit message. If headless output does not work, the generator falls back to
   a guided manual step (below). Everything else in this section depends on this result.
-- [ ] [swarm] **Style bible (S):** create the new file `art/STYLE.md` with the fixed look every prompt shares: top-down three-quarter view, one palette of
+- [ ] [needs-owner] **Style bible (S):** create the new file `art/STYLE.md` with the fixed look every prompt shares: top-down three-quarter view, one palette of
   about 24 colours, outline weight, light direction, tile size (proposed 32 px), villager height (proposed 24 px), warm
   fantasy-village mood, no text in images. Include the do-not list (no wizards, no castles, no real people or existing characters).
 - [ ] [swarm] **Asset manifest (S, offline):** create the new file `art/manifest.json` as valid JSON listing every asset: `id`, `kind` (tile, villager, prop, icon), `frames`,
