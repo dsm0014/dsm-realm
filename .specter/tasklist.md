@@ -32,7 +32,6 @@ not fixed here: check the installed CLI.
   First set, matching the procedural placeholders in the web UI: villagers (farmer, cook, fisherman, town crier, guard, scribe, blacksmith, idle
   at tavern) with work and idle frames; field states (bare, growing, golden, blight); pond, cookpot, quest board, inn, house, mill,
   granary, river, gate and portcullis, curfew bell, scroll icons (ok, failed, capped, skipped), sealed letter.
-- [ ] [swarm] **Development guide (S, offline):** create the new file `docs/development.md`: how to run the tests (`make test`) and the playground (`make demo`, token demo), the layout (realm, web, tests, integration, docs), and the rules: Python standard library only, no build step, no model calls, the picture never asserts state the harness cannot prove (unknown means fog), the app works with no art, and new behaviour needs an offline test. Relative links only, to files that exist.
 - [ ] [needs-owner] **Generator tool (M, offline):** `tools/genart.py`, standard library only. A backend interface with one implementation, `codex`:
   it runs `codex exec` as a subprocess (argument list, never a shell string) in a scratch directory with the narrowest sandbox that works,
   a prompt built from the style prefix plus the asset prompt, a per-image timeout, and collects the resulting PNG into `art/raw/<id>.png`.
