@@ -33,12 +33,12 @@ class WorldTests(unittest.TestCase):
         self.assertEqual({t["name"] for t in self.repo(w, "dsm0014/dsm-shai")["tasks"]}, {"swarm-example", "swarm-repo-work"})
         self.assertEqual(self.repo(w, "dsm0014/dsm-shai")["maintainer"]["mode"], "merge-and-run")
 
-    def test_recent_maps_task_to_repo_and_orders_newest_first(self):
+    def test_recent_maps_task_to_repo_and_orders_newest_last(self):
         self.e.publish_catalog()
         r = self.repo(self.world(), "dsm0014/dsm-shai")
-        self.assertEqual(r["recent"][0]["task"], "maintainer")
+        self.assertEqual(r["recent"][-1]["task"], "maintainer")
         self.assertIn("swarm-example", [x["task"] for x in r["recent"]])
-        self.assertEqual(self.repo(self.world(), "dsm0014/fishdex")["recent"][0]["status"], "capped")
+        self.assertEqual(self.repo(self.world(), "dsm0014/fishdex")["recent"][-1]["status"], "capped")
 
     def test_running_run_and_slot_caps(self):
         self.e.publish_catalog()

@@ -161,3 +161,11 @@ class HandleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IntegrationCopyTests(unittest.TestCase):
+    def test_dsm_shai_copy_matches_source(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        a = open(os.path.join(root, "realm", "executor.py")).read()
+        b = open(os.path.join(root, "integration", "dsm-shai", "deploy", "hermes", "jobs", "realm", "executor.py")).read()
+        self.assertEqual(a, b, "re-copy realm/executor.py into integration/dsm-shai/deploy/hermes/jobs/realm/")

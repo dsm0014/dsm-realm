@@ -180,8 +180,8 @@ def command_log(cfg, now, limit=12):
         r = results.get(cid) or {}
         rows.append({"id": cid, "verb": c.get("verb"), "repo": c.get("repo"), "task": c.get("task"), "ts": c.get("ts"),
                      "state": r.get("state", "queued"), "message": r.get("message", "")})
-    rows.sort(key=lambda x: x.get("ts") or 0, reverse=True)
-    return rows[:limit]
+    rows.sort(key=lambda x: x.get("ts") or 0)
+    return rows[-limit:]  # oldest first, newest last
 
 
 def maint_modes(catalog):
@@ -239,7 +239,7 @@ def build_world(cfg=None, now=None):
         else:
             r["maintainer"]["mode"] = mode
     for r in repos.values():
-        r["recent"] = r["recent"][-RECENT_PER_REPO:][::-1]
+        r["recent"] = r["recent"][-RECENT_PER_REPO:]  # oldest first, newest last
 
     local_in = haiku_in = 0
     for run in runs:

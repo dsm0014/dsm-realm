@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dsm-realm</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>dsm-realm</h1>
+  <span id="conn" class="badge connecting" role="status" aria-live="polite">connecting</span>
+  <div class="global-btns" role="group" aria-label="Global controls">
+    <button id="btn-pause" type="button" disabled>Pause</button>
+    <button id="btn-stop" type="button" disabled aria-label="Stop the running swarm">Stop</button>
+  </div>
+  <form id="auth" class="auth" hidden autocomplete="off">
+    <label for="token-input">Command token</label>
+    <input id="token-input" type="password" autocomplete="off" spellcheck="false">
+    <button type="submit">Unlock commands</button>
+  </form>
+  <button id="btn-lock" type="button" hidden>Lock commands</button>
+  <span id="asof" class="asof"></span>
+</header>
+<p id="cmd-note" class="note" hidden></p>
+<nav id="roster" class="roster" aria-label="Villages"></nav>
+<main class="layout">
+  <section id="stage" class="stage" aria-label="Kingdom map">
+    <canvas id="map" role="img" aria-label="Map of the kingdom: villages, the mill on the river and the granary. Use the village list above for keyboard access."></canvas>
+    <div id="tip" class="tip" role="tooltip" hidden></div>
+  </section>
+  <aside id="panel" class="panel" aria-label="Village details">
+    <button id="panel-toggle" type="button" class="panel-toggle" aria-expanded="true" aria-controls="panel-body">Village details</button>
+    <div id="panel-body" aria-live="polite"></div>
+  </aside>
+</main>
+<footer class="log" aria-label="Command log">
+  <h2>Commands</h2>
+  <ol id="log"></ol>
+</footer>
+<script src="art.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

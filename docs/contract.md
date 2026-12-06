@@ -47,9 +47,13 @@ pseudo-repo `unassigned`.
   "commands": {"recent": [{"id": "...", "verb": "run", "repo": "...", "task": "...", "state": "queued|running|done|refused|failed", "message": ""}]}
 }
 ```
-Step `state`: `passed` if `steps/<id>.out` exists; else `running` if all deps passed and (local+haiku in use > count of
-running so far); else `queued`. When it cannot be told, `running` is not claimed: first unmet-dependency-free step
-without output is `running` only if the run is running; others `queued`. `worker` = `haiku` when `tag == "hard"`, else `chat`.
+Step `state` is **inferred** (the swarm does not publish live step state): `passed` if `steps/<id>.out` exists; `running` if all
+dependencies passed, up to the slot caps per worker (2 local, `SWARM_HAIKU_PARALLEL` Haiku); otherwise `queued`.
+`worker` = `haiku` when `tag == "hard"`, else `chat`. The run's task comes from the run-id convention `<task>-[plan-]<timestamp>`
+(set by the executor), else `null` and the run shows under `unassigned`.
+
+`repos[].recent` and `commands.recent` are ordered **oldest first, newest last**. `running: null` means idle; an absent `running` key means unknown (fog).
+`global.executor` = `{"alive": bool, "ts": heartbeat}`; the executor publishes a heartbeat every tick and the server marks it dead after 30 s.
 
 ## HTTP API (`realm/server.py`, stdlib)
 
