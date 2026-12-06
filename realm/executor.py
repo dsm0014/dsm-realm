@@ -190,8 +190,9 @@ def fresh_unfinished_runs(cfg, now):
 
 
 class Executor:
-    def __init__(self, cfg=None, popen=subprocess.Popen, runner=subprocess.run, killer=os.kill):
+    def __init__(self, cfg=None, popen=subprocess.Popen, runner=subprocess.run, killer=os.kill, pids=None):
         self.cfg = cfg or config()
+        self.pids = pids or swarm_pids  # injectable so tests do not depend on host processes
         self.popen, self.runner, self.killer = popen, runner, killer
         self.children = {}  # command id -> (Popen, task)
 
@@ -208,7 +209,7 @@ class Executor:
             return "a swarm started from the realm is still running"
         if fresh_unfinished_runs(self.cfg, now):
             return "a swarm run is in progress (run dir has no audit entry yet)"
-        if swarm_pids():
+        if self.pids():
             return "a swarm process is running"
         return ""
 
@@ -264,7 +265,7 @@ class Executor:
         return "running"
 
     def do_stop(self, cid, cmd, entry, now):
-        pids = set(swarm_pids())
+        pids = set(self.pids())
         for c, _ in self.children.values():
             if c.poll() is None:
                 pids.add(c.pid)

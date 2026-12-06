@@ -66,7 +66,7 @@ class HandleTests(unittest.TestCase):
             self.runs.append(argv)
             return type("R", (), {"returncode": 0})()
         self.kills = []
-        self.x = executor.Executor(self.e.ecfg, popen=popen, runner=runner, killer=lambda p, s: self.kills.append((p, s)))
+        self.x = executor.Executor(self.e.ecfg, popen=popen, runner=runner, killer=lambda p, s: self.kills.append((p, s)), pids=lambda: [])
 
     def tearDown(self):
         self.e.close()
