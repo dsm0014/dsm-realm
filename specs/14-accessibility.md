@@ -1,0 +1,41 @@
+# Spec 14 — Accessibility
+
+**Status:** IN PROGRESS (landmarks, a labelled canvas, live regions and button labels exist; keyboard access to the map, a text view and the checks are open)
+
+## Purpose
+
+Everything the picture says must be available without seeing the canvas, without a mouse and without colour or motion. The roster and panel already give much of this in text; this spec closes the rest.
+
+## Behavior
+
+**Structure**
+- Landmarks: header with global controls (`role=group`), a navigation for villages (`#roster`), the map (`#stage`, `#map` with `role=img` and a label), the details panel (`aside`, live region) and the command log (`footer`). The connection badge is a polite status.
+- The document language is set; the page title carries the live state ("dsm-realm: 1 running").
+
+**Text equivalents**
+- A **"List view"** toggle replaces the canvas with a table: one row per village (name, state, running task and step counts, last run status, maintainer mode and last pass) and the shared stations (slots in use, Haiku calls left, GPU memory, kill switches, executor state), each value with "unknown" spelled out. It is the same data as the snapshot and is never behind the canvas.
+- The canvas label summarises the world in one sentence and updates with it.
+
+**Keyboard**
+- Tab reaches the roster chips, the header controls, the map, the panel and its buttons, in reading order. The map is focusable; arrow keys move a visible focus ring between villages and stations, Enter selects, Escape clears the selection, and the tooltip text is shown for the focused item and announced.
+- Every action available with the mouse is available with the keyboard. The token field is reachable and the form submits with Enter.
+
+**Announcements**
+- A polite live region announces changes: a run starting, finishing with its status, the realm becoming halted, the executor going offline, a command's result. At most one announcement per second; identical consecutive announcements are dropped.
+
+**Perception**
+- Text contrast at least 4.5:1 and graphical elements at least 3:1 against their background.
+- Colour is never the only carrier of a state (spec 05): each has a shape, a stamp or a word.
+- Reduced motion is honoured (spec 09). The page works at 200% zoom without losing content or controls.
+- A disabled button exposes its reason through `aria-describedby`.
+
+## Acceptance Criteria
+
+- [x] Landmarks, a labelled map, a polite connection status and a live details panel are present (read from `web/index.html`, 2026-12-06).
+- [ ] The List view shows every snapshot field for villages and stations with "unknown" spelled out (a test compares it with a full snapshot).
+- [ ] Arrow keys, Enter and Escape operate the map; the focused item's text is announced.
+- [ ] Every mouse action has a keyboard equivalent (a checklist and a Node test of the key handlers).
+- [ ] The live region announces the listed changes at most once a second and drops duplicates.
+- [ ] Contrast ratios meet 4.5:1 for text and 3:1 for graphics on the palette (a script computes them from the CSS variables and `art.COL`).
+- [ ] The page is usable at 200% zoom and a disabled button's reason is exposed.
+- [ ] An automated axe-style audit of the page has no serious findings (run in headless Chrome by `tools/`, spec 18).

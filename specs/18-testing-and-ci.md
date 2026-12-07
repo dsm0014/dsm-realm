@@ -1,0 +1,34 @@
+# Spec 18 — Testing and CI
+
+**Status:** IN PROGRESS (48 offline tests run by `make test` and by the maintainer on every pull request head; visual tests, contract and consistency checks are open)
+
+## Purpose
+
+Keep the realm changeable by an autonomous swarm and by the owner with confidence: every behaviour that matters has an offline test, every pull request is tested the same way, and the screen itself is checked, not only the code behind it.
+
+## Behavior
+
+**Layers**
+- **Unit and contract tests** (`python3 -m unittest`, no network, temporary directories, under 60 seconds in total): the state builder, the server, the executor, plus a contract test that builds a full snapshot and checks every field documented in `docs/contract.md`.
+- **Browser logic tests under Node** (`tests/test_art_sprites.py` today, and one test module per pure function once the frontend is modular, spec 19): sprite requests and fallbacks, the loader, board layout, replay state, tooltip text, the List view, key handlers. Skipped, not failed, when `node` is absent.
+- **Packer tests** with synthetic sheets, skipped without Pillow (spec 06).
+- **Consistency checks** (`make check`): no third-party imports (spec 01), every file under `web/` and `realm/` at most 24000 characters (spec 19), every sprite id used in `web/art.js` is in `art/manifest.json` (spec 07), every spec's index row matches its Status line and a DONE spec has no unchecked box, the executor copy matches dsm-shai's.
+- **Visual tests** (`make visual`, local only because they need Chrome): drive headless Chrome over the demo scenarios (spec 21) at 1400 x 900, 768 x 1024 and 390 x 844, write screenshots under `tests/visual/out/` and compare them with the committed baselines in `tests/visual/baseline/` with a small tolerance; a difference writes a side-by-side image. `make screenshots` refreshes `docs/screenshots/`.
+
+**CI**
+- The repository has no hosted CI. The dsm-shai repo maintainer runs `make test` on a fresh clone of every pull request head, so `make test` must run in the pod: no Chrome, no Pillow, no network. `make visual` and the packer tests are the owner's.
+- A pull request that touches `web/` attaches the visual output it was checked with when the owner ran it; the maintainer does not need it.
+
+**Rules**
+- A test that needs an external service uses a fake; no test calls an image API, a model or the network.
+- A failing test is never skipped to make a build pass; a skip names its reason and the condition.
+
+## Acceptance Criteria
+
+- [x] `make test` runs the offline suite and passes (48 tests, 2026-12-06), and the maintainer runs it on each pull request head.
+- [x] Node tests cover the sprite requests, fallbacks and loader (`tests/test_art_sprites.py`).
+- [ ] A contract test fails when a field documented in `docs/contract.md` is missing from a built snapshot, or the reverse.
+- [ ] `make check` includes the no-third-party, file-size, sprite-id, spec-consistency and executor-copy checks.
+- [ ] `make visual` renders the demo scenarios at three sizes and fails on a difference above tolerance, writing a side-by-side image.
+- [ ] `make screenshots` refreshes `docs/screenshots/` from the demo scenarios.
+- [ ] The full offline suite runs in under 60 seconds in the Hermes pod.

@@ -1,0 +1,41 @@
+# Spec 04 — Kingdom Map (layout, interaction, panels)
+
+**Status:** IN PROGRESS (built and shown on 2026-12-06; open: sprite scale and spacing, large-fleet behaviour, the details panel and log checks)
+
+## Purpose
+
+Specify the map screen: where villages and shared stations sit, what can be selected, what each panel shows and how the screen reacts to the world snapshot. What each picture element means is spec 05; how it is drawn is specs 06 to 11.
+
+## Behavior
+
+**Map**
+- One canvas (`#map`) in a stage that scales to its width. Logical size 1000 x 700 map units; a village is 200 x 150 units.
+- One village per repository. The first 8 repositories stand on an ellipse (centre 500, 340; radii 370 and 215), the first at the top, in the order of the snapshot. Further repositories are hamlet houses, 96 x 40 units, in a row at y = 646, nine to a row.
+- Shared stations sit in the middle: the mill (local model slots and GPU), the granary (Haiku daily cap) and the river across the map (GPU memory). Dashed roads join each village to the mill and granary.
+- A village that is not `allowed` is drawn closed (the portcullis, no fields); unknown data is fogged (spec 05).
+- The animation clock redraws every frame while the page is visible and the realm is not halted; a halted realm draws still frames, and a hidden tab draws nothing (spec 20).
+
+**Interaction**
+- Hovering a village, step, station, scroll or banner shows a tooltip in words (what it is, its state, how old the data is, and "inferred" for step state).
+- Clicking a village, hamlet or roster chip selects it. The selection is shown by a gold edge and the details panel fills in. Selection survives a snapshot refresh and clears when the repo disappears.
+- The roster (`#roster`) lists every repository with a status word ("running", "idle", "refused") and selects on click, so the map is never the only way in.
+
+**Header and commands**
+- Header: connection badge (`live`, `polling`, `demo`, `connecting`, `disconnected`), Pause and Stop (disabled until commands are unlocked and the state is known), the token form, "Lock commands", and the snapshot time.
+- The details panel shows the selected village: the running task and its steps, the last runs with status, calls and PR links, the maintainer mode and last pass, and the buttons `plan`, `run`, `maint-run` for each catalog task. Buttons are disabled when commands are locked, the executor is dead, or the state needed is unknown, and say why.
+- The command log (`#log`) lists the latest commands with state and message, newest last.
+
+**Connection**
+- Server-sent events by default; polling every few seconds when SSE fails; `?demo=1` runs the client-side sample world with commands off (spec 21).
+
+## Acceptance Criteria
+
+- [x] Three villages on the ellipse with the mill and granary in the middle, and the roster, panel and log present (screenshot 2026-12-06, `docs/screenshots/live-idle.png`).
+- [x] A running village shows its quest board, fields, cauldrons, pond and scrolls (screenshot 2026-12-06, `docs/screenshots/demo-running-village.png`).
+- [x] A closed village shows the portcullis; an unknown river is a fogged band with a "?" (screenshot 2026-12-06, `docs/screenshots/demo-full.png`).
+- [ ] Sprites and spacing: no sprite overlaps its neighbour (cooks stand clear of the next cauldron, the hoeing farmer clear of the field), and the village area is used, not mostly empty. See spec 07.
+- [ ] More than 8 repositories: the extra repositories appear as hamlet houses, selectable from the map and from the roster, with no overlap at 20 and 50 repositories.
+- [ ] Every tooltip names its state in words, says "inferred" for step state and shows the data's age; a test walks the hit regions of a full snapshot.
+- [ ] Selection survives a snapshot refresh and clears when the repo disappears.
+- [ ] Buttons are disabled with a stated reason in each of: commands locked, executor dead, state unknown, swarm busy.
+- [ ] The connection badge shows each of its five states and the page recovers from an SSE drop to polling and back.
