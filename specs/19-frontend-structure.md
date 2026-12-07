@@ -1,6 +1,6 @@
 # Spec 19 — Frontend Structure
 
-**Status:** IN PROGRESS (first step done 2026-12-06: no file is over 24000 characters; the split used plain scripts, not yet ES modules: `web/format.js`, `tooltips.js`, `layout.js`, `scenery.js`, `village.js`, `parts.js` came out of `app.js` and `art.js`; `app.js` is 23.9 KB, `art.js` 20.4 KB, and the `js/` layout and ES modules below are still the target)
+**Status:** IN PROGRESS (first step done 2026-12-06: no file is over 24000 characters; the split used plain scripts, not yet ES modules: `web/format.js`, `tooltips.js`, `layout.js`, `scenery.js`, `village.js`, `parts.js` came out of `app.js` and `art.js`; `app.js` is 19.5 KB (the details panel builder moved to `panel.js`), `art.js` 20.4 KB, and the `js/` layout and ES modules below are still the target)
 
 ## Purpose
 
@@ -39,7 +39,7 @@ web/
 
 ## Acceptance Criteria
 
-- [x] Every file under `web/` and `realm/` is at most 24000 characters (`tools/check_repo.py`, run by `make check` and `make test`; `app.js` has 95 characters of room, so the next change to it must move code out first).
+- [x] Every file under `web/` and `realm/` is at most 24000 characters (`tools/check_repo.py`, run by `make check` and `make test`; `app.js` has about 4.5 KB of room after `panel.js`).
 - [ ] The listed modules exist, `index.html` loads one module entry point, and no inline script remains.
 - [ ] The pure modules import under Node and have tests (layout, board layout, replay, tooltips, list view, key handlers).
 - [x] The visual baselines are identical before and after the split (six scenarios rendered before and after with `tools/screenshots.py` and compared with `tools/pngdiff.py`: two byte-identical, four differ only in one footer pixel row, the same row that varies between two renders of unchanged code; the details panel was checked by eye with `?select=`, not by a baseline).

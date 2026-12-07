@@ -4,7 +4,7 @@ Chrome; `make test` never runs this). Standard library only.
 
   python3 tools/visual.py [--update] [--scenarios a,b] [--sizes 1400x900,768x1024,390x844]
 
-Renders into tests/visual/out/ at device scale 1, compares each image with tests/visual/baseline/ using tools/pngdiff.py
+Renders four scenarios, plus the running scenario with the details panel open and in the List view, into tests/visual/out/ at device scale 1, compares each image with tests/visual/baseline/ using tools/pngdiff.py
 (channel tolerance 8, at most 0.02% of pixels different), and on a difference writes `<name>-diff.png` (baseline | new | changed
 pixels in red). --update replaces the baselines with the new renders. Exit 1 on any difference or missing baseline or render.
 """
@@ -16,6 +16,8 @@ sys.path.insert(0, HERE)
 import pngdiff, screenshots
 
 SCENARIOS = ["running", "halted", "unknown", "many"]
+# Extra views of the running scenario: (file prefix, query string). They cover the details panel and the List view.
+VIEWS = [("panel", "select=demo/alpha"), ("list", "view=list")]
 SIZES = ["1400x900", "768x1024", "390x844"]
 MAX_DIFFERENT = 0.0002
 BASE = os.path.join(ROOT, "tests", "visual", "baseline")
@@ -29,13 +31,16 @@ def main(argv):
     sizes = opts.get("--sizes", ",".join(SIZES)).split(",")
     os.makedirs(OUT, exist_ok=True)
     bad = 0
+    names = []                                       # (file name, scenario, extra query)
     for size in sizes:
         rc = screenshots.main(["--out", OUT, "--scenarios", ",".join(scenarios), "--size", size, "--scale", "1", "--name", "%s-" + size])
-        if rc:
-            bad += 1
+        bad += 1 if rc else 0
+        for prefix, query in VIEWS:
+            rc = screenshots.main(["--out", OUT, "--scenarios", "running", "--size", size, "--scale", "1", "--query", query, "--name", prefix + "-" + size])
+            bad += 1 if rc else 0
     for size in sizes:
-        for name in scenarios:
-            fn = "%s-%s.png" % (name, size)
+        for name in scenarios + [v[0] for v in VIEWS]:
+            fn = ("%s-%s.png" % (name, size)) if name in scenarios else ("%s-%s-running.png" % (name, size))
             new, base = os.path.join(OUT, fn), os.path.join(BASE, fn)
             if not os.path.exists(new):
                 print("%s: not rendered" % fn)
