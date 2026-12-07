@@ -1,4 +1,4 @@
-.PHONY: help test demo check image art-check screenshots visual visual-update layout perf
+.PHONY: help test demo check image art-check screenshots visual visual-update layout perf smoke
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
 
@@ -35,3 +35,6 @@ layout: ## Check no horizontal scroll and 44 px touch targets in real Chrome (ne
 
 perf: ## Draw-time benchmark in real Chrome against the spec 20 budgets (needs Chrome)
 	python3 tools/perf_check.py
+
+smoke: ## Build the image, start it, check /api/health and the page, stop it (needs Docker; run before a release)
+	python3 tools/image_smoke.py

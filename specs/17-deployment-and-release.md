@@ -28,7 +28,7 @@ Describe how the realm gets from this repository into the dsm-shai cluster and h
 
 - [x] The executor copy in dsm-shai matches this repository's executor (`test_dsm_shai_copy_matches_source`).
 - [x] The image installs nothing and runs a non-root user (`Dockerfile`).
-- [ ] `make image` builds and the container starts, answers `/api/health` and serves `/` (a script run before each release).
+- [ ] `make image` builds and the container starts, answers `/api/health` and serves `/` (a script run before each release). The script exists: `tools/image_smoke.py` (`make smoke`) builds, starts the container with the port on the loopback only, checks `/api/health`, the page, the security headers and `/api/session`, and always stops what it started; `tests/test_image_smoke.py` covers it against a real realm server with a fake `docker`. It has never run against real Docker: Docker Desktop was hung on 2026-12-06, so this stays open until the owner runs `make smoke`.
 - [x] The snapshot carries `version`, and the UI refuses an unknown version with a visible message (`SNAPSHOT_VERSION` in `realm/state.py`, `test_snapshot_carries_its_contract_version`, `Health.versionProblem` in `tests/test_health.py`; also fed a version 2 snapshot to the real page in headless Chrome 2026-12-06: it showed the mismatch message and drew no villages, then drew normally again on a version 1 snapshot). A snapshot with no `version` is drawn (an older server). The executor does not carry the version yet: only the snapshot is versioned.
 - [ ] `docs/operations.md` exists with rollout, rollback, token rotation, kill switch and screenshot refresh.
 - [ ] The rollout tasks in dsm-shai's task list are done and dsm-shai spec 17's live checks pass.
