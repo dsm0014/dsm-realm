@@ -26,7 +26,7 @@ var Demo = (function () {
           allowed: true,
           maintainer: { mode: 'merge-and-run', suspended: null, last_ts: now - 600, last_status: 'ok' },
           running: {
-            task: 'swarm-example', run_id: 'demo-run-2', started_ts: now - 300,
+            task: 'swarm-example', run_id: 'demo-run-2', started_ts: now - 300, dry_run: false,
             steps: [
               { id: 's0', title: 'summarise a.md', tag: 'normal', worker: 'chat', state: 'passed', deps: [] },
               { id: 's1', title: 'summarise b.md', tag: 'normal', worker: 'chat', state: 'passed', deps: [] },

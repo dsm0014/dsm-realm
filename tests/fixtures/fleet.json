@@ -122,6 +122,7 @@
    ],
    "repo": "demo/repo-00",
    "running": {
+    "dry_run": false,
     "run_id": "demo-run-2",
     "started_ts": 1789999700,
     "steps": [
