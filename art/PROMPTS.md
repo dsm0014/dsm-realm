@@ -68,3 +68,14 @@ The owner generates the sprite sheets with ChatGPT image generation, then crops 
 > Cells 21-24: a dark red-grey FAILURE puff of smoke with a small spark, four frames.
 > Cells 25-27: concentric sound WAVES from a ringing bell, three frames of increasing size.
 > Cell 28: a hand-drawn SELECTION RING, a pale gold ellipse drawn on the ground as seen from above at a three-quarter angle; cell 29: a soft blue RUNNING GLOW ring of the same shape; cell 30: leave empty magenta.
+
+## What came out of the first run (2026-12-06)
+
+The image model kept the style and the reading order but not the exact grid, so `tools/pack_atlas.py` finds each sprite by connected components and names it from the layout, not from fixed cells. Differences from the prompts above, all handled by the packer:
+
+- Stations: the notice board and the three notes share one row with the cauldron frames (the packer reads them in order).
+- Terrain: 12 road tiles instead of 15 (road_end_n, road_end_e and road_end_w, and one T orientation, are derived by rotating a tile that exists) and 3 river bends plus an S-curve (`river_wiggle`) and a pool (`river_mouth`); 7 fog tiles instead of 3 (all kept as frames of `fog`); the river_bend_ne and river_bend_nw tiles are derived.
+- Icons: `bell_waves` has 4 frames instead of 3.
+- Villagers, farm and icons matched the prompts.
+
+To change a sheet, regenerate it, save it over the file in your sheets folder and run `python3 tools/pack_atlas.py --sheets <folder>` (needs Pillow). The packer stops with a message when a sheet has the wrong number of sprites.

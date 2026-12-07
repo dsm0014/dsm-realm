@@ -709,6 +709,7 @@
   /* ---------- start-up ---------- */
 
   function start() {
+    if (window.atlas) atlas.load('assets/atlas.png', 'assets/atlas.json');  // sprites; every draw falls back to the procedural art until it loads
     canvas = $('map');
     ctx = canvas.getContext('2d');
     stage = $('stage');
