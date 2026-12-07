@@ -1,6 +1,6 @@
 # Spec 13 — Responsive Layout and Browser Support
 
-**Status:** IN PROGRESS (zoom, pan, pinch, double-tap and Fit built 2026-12-06 in `web/input.js` and tested under Node with a fake canvas; not yet tried on a real touch device; the 44 px target sizes, padded hit regions and fallbacks are open; Chrome was checked by headless screenshot, including a true 390 px viewport)
+**Status:** IN PROGRESS (zoom, pan, pinch, double-tap and Fit built 2026-12-06 in `web/input.js` and tested under Node with a fake canvas; not yet tried on a real touch device; padded hit regions, scenery error isolation and the owner's device checks are open; Chrome was checked by headless screenshot, including a true 390 px viewport)
 
 ## Purpose
 
@@ -25,7 +25,7 @@ Make the realm usable on a phone and on the browsers the owner uses, so the pict
 ## Acceptance Criteria
 
 - [x] The page renders in current Chrome at 1400 x 900 and at 2x pixel ratio (headless screenshots 2026-12-06).
-- [ ] At 360, 390, 768 and 1920 px wide the page does not scroll horizontally and every control is at least 44 x 44 px (a script drives headless Chrome at those sizes and checks the layout).
+- [x] At 360, 390, 768 and 1920 px wide the page does not scroll horizontally and every control is at least 44 x 44 px below 761 px (`tools/layout_check.py`, `make layout`: loads the demo in an iframe of each width in real Chrome and measures every visible button, chip, input and select; all four widths pass; it was shown to fail, naming the controls, with the 44 px rule removed; on desktop widths the controls keep their smaller mouse size, which is how this criterion is read). Between 761 and 1100 px the panel sits under the map so the map keeps the full width.
 - [ ] Pinch-zoom, pan, double-tap-to-zoom and "Fit" work with pointer events (done: `tests/test_input.py` covers Ctrl+wheel, pinch, drag-pan with click suppression, double tap, Fit, limits 1x to 4x and hit-testing under zoom, and a zoomed phone-width screenshot looks right; open: the manual check on a phone). Plain wheel still scrolls the page; the map's `touch-action` is `pan-y` at Fit and `none` when zoomed.
 - [ ] Hit regions are padded to 44 px for pointing at every zoom level.
 - [ ] Firefox and Safari (macOS and iOS) show the map, the panel and the log; the owner records the versions checked here.

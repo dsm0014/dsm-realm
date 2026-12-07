@@ -232,6 +232,10 @@ a { color: var(--gold); }
   .panel.collapsed #panel-body { display: none; }
   .asof { margin-left: 0; width: 100%; }
   input { width: 130px; }
+  /* touch targets: at least 44 x 44 CSS pixels (spec 13) */
+  button, .chip, input, select, .panel-toggle { min-height: 44px; }
+  button, .chip { min-width: 44px; }
+  #listview th[scope="row"] button { min-height: 44px; }
 }
 
 /* List view (spec 14): the same data as the map, as tables. */
