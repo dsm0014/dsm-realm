@@ -1,6 +1,6 @@
 # Spec 14 — Accessibility
 
-**Status:** IN PROGRESS (landmarks, a labelled canvas, live regions and button labels exist; the List view, the canvas label and the page title built 2026-12-06; keyboard access to the map, announcements and the contrast and zoom checks are open)
+**Status:** IN PROGRESS (landmarks, a labelled canvas, live regions and button labels exist; the List view, the canvas label and the page title built 2026-12-06; keyboard access to the map and announcements built the same day; the contrast, 200% zoom and audit checks are open)
 
 ## Purpose
 
@@ -33,9 +33,9 @@ Everything the picture says must be available without seeing the canvas, without
 
 - [x] Landmarks, a labelled map, a polite connection status and a live details panel are present (read from `web/index.html`, 2026-12-06).
 - [x] The List view shows every snapshot field for villages and stations with "unknown" spelled out (`web/listview.js`, `tests/test_listview.py` compares it with the demo scenarios `running`, `halted` and `unknown`, not with a snapshot built by the real state builder; the `?view=list` screenshot is `docs/screenshots/list-view.png`). The canvas label is one sentence that follows the snapshot, and the page title is `dsm-realm: N running`, `idle` or `halted`.
-- [ ] Arrow keys, Enter and Escape operate the map; the focused item's text is announced.
-- [ ] Every mouse action has a keyboard equivalent (a checklist and a Node test of the key handlers).
-- [ ] The live region announces the listed changes at most once a second and drops duplicates.
+- [x] Arrow keys, Enter and Escape operate the map; the focused item's text is announced (`web/input.js`: villages, hamlets, the mill, granary and river are focusable, `tests/test_input.py` drives the key handlers with a fake canvas, `docs/screenshots/keyboard-focus.png` shows the ring; `+`, `-` and `0` zoom; focus lands on the first village only for keyboard focus (`:focus-visible`); not tried with a real screen reader).
+- [ ] Every mouse action has a keyboard equivalent (done: select a village or station with arrows and Enter, clear with Escape, zoom with + - 0, the roster chips and List view buttons are buttons; open: opening a hamlet by keyboard is Enter on its region and is not separately tested, and there is no written checklist).
+- [x] The live region announces the listed changes at most once a second and drops duplicates (`web/announce.js`, `tests/test_announce.py` with a fake clock: run started and finished with status, halted and resumed, executor offline and back, command results; unknown is never announced as a change).
 - [ ] Contrast ratios meet 4.5:1 for text and 3:1 for graphics on the palette (a script computes them from the CSS variables and `art.COL`).
 - [ ] The page is usable at 200% zoom and a disabled button's reason is exposed.
 - [ ] An automated axe-style audit of the page has no serious findings (run in headless Chrome by `tools/`, spec 18).

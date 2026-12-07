@@ -16,7 +16,7 @@ function mk(withES, fetchImpl) {
   vm.createContext(box);
   vm.runInContext(fs.readFileSync(WEB + '/net.js', 'utf8'), box);
   const net = vm.runInContext('Net', box).create({ setWorld: w => log.push(['world', w]), setConn: s => log.push(['conn', s]), session: (k, e) => log.push(['session', k, e]) });
-  return { net, ES };
+  return { net, ES, box };
 }
 const ok = (j) => () => Promise.resolve({ ok: true, json: () => Promise.resolve(j) });
 const bad = () => Promise.resolve({ ok: false, status: 500 });
@@ -35,6 +35,15 @@ const wait = () => new Promise(r => setTimeout(r, 5));
   es.onopen(); out.afterOpen = log.slice(); log.length = 0;
   es.onerror(); es.onerror(); out.afterError = { log: log.slice(), timers: timers.length };
   es.onopen(); out.reopened = { timer0Cleared: timers[0].cleared, log: log.slice(-1) };
+  // postCommand: any HTTP answer resolves with status and body; a non-JSON body becomes {}; a network failure rejects
+  let sent = null;
+  t = mk(true, (u, o) => { sent = [u, o]; return Promise.resolve({ status: 202, json: () => Promise.resolve({ id: 'c1' }) }); });
+  const NetNs = vm.runInContext('Net', t.box);
+  out.post = await NetNs.postCommand({ verb: 'stop' }, 'tok'); out.postSent = [sent[0], sent[1].method, sent[1].headers['X-Realm-Token'], sent[1].body];
+  t = mk(true, () => Promise.resolve({ status: 403, json: () => Promise.reject(new Error('not json')) }));
+  out.postNotJson = await vm.runInContext('Net', t.box).postCommand({ verb: 'stop' }, null);
+  t = mk(true, () => Promise.reject(new Error('offline')));
+  try { await vm.runInContext('Net', t.box).postCommand({}, 'x'); out.postRejects = false; } catch (e) { out.postRejects = e.message; }
   console.log(JSON.stringify(out));
 })();
 """
@@ -59,6 +68,12 @@ class NetTests(unittest.TestCase):
 
     def test_without_event_source_the_page_polls(self):
         self.assertEqual(self.o["noES"], {"log": [["conn", "polling"]], "timers": [3000]})
+
+    def test_post_command_resolves_with_status_and_body_and_rejects_only_on_network_failure(self):
+        self.assertEqual(self.o["post"], {"status": 202, "body": {"id": "c1"}})
+        self.assertEqual(self.o["postSent"], ["/api/command", "POST", "tok", '{"verb":"stop"}'])
+        self.assertEqual(self.o["postNotJson"], {"status": 403, "body": {}})
+        self.assertEqual(self.o["postRejects"], "offline")
 
     def test_event_stream_feeds_worlds_ignores_broken_frames_and_falls_back_to_polling(self):
         self.assertEqual(self.o["esUrl"], "/api/events")

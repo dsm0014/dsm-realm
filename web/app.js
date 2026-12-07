@@ -61,8 +61,8 @@
   function makeT(ox, oy, s, onClick) {
     return {
       ox: ox, oy: oy, s: s,
-      reg: function (x, y, w, h, tip, click) {
-        regions.push({ x: ox + x * s, y: oy + y * s, w: w * s, h: h * s, tip: tip || '', click: click || onClick || null });
+      reg: function (x, y, w, h, tip, click, focus) {
+        regions.push({ x: ox + x * s, y: oy + y * s, w: w * s, h: h * s, tip: tip || '', click: click || onClick || null, focus: !!focus });
       }
     };
   }
@@ -100,20 +100,20 @@
     var level = vUsed !== null && vTotal !== null && vTotal > 0 ? Math.min(1, vUsed / vTotal) : null;
     art.drawRiver(ctx, RIVER.x0, RIVER.x1, RIVER.y, RIVER.h, level);
     root.reg(RIVER.x0, RIVER.y, RIVER.x1 - RIVER.x0, RIVER.h,
-      level === null ? 'River: VRAM level unknown' : 'River: VRAM ' + vUsed + ' of ' + vTotal + ' MB used');
+      level === null ? 'River: VRAM level unknown' : 'River: VRAM ' + vUsed + ' of ' + vTotal + ' MB used', null, true);
 
     // mill (Ollama): millstones = local slot cap, lit while in use; the wheel turns only while in use
     var sl = g.local_slots || {}, inUse = num(sl.in_use), cap = num(sl.cap);
     art.drawMill(ctx, MILL.x, MILL.y, { inUse: inUse, cap: cap, angle: animate && inUse > 0 ? t / 600 : 0 });
     root.reg(MILL.x, MILL.y, MILL.w, MILL.h + 16, 'Mill (local model): ' +
-      (inUse === null || cap === null ? 'slots unknown' : inUse + ' of ' + cap + ' millstones in use'));
+      (inUse === null || cap === null ? 'slots unknown' : inUse + ' of ' + cap + ' millstones in use'), null, true);
 
     // granary (Haiku daily cap): filled fraction = 1 - used / cap
     var hk = g.haiku || {}, hUsed = num(hk.used_today), hCap = num(hk.daily_cap);
     var frac = hCap !== null && hCap > 0 && hUsed !== null ? Math.max(0, Math.min(1, 1 - hUsed / hCap)) : null;
     art.drawGranary(ctx, GRANARY.x, GRANARY.y, GRANARY.w, GRANARY.h, frac);
     root.reg(GRANARY.x, GRANARY.y, GRANARY.w, GRANARY.h + 4, 'Granary (Haiku daily cap): used ' +
-      txt(hUsed) + ' of ' + txt(hCap) + (haikuLeft() === null ? '' : ', ' + haikuLeft() + ' left'));
+      txt(hUsed) + ' of ' + txt(hCap) + (haikuLeft() === null ? '' : ', ' + haikuLeft() + ' left'), null, true);
 
     lay.ring.forEach(function (v) {
       var T = makeT(v.x, v.y, v.s, function () { select(v.rep.repo); });
@@ -126,7 +126,7 @@
       root.reg(h.x, h.y, h.w, h.h, 'Hamlet: ' + h.rep.repo + ' (click to open)', function () {
         state.openHamlet = open ? null : h.rep.repo;
         render();
-      });
+      }, true);
     });
 
     if (isHalt) {
@@ -145,6 +145,7 @@
       drawVillage(ctx, OT, ov, t, isHalt, state.selected === ov.repo);
       art.text(ctx, 'Hamlet: ' + ov.repo + ' (click the village, or outside, to close)', 500, 232, 10, art.COL.ink, 'center', true);
     }
+    Input.drawFocus(ctx);
   }
 
   // Size the canvas to the stage (devicePixelRatio aware), keeping the map's aspect ratio.
@@ -199,14 +200,7 @@
     }
     state.notice = 'Sending ' + body.verb + '...';
     render();
-    fetch('/api/command', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Realm-Token': state.token || '' },
-      body: JSON.stringify(body)
-    })
-      .then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (j) { return { status: res.status, body: j || {} }; });
-      })
+    Net.postCommand(body, state.token)
       .then(function (res) {
         state.notice = res.status === 202
           ? 'Queued ' + body.verb + ' (id ' + txt(res.body.id) + '). The result appears in the command log.'
@@ -390,6 +384,8 @@
   // Full repaint of the chrome, panel, roster and log, then one canvas paint.
   // Map or List view; also the canvas's text label and the page title, which follow the snapshot.
   var lvSig = '';
+  function say(text) { $('announce').textContent = text; }          // the polite live region
+  var ann = Announce.create(say, Date.now, setTimeout);
   function renderView() {
     var list = state.view === 'list', w = state.world, btn = $('btn-view');
     $('stage').hidden = list;
@@ -421,7 +417,9 @@
     var sig = JSON.stringify(w);
     if (sig === lastSig) return;
     lastSig = sig;
+    var prev = state.world;
     state.world = w;
+    if (prev) ann.push(Announce.diff(prev, w));
     if (state.selected && !findRepo(state.selected)) state.selected = null;
     if (state.openHamlet && !findRepo(state.openHamlet)) state.openHamlet = null;
     render();
@@ -446,14 +444,12 @@
     state.sessionKnown = true;
     state.commandsEnabled = false;
     setConn('demo');
-    var q = new URLSearchParams(window.location.search), name = q.get('scenario');
-    var world = name ? Demo.scenario(name) : null;
-    if (name && !world) {
-      state.badScenario = 'Unknown scenario "' + name + '". Known: ' + Demo.scenarios.join(', ') + '.';
-    }
-    still = q.get('still') === '1' || !!world;     // a named scenario is fixed: no stepping, still poses
-    setWorld(world || Demo.sample());
+    var d = Demo.fromQuery(window.location.search), q = d.q;
+    state.badScenario = d.error;
+    still = d.still;                                 // a named scenario is fixed: no stepping, still poses
+    setWorld(d.world);
     if (q.get('zoom')) Input.zoomAt(+q.get('zoom'), +(q.get('zx') || 500), +(q.get('zy') || 150));   // ?zoom=2.5&zx=500&zy=150 (screenshots)
+    if (q.get('focus')) Input.showFocus();           // ?focus=1 shows the keyboard focus ring (screenshots)
     if (q.get('view') === 'list') state.view = 'list';   // ?view=list opens the List view (screenshots)
     if (q.get('select')) state.selected = q.get('select');   // ?select=NAME opens that village's panel (screenshots)
     if (!still) setInterval(function () { setWorld(Demo.step(state.world)); }, 3500);
@@ -468,7 +464,8 @@
     stage = $('stage');
     tipEl = $('tip');
 
-    Input.attach(canvas, stage, tipEl, function () { return regions; }, function () { return scale; }, function () { paint(still ? 0 : performance.now()); });
+    Input.attach(canvas, stage, tipEl, function () { return regions; }, function () { return scale; }, function () { paint(still ? 0 : performance.now()); },
+      { escape: function () { state.selected = null; render(); }, announce: say });
     window.addEventListener('resize', resize);
     if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(stage);
     document.addEventListener('visibilitychange', schedule);

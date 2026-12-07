@@ -9,15 +9,20 @@ const fs = require('fs'), vm = require('vm');
 const WEB = process.argv[process.argv.length - 1];
 function node() { const n = { handlers: {}, style: {}, children: [], hidden: false, offsetWidth: 10, offsetHeight: 10,
   addEventListener(t, f) { (this.handlers[t] = this.handlers[t] || []).push(f); }, appendChild(c) { this.children.push(c); },
-  setAttribute() {}, getBoundingClientRect() { return { left: 0, top: 0, width: 800, height: 560 }; } }; return n; }
+  attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getBoundingClientRect() { return { left: 0, top: 0, width: 800, height: 560 }; } }; return n; }
 const canvas = node(), stage = node(), tip = node();
 const box = { Math, Object, Array, Number, Date, document: { createElement: () => node() } };
 vm.createContext(box);
 vm.runInContext(fs.readFileSync(WEB + '/input.js', 'utf8'), box);
 const I = vm.runInContext('Input', box);
 let clicked = [], repaints = 0;
-const regions = [{ x: 100, y: 100, w: 50, h: 50, tip: 'village', click: () => clicked.push('village') }];
-I.attach(canvas, stage, tip, () => regions, () => 0.8, () => { repaints++; });   // scale 0.8: 1000 units = 800 px
+const regions = [{ x: 100, y: 100, w: 50, h: 50, tip: 'village', click: () => clicked.push('village') },
+  { x: 400, y: 100, w: 50, h: 50, tip: 'east', focus: true, click: () => clicked.push('east') },
+  { x: 100, y: 400, w: 50, h: 50, tip: 'south', focus: true, click: () => clicked.push('south') },
+  { x: 600, y: 400, w: 50, h: 50, tip: 'station', focus: true }];
+regions[0].focus = true;
+const said = []; let escaped = 0;
+I.attach(canvas, stage, tip, () => regions, () => 0.8, () => { repaints++; }, { escape: () => escaped++, announce: t => said.push(t) });   // scale 0.8: 1000 units = 800 px
 function fire(type, e) { (canvas.handlers[type] || []).forEach(f => f(Object.assign({ clientX: 0, clientY: 0, pointerId: 1, pointerType: 'mouse', preventDefault() {}, stopImmediatePropagation() { this.stopped = true; } }, e))); }
 const out = {};
 out.start = { z: I.zoom(), touch: canvas.style.touchAction };
@@ -57,6 +62,22 @@ out.doubleTapZoom = I.zoom();
 I.fit(); out.fit = I.zoom();
 out.buttons = stage.children[0].children.length;
 out.repaints = repaints > 0;
+// keyboard: arrows move between focusable regions, Enter activates, Escape clears, +/-/0 zoom
+I.fit(); clicked.length = 0;
+const key = (k) => fire('keydown', { key: k });
+key('ArrowRight'); out.first = said.slice();                         // first focus: top-left in reading order
+key('ArrowRight'); key('ArrowDown'); out.afterMoves = said.slice();   // village -> east -> station (below east, to the right)
+key('ArrowLeft'); out.left = said[said.length - 1];
+key('ArrowUp'); out.up = said[said.length - 1];
+const n = said.length; key('ArrowUp'); out.noTargetKeepsFocus = said.length === n;   // nothing further up
+key('Enter'); out.enter = clicked.slice();
+key('Escape'); out.escaped = escaped;
+key('Enter'); out.enterAfterEscapeDoesNothing = clicked.length === 1;
+key('+'); out.keyZoom = I.zoom() > 1; key('0'); out.keyFit = I.zoom();
+const ring = { calls: [], save() {}, restore() {}, strokeRect(...a) { this.calls.push(a); } };
+canvas.handlers.focus.forEach(f => f()); key('ArrowRight'); I.drawFocus(ring); out.ringWhenFocused = ring.calls.length;
+canvas.handlers.blur.forEach(f => f()); ring.calls.length = 0; I.drawFocus(ring); out.ringWhenBlurred = ring.calls.length;
+out.tabindex = canvas.attrs && canvas.attrs.tabindex;
 console.log(JSON.stringify(out));
 """
 
@@ -90,6 +111,24 @@ class InputTests(unittest.TestCase):
     def test_clicks_hit_regions_at_fit_and_under_zoom(self):
         self.assertEqual(self.o["clickedRegion"], ["village"])
         self.assertEqual(self.o["clickedUnderZoom"], ["village"])
+
+    def test_keyboard_arrows_enter_escape_and_zoom_keys(self):
+        o = self.o
+        self.assertEqual(o["first"], ["village"])                      # reading order: top-left first
+        self.assertEqual(o["afterMoves"], ["village", "east", "station"])
+        self.assertEqual(o["left"], "south")
+        self.assertEqual(o["up"], "village")
+        self.assertTrue(o["noTargetKeepsFocus"])
+        self.assertEqual(o["enter"], ["village"])
+        self.assertEqual(o["escaped"], 1)
+        self.assertTrue(o["enterAfterEscapeDoesNothing"])
+        self.assertTrue(o["keyZoom"])
+        self.assertEqual(o["keyFit"], 1)
+
+    def test_focus_ring_only_while_the_map_has_keyboard_focus_and_the_map_is_focusable(self):
+        self.assertEqual(self.o["ringWhenFocused"], 1)
+        self.assertEqual(self.o["ringWhenBlurred"], 0)
+        self.assertEqual(self.o["tabindex"], "0")
 
     def test_pinch_double_tap_fit_and_buttons(self):
         self.assertTrue(self.o["pinchZoom"])
