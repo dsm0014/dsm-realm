@@ -31,7 +31,7 @@ Build order (each is one `/do-spec` run; sizes are guesses):
 - [ ] [needs-owner] **Spec 21, demo scenarios and fixtures (S left):** spool fixtures that build through the real state builder, the server demo reproducing `running`, `halted` and `kill-switch`, and the one-pixel-row difference in `failures` and `long-names`. The ten scenarios, `?scenario=`, JSON snapshot fixtures and their contract test exist.
 - [ ] [needs-owner] **Spec 07, sprite integration (L):** the rest of the sprites, the metrics table, the spacing pass.
 - [ ] [needs-owner] **Spec 08, scenery and ground (L):** pack the first tileset sheet (the owner's reference sheet, saved under the Claude uploads folder) and draw grass, paths and decoration.
-- [ ] [needs-owner] **Spec 10, quest board and plan view (M):** layered board layout and the ghosted dry-run plan (the executor's `plan` result carries the plan).
+- [ ] [needs-owner] **Spec 10, quest board and plan view (M left):** the ghosted dry-run plan (the executor's `plan` result must carry the plan, which changes the executor and its three copies); the running board, its 12-note cap and its tooltips are built.
 - [ ] [needs-owner] **Spec 09, animation and effects (M):** event effects, reduced motion, hidden-tab rules.
 - [ ] [needs-owner] **Spec 14, accessibility (M):** the List view, keyboard map navigation, announcements, contrast checks.
 - [ ] [needs-owner] **Spec 13 leftovers (M):** hit regions padded to 44 px for pointing, isolating scenery errors so the map still draws, the `ResizeObserver` fallback test, and the owner's phone, Firefox and Safari checks. Zoom, pan, pinch, Fit, 44 px targets (`make layout`) and the tablet layout are built.

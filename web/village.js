@@ -24,9 +24,10 @@ var Village = (function () {
     } else {
       // quest board (top left)
       var title = run === undefined ? null : run === null ? 'no quest' : (run.task === null || run.task === undefined ? null : String(run.task));
-      var graph = run ? boardGraph(steps) : { nodes: [], edges: [] };
-      art.drawBoard(c, 6, 16, 80, 42, { title: title, idle: run === null, nodes: graph.nodes, edges: graph.edges, animate: animate, t: at });
+      var graph = run ? boardGraph(steps) : { nodes: [], edges: [], more: 0 };
+      art.drawBoard(c, 6, 16, 80, 42, { title: title, idle: run === null, nodes: graph.nodes, edges: graph.edges, more: graph.more, animate: animate, t: at });
       T.reg(6, 16, 80, 42, boardTip(run));
+      graph.nodes.forEach(function (n) { T.reg(n.x - 3, n.y - 3, 6, 6, stepTip(steps[n.src])); });   // one tip per note, on top of the board's
 
       // tavern: idle villagers rest here when no quest runs, and sit when the realm is halted
       if (run === null || isHalted) {

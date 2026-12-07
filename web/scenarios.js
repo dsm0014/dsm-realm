@@ -58,6 +58,7 @@
       w.repos[0].repo = 'demo/' + long;
       w.repos[0].running.task = 'an-extremely-long-task-name-for-the-quest-board';
       w.repos[0].running.steps.forEach(function (s) { s.title = 'a very long step title that does not fit: ' + s.title; });
+      for (var i = 6; i < 18; i++) w.repos[0].running.steps.push({ id: 's' + i, title: 'extra step number ' + i, tag: 'normal', worker: i % 3 ? 'chat' : 'haiku', state: i < 9 ? 'passed' : null, deps: ['s' + (i - 1)] });   // 18 steps: the board draws 12 and counts the rest
       return w;
     }
   };

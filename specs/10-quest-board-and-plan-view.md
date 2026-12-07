@@ -1,6 +1,6 @@
 # Spec 10 — Quest Board and Plan View
 
-**Status:** TODO (the board draws the running plan procedurally today; sprites, layout rules and the dry-run plan view are open)
+**Status:** IN PROGRESS (the running board is built 2026-12-06: layout rules, the 12-note cap, per-note tooltips and plain-text titles; open: note sprites (spec 07), and the whole dry-run plan view: the executor's `plan` result, the snapshot pass-through and the ghosted notes)
 
 ## Purpose
 
@@ -24,11 +24,11 @@ Make the quest board the place where the owner sees what a village is doing: the
 
 ## Acceptance Criteria
 
-- [ ] The layout puts every step right of all its dependencies and keeps plan order within a column (a pure function with unit tests under Node).
-- [ ] More than 12 steps draw 12 plus a "+N" note.
-- [ ] Unknown `running` draws fog and "?"; `null` draws "no quest".
-- [ ] Tooltips carry title, tag, worker, state and "inferred".
+- [x] The layout puts every step right of all its dependencies and keeps plan order within a column (`Layout.boardGraph`, `tests/test_board_layout.py`: a diamond, ids that look numeric, a step listed before its dependencies, cycles, duplicate and missing ids, junk input; a cycle is the one case where a step cannot be right of all of them).
+- [x] More than 12 steps draw 12 plus a "+N" note (`boardGraph` returns `more`; the board prints "+N more"; seen in the `long-names` scenario with 18 steps; dependencies on steps beyond the cap are ignored).
+- [x] Unknown `running` draws fog and "?"; `null` draws "no quest" (the `unknown` and `idle` scenarios, committed screenshots and the visual baselines).
+- [x] Tooltips carry title, tag, worker, state and "inferred" (`Tips.step`, tested; each note has its own 6-unit hit region in `web/village.js`, which is not covered by a test, and is small until the map is zoomed).
 - [ ] The executor's `plan` result carries `plan.steps` within the limits (executor test), and the snapshot passes it through (state test).
 - [ ] The executor change is re-copied into `integration/dsm-shai/deploy/hermes/jobs/realm/executor.py` (enforced by `test_dsm_shai_copy_matches_source`), and a pull request in dsm-shai updates its own copy (spec 17).
 - [ ] The ghosted plan shows after a `plan` command, clears on run start, dismissal and after 10 minutes, and never shows a state.
-- [ ] A title containing markup or control characters is drawn as plain text.
+- [x] A title containing markup or control characters is drawn as plain text (`Fmt.clean`: control characters become spaces, 80 characters at most; markup is never interpreted because the DOM helper uses `textContent` and the canvas draws text; tested for tooltips, and the panel's step list still shows the raw title through `textContent`).
