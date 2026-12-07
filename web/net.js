@@ -54,5 +54,16 @@ var Net = (function () {
     });
   }
 
-  return { create: create, postCommand: postCommand };
+  // Past runs (spec 11): read-only. runs(repo) -> { runs: [...] }, detail(id) -> the plan with step finish times. Both reject on a failure.
+  function getJson(path) {
+    return fetch(path, { cache: 'no-store' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error((j && j.error) || 'HTTP ' + r.status); return j; });
+    });
+  }
+  var history = {
+    runs: function (repo) { return getJson('/api/runs?repo=' + encodeURIComponent(repo)); },
+    detail: function (id) { return getJson('/api/runs/' + encodeURIComponent(id)); }
+  };
+
+  return { create: create, postCommand: postCommand, history: history };
 })();

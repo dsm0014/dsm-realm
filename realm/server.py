@@ -3,7 +3,7 @@ It never executes anything and mounts only the spool read-write. Standard librar
 import hashlib, hmac, json, mimetypes, os, re, secrets, select, socket, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import state
+from . import history, state
 
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 VERBS = {"plan": (1, 1, 0), "run": (1, 1, 1), "stop": (0, 0, 0), "maint-run": (1, 0, 1), "pause": (0, 0, 0), "resume": (0, 0, 0),
@@ -204,6 +204,12 @@ def handler_for(realm):
                 if "deep=1" in self.path.partition("?")[2].split("&"):
                     return self.send_json(200, realm.deep_health())
                 return self.send_json(200, {"ok": True})
+            if path == "/api/runs" or path.startswith("/api/runs/"):
+                from urllib.parse import parse_qs, unquote
+                if path == "/api/runs":
+                    q = parse_qs(self.path.partition("?")[2])
+                    return self.send_json(*history.list_runs(realm.cfg, (q.get("repo") or [""])[0]))
+                return self.send_json(*history.run_detail(realm.cfg, unquote(path[len("/api/runs/"):])))
             if path == "/api/metrics":
                 data = realm.metrics().encode()
                 self.send_response(200)

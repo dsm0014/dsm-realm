@@ -104,5 +104,23 @@ var Demo = (function () {
     return w;
   }
 
-  return { sample: sample, step: step };
+  // Sample history for the replay view in demo mode (fixed times; only demo/alpha has any). Same shapes as /api/runs.
+  var T0 = 1790000000 - 7200;
+  var HIST_STEPS = [['s0', 'summarise a.md', [], 40, 'chat'], ['s1', 'summarise b.md', [], 55, 'chat'], ['s2', 'index the docs', ['s0'], 110, 'chat'],
+                    ['s3', 'draft changelog', ['s1'], 150, 'chat'], ['s4', 'search prior art for parsers', [], 90, 'haiku'], ['s5', 'resolve merge conflicts', ['s2', 's4'], 240, 'haiku']];
+  var history = {
+    runs: function (repo) {
+      var rows = repo !== 'demo/alpha' ? [] : [
+        { run_id: 'demo-hist-2', task: 'swarm-example', status: 'ok', reason: '', ts: T0 + 3000, seconds: 240, chat_calls: 7, haiku_calls: 2, dry_run: false, pr_url: 'https://example.com/pull/1', has_detail: true },
+        { run_id: 'demo-hist-1', task: 'nightly-lint', status: 'failed', reason: 'tests red', ts: T0 + 1000, seconds: 44, chat_calls: 3, haiku_calls: 0, dry_run: false, pr_url: null, has_detail: false }];
+      return Promise.resolve({ repo: repo, runs: rows });
+    },
+    detail: function (id) {
+      if (id !== 'demo-hist-2') return Promise.reject(new Error('no such run'));
+      return Promise.resolve({ run_id: id, has_detail: true, start: T0 + 2760, end: T0 + 3000, audit: { task: 'swarm-example', status: 'ok', dry_run: false },
+        steps: HIST_STEPS.map(function (s) { return { id: s[0], title: s[1], tag: s[4] === 'haiku' ? 'hard' : 'normal', worker: s[4], deps: s[2], finished_ts: T0 + 2760 + s[3] }; }) });
+    }
+  };
+
+  return { sample: sample, step: step, history: history };
 })();
