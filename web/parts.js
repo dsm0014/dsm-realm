@@ -41,5 +41,23 @@ var Parts = (function () {
   }
 
 
-  return { stepItem: stepItem, prLink: prLink, recentTable: recentTable };
+  // The List view (spec 14): a table of villages and a table of stations. onSelect(repo) is called from each village's button.
+  function listTable(m, onSelect) {
+    function th(h) { return el('th', { scope: 'col', text: h }); }
+    var rows = m.villages.map(function (v) {
+      return el('tr', null, [
+        el('th', { scope: 'row' }, [el('button', { type: 'button', text: v.repo, 'aria-label': 'Select ' + v.repo, onclick: function () { onSelect(v.repo); } })]),
+        el('td', { text: v.state }), el('td', { text: v.task }), el('td', { text: v.steps }), el('td', { text: v.last }), el('td', { text: v.maintainer })
+      ]);
+    });
+    var srows = m.stations.map(function (x) { return el('tr', null, [el('th', { scope: 'row', text: x.label }), el('td', { text: x.value })]); });
+    return el('div', null, [
+      el('h2', { text: 'Villages' }),
+      el('table', { className: 'runs' }, [el('thead', null, [el('tr', null, ['Village', 'State', 'Task', 'Steps', 'Last run', 'Maintainer'].map(th))]), el('tbody', null, rows)]),
+      el('h2', { text: 'Stations' }),
+      el('table', { className: 'runs' }, [el('thead', null, [el('tr', null, ['Station', 'Value'].map(th))]), el('tbody', null, srows)])
+    ]);
+  }
+
+  return { stepItem: stepItem, prLink: prLink, recentTable: recentTable, listTable: listTable };
 })();
