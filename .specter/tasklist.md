@@ -26,7 +26,7 @@ Small single-file tasks drawn from the specs, for the swarm:
 
 Build order (each is one `/do-spec` run; sizes are guesses):
 
-- [ ] [needs-owner] **Spec 18, testing and CI (S left):** `make visual` (baselines in `tests/visual/` compared with `tools/pngdiff.py`) and the spec-consistency check inside `make check`. Contract test, repo checks, sprite-id check and `make screenshots` are done.
+- [ ] [needs-owner] **Spec 18, testing and CI (XS left):** the spec-consistency check inside `make check` (it runs from `make test` today). Everything else, including `make visual`, is done.
 - [ ] [needs-owner] **Spec 19, frontend structure (M left):** `app.js` is under 24000 characters (plain scripts); convert to ES modules under `web/js/` as the spec lays out, with `tools/screenshots.py` and `tools/pngdiff.py` as the before and after check. `app.js` is 22.3 KB: net access is in `web/net.js`.
 - [ ] [needs-owner] **Spec 21, demo scenarios and fixtures (S left):** JSON fixtures under `tests/fixtures/` built through the real state builder, and the server demo reproducing `running`, `halted` and `kill-switch`. The ten scenarios and `?scenario=` exist.
 - [ ] [needs-owner] **Spec 07, sprite integration (L):** the rest of the sprites, the metrics table, the spacing pass.
@@ -34,7 +34,7 @@ Build order (each is one `/do-spec` run; sizes are guesses):
 - [ ] [needs-owner] **Spec 10, quest board and plan view (M):** layered board layout and the ghosted dry-run plan (the executor's `plan` result carries the plan).
 - [ ] [needs-owner] **Spec 09, animation and effects (M):** event effects, reduced motion, hidden-tab rules.
 - [ ] [needs-owner] **Spec 14, accessibility (M):** the List view, keyboard map navigation, announcements, contrast checks.
-- [ ] [needs-owner] **Spec 13 leftovers (M):** 44 px targets and padded hit regions, the `EventSource` and `ResizeObserver` fallbacks, isolating scenery errors, and the owner's phone, Firefox and Safari checks. Zoom, pan, pinch and Fit are built.
+- [ ] [needs-owner] **Spec 13 leftovers (M):** hit regions padded to 44 px for pointing, isolating scenery errors so the map still draws, the `ResizeObserver` fallback test, and the owner's phone, Firefox and Safari checks. Zoom, pan, pinch, Fit, 44 px targets (`make layout`) and the tablet layout are built.
 - [ ] [needs-owner] **Spec 15 leftovers (S):** the token rotation text in `docs/operations.md` (the swarm task above).
 - [ ] [needs-owner] **Spec 16 leftovers (S):** the panel and List view wording for fogged elements; dsm-shai's scrape and mesh rule.
 - [ ] [needs-owner] **Spec 11, history and replay (M):** `/api/runs`, `/api/runs/<id>`, the scrubber.

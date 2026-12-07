@@ -1,4 +1,4 @@
-.PHONY: help test demo check image art-check screenshots visual visual-update
+.PHONY: help test demo check image art-check screenshots visual visual-update layout
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
 
@@ -29,3 +29,6 @@ visual: ## Compare demo scenarios at three sizes with tests/visual/baseline (nee
 
 visual-update: ## Replace the visual baselines with fresh renders (look at them first)
 	python3 tools/visual.py --update
+
+layout: ## Check no horizontal scroll and 44 px touch targets in real Chrome (needs Chrome)
+	python3 tools/layout_check.py
