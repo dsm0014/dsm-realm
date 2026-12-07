@@ -187,9 +187,17 @@
   art.drawSelectRing = drawSelectRing;
   art.drawGateOpen = drawGateOpen;
   art.drawGauge = drawGauge;
-  art.background = background;
-  art.ground = ground;
-  art.road = road;
+  // Decoration must never hide the status picture: an exception inside it is logged and the rest of the frame is drawn. The canvas state
+  // is saved and restored around the call. (The river carries a status, the water level, so it is not guarded.)
+  function guarded(fn) {
+    return function (c) {
+      c.save();
+      try { return fn.apply(null, arguments); } catch (e) { if (typeof console !== 'undefined') console.error('realm: scenery failed', e); } finally { c.restore(); }
+    };
+  }
+  art.background = guarded(background);
+  art.ground = guarded(ground);
+  art.road = guarded(road);
   art.drawRiver = drawRiver;
-  art.drawProps = drawProps;
+  art.drawProps = guarded(drawProps);
 })(art);

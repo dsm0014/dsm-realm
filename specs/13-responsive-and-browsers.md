@@ -30,4 +30,4 @@ Make the realm usable on a phone and on the browsers the owner uses, so the pict
 - [ ] Hit regions are padded to 44 px for pointing at every zoom level.
 - [ ] Firefox and Safari (macOS and iOS) show the map, the panel and the log; the owner records the versions checked here.
 - [ ] With `EventSource` or `ResizeObserver` removed (a test stub), the page falls back to polling and to the resize event.
-- [ ] An exception thrown by scenery or effects code leaves the status picture drawn (done in `web/app.js`: roads and effects run inside `safely()`, which restores the canvas state; open: a test that throws inside them, and the grass/river/props code in `scenery.js`).
+- [x] An exception thrown by scenery or effects code leaves the status picture drawn (roads and effects run inside `safely()` in `web/app.js`; `background`, `ground`, `road` and `drawProps` are guarded in `web/scenery.js`; `tests/test_scenery_guard.py` throws inside them under Node. The river carries the water level, so it is not guarded).
