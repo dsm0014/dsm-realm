@@ -23,6 +23,7 @@ pseudo-repo `unassigned`.
 
 ```json
 {
+  "version": 1,
   "ts": 1790000000,
   "global": {
     "paused": false,
@@ -52,6 +53,8 @@ Step `state` is **inferred** (the swarm does not publish live step state): `pass
 dependencies passed, up to the slot caps per worker (2 local, `SWARM_HAIKU_PARALLEL` Haiku); otherwise `queued`.
 `worker` = `haiku` when `tag == "hard"`, else `chat`. The run's task comes from the run-id convention `<task>-[plan-]<timestamp>`
 (set by the executor), else `null` and the run shows under `unassigned`.
+
+`version` is the snapshot contract version (`SNAPSHOT_VERSION` in `realm/state.py`). A change that removes or renames a field raises it. The page draws a snapshot with no `version` (an older server) or with the version it knows, and refuses any other number with a visible "version mismatch" message instead of drawing something it may misread.
 
 `repos[].recent` and `commands.recent` are ordered **oldest first, newest last**. `running: null` means idle; an absent `running` key means unknown (fog).
 `global.executor` = `{"alive": bool, "ts": heartbeat}`; the executor publishes a heartbeat every tick and the server marks it dead after 30 s.

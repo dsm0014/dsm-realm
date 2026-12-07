@@ -236,8 +236,8 @@
     var old = state.demo ? '' : Health.age(state.world, Date.now() / 1000), hn = Health.notes(state.world);
     $('asof').textContent = (state.world && num(state.world.ts) !== null ? 'as of ' + when(state.world.ts) : '') + (old ? ' · ' + old : '');
     $('exec-badge').hidden = !Health.executorOffline(state.world);
-    $('health-note').textContent = 'Unknown or fogged: ' + hn.join(' · ');
-    $('health-note').hidden = !hn.length;
+    $('health-note').textContent = state.problem || 'Unknown or fogged: ' + hn.join(' · ');
+    $('health-note').hidden = !(state.problem || hn.length);
 
     var pauseBtn = $('btn-pause'), stopBtn = $('btn-stop'), gb = globalBlock();
     var paused = g.paused;
@@ -342,6 +342,8 @@
     var sig = JSON.stringify(w);
     if (sig === lastSig) return;
     lastSig = sig;
+    state.problem = Health.versionProblem(w);       // an unknown snapshot version is not drawn
+    if (state.problem) w = null;
     var prev = state.world;
     state.world = w;
     if (prev) ann.push(Announce.diff(prev, w));

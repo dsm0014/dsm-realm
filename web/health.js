@@ -12,6 +12,7 @@ var Health = (function () {
     'haiku calls': 'the granary is fogged'
   };
   var STALE_SECONDS = 30;
+  var SUPPORTED_VERSION = 1;                         // the snapshot contract version this page understands (SNAPSHOT_VERSION in realm/state.py)
 
   function global(world) { return (world && world.global) || {}; }
 
@@ -31,6 +32,13 @@ var Health = (function () {
     });
   }
 
+  // Why this page cannot draw the snapshot ('' when it can): a version it does not know. No version at all is an older server and is drawn.
+  function versionProblem(world) {
+    var v = world && world.version;
+    if (v === undefined || v === null || v === SUPPORTED_VERSION) return '';
+    return 'Version mismatch: this page understands snapshot version ' + SUPPORTED_VERSION + ' and the server sent ' + (typeof v === 'number' ? v : 'something else') + '. Reload the page; if it persists the realm server and page are from different releases.';
+  }
+
   // "snapshot 95 s old" when the snapshot is older than STALE_SECONDS, else ''. nowSec is the current time in seconds.
   function age(world, nowSec) {
     var ts = world && world.ts;
@@ -39,5 +47,5 @@ var Health = (function () {
     return s > STALE_SECONDS ? 'snapshot ' + (s >= 120 ? Math.round(s / 60) + ' min' : s + ' s') + ' old' : '';
   }
 
-  return { executorOffline: executorOffline, notes: notes, age: age, STALE_SECONDS: STALE_SECONDS };
+  return { executorOffline: executorOffline, notes: notes, age: age, versionProblem: versionProblem, STALE_SECONDS: STALE_SECONDS };
 })();

@@ -9,6 +9,7 @@ var Demo = (function () {
   function sample(fixedNow) {
     var now = fixedNow || Math.floor(Date.now() / 1000);
     return {
+      version: 1,
       ts: now,
       global: {
         paused: false,
