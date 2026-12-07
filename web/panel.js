@@ -104,14 +104,15 @@ var Panel = (function () {
     var rp = h.replay && h.replay.repo === rep.repo ? h.replay : null;
     if (rp) {
       var d = rp.detail, t = Replay.clamp(d, rp.t);
-      var label = el('span', { id: 'scrub-when', className: 'when', text: when(t) + ' · ' + (t - d.start) + ' s into the run' });
+      var label = el('span', { id: 'scrub-when', className: 'when', text: when(t) + ' · ' + Math.round(t - d.start) + ' s into the run' });
       body.appendChild(el('div', { className: 'scrub' }, [
         el('label', { for: 'scrub', text: 'Replay of ' + Fmt.clean(d.run_id, 60) + ' (not live)' }),
         el('input', { type: 'range', id: 'scrub', min: d.start, max: d.end, step: 1, value: t, list: 'scrub-ticks',
-                      oninput: function () { label.textContent = when(+this.value) + ' · ' + (+this.value - d.start) + ' s into the run'; h.scrub(+this.value, false); },
+                      oninput: function () { label.textContent = when(+this.value) + ' · ' + Math.round(+this.value - d.start) + ' s into the run'; h.scrub(+this.value, false); },
                       onchange: function () { h.scrub(+this.value, true); } }),
         el('datalist', { id: 'scrub-ticks' }, Replay.ticks(d).map(function (x) { return el('option', { value: x }); })),
         label,
+        d.plan_known === false ? el('span', { className: 'when', text: 'The plan was not kept for this run: the steps are its output files, and their workers and dependencies are unknown.' }) : null,
         el('button', { type: 'button', id: 'btn-close-replay', text: 'Close replay', onclick: h.close })
       ]));
     }

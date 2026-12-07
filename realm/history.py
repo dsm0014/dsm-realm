@@ -14,7 +14,7 @@ def _audit_and_tasks(cfg):
     task_repo = {}
     try:
         catalog = state.read_json(os.path.join(cfg["spool"], "catalog.json"))
-        task_repo = {t["name"]: t["repo"] for t in catalog.get("tasks", []) if "name" in t and "repo" in t}
+        task_repo = state.task_repo_map(catalog)
     except (OSError, ValueError, AttributeError, TypeError):
         pass
     try:
@@ -25,7 +25,16 @@ def _audit_and_tasks(cfg):
 
 
 def _has_detail(cfg, run_id):
-    return bool(run_id) and isinstance(run_id, str) and bool(RUN_ID.match(run_id)) and os.path.isfile(os.path.join(cfg["state"], "runs", run_id, "plan.json"))
+    """A run has detail when its directory holds a plan or at least one finished step's output (repo-work runs keep only the outputs)."""
+    if not run_id or not isinstance(run_id, str) or not RUN_ID.match(run_id):
+        return False
+    d = os.path.join(cfg["state"], "runs", run_id)
+    if os.path.isfile(os.path.join(d, "plan.json")):
+        return True
+    try:
+        return any(f.endswith(".out") for f in os.listdir(os.path.join(d, "steps")))
+    except OSError:
+        return False
 
 
 def list_runs(cfg, repo):
@@ -55,31 +64,65 @@ def run_detail(cfg, run_id):
     entry = next((state.entry_to_recent(e) for e in reversed(audit) if e.get("run_id") == run_id and not e.get("event")), None)
     base = os.path.join(cfg["state"], "runs")
     d = os.path.realpath(os.path.join(base, run_id))
-    if os.path.dirname(d) != os.path.realpath(base) or not os.path.isfile(os.path.join(d, "plan.json")):
+    if os.path.dirname(d) != os.path.realpath(base) or not os.path.isdir(d):
         if entry is None:
             return 404, {"error": "no such run"}
         return 200, {"run_id": run_id, "has_detail": False, "audit": entry, "steps": [], "start": None, "end": entry["ts"]}
-    try:
-        plan = state.read_json(os.path.join(d, "plan.json"))
-        raw = plan.get("steps") if isinstance(plan, dict) else None
-        if not isinstance(raw, list):
-            raise ValueError("no steps")
-        start = int(os.stat(os.path.join(d, "plan.json")).st_mtime)
-    except (OSError, ValueError):
-        return 200, {"run_id": run_id, "has_detail": False, "audit": entry, "steps": [], "start": None, "end": entry["ts"] if entry else None}
-    steps, finished = [], []
-    for s in raw[:MAX_STEPS]:
-        if not isinstance(s, dict) or not isinstance(s.get("id"), str) or not RUN_ID.match(s["id"]):
-            continue
-        t = None
+    plan_path = os.path.join(d, "plan.json")
+    raw, plan_known = None, False
+    if os.path.isfile(plan_path):
         try:
-            t = int(os.stat(os.path.join(d, "steps", s["id"] + ".out")).st_mtime)     # only the time; the file is never read
-        except OSError:
-            pass
+            plan = state.read_json(plan_path)
+            raw = plan.get("steps") if isinstance(plan, dict) else None
+            plan_known = isinstance(raw, list)
+        except (OSError, ValueError):
+            raw = None
+    audit_entry = next((e for e in reversed(audit) if e.get("run_id") == run_id and not e.get("event")), None) or {}
+    if plan_known:
+        start = int(os.stat(plan_path).st_mtime)
+    else:
+        raw, start = _steps_from_outputs(d), None                     # repo-work runs keep no plan: the steps are the output files
+        if not raw:
+            return 200, {"run_id": run_id, "has_detail": False, "audit": entry, "steps": [], "start": None, "end": entry["ts"] if entry else None}
+        secs, ts = audit_entry.get("seconds"), audit_entry.get("ts")
+        if isinstance(secs, (int, float)) and isinstance(ts, (int, float)):
+            start = int(ts - secs)                                      # the audit entry is written at the end of the run
+    steps, finished = [], []
+    for s_ in raw[:MAX_STEPS]:
+        if not isinstance(s_, dict) or not isinstance(s_.get("id"), str) or not RUN_ID.match(s_["id"]):
+            continue
+        t = s_.get("finished_ts") if not plan_known else None
+        if plan_known:
+            try:
+                t = int(os.stat(os.path.join(d, "steps", s_["id"] + ".out")).st_mtime)        # only the time; the file is never read
+            except OSError:
+                t = None
         if t is not None:
             finished.append(t)
-        steps.append({"id": s["id"], "title": str(s.get("title", s["id"]))[:80], "tag": s.get("tag", "normal"),
-                      "worker": "haiku" if s.get("tag") == "hard" else "chat",
-                      "deps": [x for x in (s.get("deps") or []) if isinstance(x, str)], "finished_ts": t})
+        if plan_known:
+            steps.append({"id": s_["id"], "title": str(s_.get("title", s_["id"]))[:80], "tag": s_.get("tag", "normal"),
+                          "worker": "haiku" if s_.get("tag") == "hard" else "chat",
+                          "deps": [x for x in (s_.get("deps") or []) if isinstance(x, str)], "finished_ts": t})
+        else:
+            steps.append({"id": s_["id"], "title": s_["id"], "tag": None, "worker": None, "deps": [], "finished_ts": t})
+    if start is None:
+        start = min(finished) if finished else 0
     end = entry["ts"] if entry and isinstance(entry["ts"], (int, float)) else (max(finished) if finished else start)
-    return 200, {"run_id": run_id, "has_detail": True, "audit": entry, "start": start, "end": int(end), "steps": steps}
+    return 200, {"run_id": run_id, "has_detail": True, "plan_known": plan_known, "audit": entry, "start": int(start), "end": int(max(end, start)), "steps": steps}
+
+
+def _steps_from_outputs(d):
+    """Without a plan, the steps are the output files of the run, oldest first: id from the file name, finish time from its modification
+    time (the file is never read). Workers, tags and dependencies are unknown."""
+    sd = os.path.join(d, "steps")
+    try:
+        names = [f[:-4] for f in os.listdir(sd) if f.endswith(".out") and RUN_ID.match(f[:-4])]
+    except OSError:
+        return []
+    rows = []
+    for n in names:
+        try:
+            rows.append({"id": n, "finished_ts": int(os.stat(os.path.join(sd, n + ".out")).st_mtime)})
+        except OSError:
+            pass
+    return sorted(rows, key=lambda r: (r["finished_ts"], r["id"]))

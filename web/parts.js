@@ -9,7 +9,7 @@ var Parts = (function () {
     var st = stateOf(s), cls = STEP_STATES.indexOf(st) >= 0 ? st : 'unknown';
     return el('li', null, [
       el('span', { className: 'pill ' + cls, text: st || 'unknown' }),
-      ' ' + txt(s.id) + ' ' + txt(s.title) + ' (tag ' + txt(s.tag) + ', worker ' + txt(s.worker) + ')'
+      ' ' + txt(s.id) + (txt(s.title) === txt(s.id) ? '' : ' ' + txt(s.title)) + ' (tag ' + txt(s.tag) + ', worker ' + txt(s.worker) + ')'
     ]);
   }
 
