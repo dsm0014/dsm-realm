@@ -10,6 +10,7 @@ demo: ## Playground with fake swarm + real executor at http://127.0.0.1:8080 (to
 
 check: ## Syntax check python and js
 	python3 -m compileall -q realm tests
+	python3 -I tools/check_repo.py
 	@for f in web/*.js; do node --check $$f 2>/dev/null || echo "node not available or syntax error in $$f"; done
 
 image: ## Build the container image (tag realm:dev)
