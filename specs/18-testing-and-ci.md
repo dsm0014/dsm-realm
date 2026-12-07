@@ -28,7 +28,7 @@ Keep the realm changeable by an autonomous swarm and by the owner with confidenc
 - [x] `make test` runs the offline suite and passes (48 tests, 2026-12-06), and the maintainer runs it on each pull request head.
 - [x] Node tests cover the sprite requests, fallbacks and loader (`tests/test_art_sprites.py`).
 - [x] A contract test fails when a field documented in `docs/contract.md` is missing from a built snapshot, or the reverse (`tests/test_contract.py`; it found five undocumented fields, now documented).
-- [ ] `make check` includes the no-third-party, file-size, sprite-id, spec-consistency and executor-copy checks (done: no-third-party, file-size with `web/app.js` as a known oversize file that may not grow until spec 19, executor copy, in `tools/check_repo.py`; open: sprite-id, and spec consistency still runs only from `make test`).
+- [ ] `make check` includes the no-third-party, file-size, sprite-id, spec-consistency and executor-copy checks (done: no-third-party, file-size, executor copy and no Kubernetes API use in `tools/check_repo.py`, and sprite ids in `tools/check_sprite_ids.py`, both run by `make check`; open: spec consistency still runs only from `make test`).
 - [ ] `make visual` renders the demo scenarios at three sizes and fails on a difference above tolerance, writing a side-by-side image.
 - [x] `make screenshots` refreshes `docs/screenshots/` from the demo scenarios (`tools/screenshots.py`; four scenarios by default; run for real against the owner's Windows Chrome from WSL on 2026-12-06 and tested with a fake Chrome in `tests/test_screenshots.py`).
 - [ ] The full offline suite runs in under 60 seconds in the Hermes pod.
