@@ -30,6 +30,14 @@ class CheckRepoTests(unittest.TestCase):
         self.put("realm/a.py", "import json, os\nfrom realm import b\n")
         self.assertEqual(run("--root", self.t)[0], 0)
 
+    def test_a_module_from_our_own_tools_folder_is_not_third_party(self):
+        os.makedirs(os.path.join(self.t, "tools"))
+        self.put("tools/mytool.py", "X = 1\n")
+        self.put("tests/test_a.py", "import mytool\n")
+        self.assertEqual(run("--root", self.t)[0], 0)
+        self.put("tests/test_b.py", "import nottool\n")
+        self.assertEqual(run("--root", self.t)[0], 1)
+
     def test_third_party_import_is_reported(self):
         self.put("realm/a.py", "import requests\n")
         rc, out = run("--root", self.t)
