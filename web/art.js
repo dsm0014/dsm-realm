@@ -502,15 +502,56 @@ var art = (function () {
 
   // River band. level 0..1 of water (VRAM used / total); null = fogged river.
   function drawRiver(c, x0, x1, y, h, level) {
-    c.fillStyle = COL.bed;
-    c.fillRect(x0, y, x1 - x0, h);
-    if (typeof level !== 'number') { fog(c, x0 + 2, y + 2, x1 - x0 - 4, h - 4, '?'); return; }
-    var wh = h * Math.max(0, Math.min(1, level));
-    c.fillStyle = COL.water;
-    c.fillRect(x0, y + h - wh, x1 - x0, wh);
-    c.strokeStyle = COL.bed;
+    var w = x1 - x0, known = typeof level === 'number';
+    c.save();
+    c.fillStyle = '#5b4a2e';                      // bank
+    rr(c, x0 - 3, y - 3, w + 6, h + 6, 8);
+    c.fill();
+    c.beginPath();
+    rr(c, x0, y, w, h, 6);
+    c.clip();
+    var bed = c.createLinearGradient(0, y, 0, y + h);
+    bed.addColorStop(0, '#1d2a33');
+    bed.addColorStop(1, '#141c22');
+    c.fillStyle = bed;
+    c.fillRect(x0, y, w, h);
+    if (known) {
+      var wh = h * Math.max(0, Math.min(1, level)), top = y + h - wh;
+      var wg = c.createLinearGradient(0, top, 0, y + h);
+      wg.addColorStop(0, '#5fb4e6');
+      wg.addColorStop(1, '#2a6fa8');
+      c.fillStyle = wg;
+      c.fillRect(x0, top, w, wh);
+    } else {
+      c.fillStyle = 'rgba(150,175,195,0.38)';      // mist: the level is not known
+      c.fillRect(x0, y, w, h);
+    }
+    c.strokeStyle = known ? 'rgba(235,248,255,0.55)' : 'rgba(235,240,245,0.25)';
     c.lineWidth = 1;
-    c.strokeRect(x0, y, x1 - x0, h);
+    var r = rng(4242);
+    for (var i = 0; i < Math.floor(w / 26); i++) {  // ripples, fixed positions
+      var rx = x0 + r() * (w - 18), ry = y + 4 + r() * (h - 8);
+      c.beginPath();
+      c.moveTo(rx, ry); c.quadraticCurveTo(rx + 4, ry - 2, rx + 8, ry); c.quadraticCurveTo(rx + 12, ry + 2, rx + 16, ry);
+      c.stroke();
+    }
+    c.restore();
+    if (!known) {
+      var cx = x0 + w / 2, cy = y + h / 2;
+      c.fillStyle = 'rgba(40,34,26,0.85)';
+      c.beginPath(); c.arc(cx, cy, 9, 0, TAU); c.fill();
+      text(c, '?', cx, cy, 11, '#f2f2f2', 'center', true);
+    }
+  }
+
+  // Decorative props for a village with nothing to show in its lower area. They carry no state.
+  function drawProps(c, x, y, w, h) {
+    if (!A()) return;
+    var base = y + h - 6;
+    atlas.drawH(c, 'scarecrow', 1, x + w * 0.22, base, 26);
+    atlas.drawH(c, 'sheaf', 1, x + w * 0.50, base + 2, 12);
+    atlas.drawH(c, 'sheaf', 1, x + w * 0.58, base - 2, 12);
+    atlas.drawH(c, 'watering_can', 1, x + w * 0.78, base + 1, 10);
   }
 
   // A closed village: darkened box, iron gate and two guards.
@@ -611,6 +652,7 @@ var art = (function () {
     drawMill: drawMill,
     drawGranary: drawGranary,
     drawRiver: drawRiver,
+    drawProps: drawProps,
     drawGate: drawGate,
     drawCurfew: drawCurfew,
     drawBanner: drawBanner,
