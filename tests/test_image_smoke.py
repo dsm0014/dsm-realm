@@ -55,6 +55,15 @@ class SmokeTests(unittest.TestCase):
         self.assertIn("-p 127.0.0.1:", log)                         # published on the loopback only
         self.assertTrue(log.strip().splitlines()[-1].startswith("stop realm-smoke-"))
 
+    def test_hardened_starts_the_container_like_the_cluster_manifest(self):
+        rc, out, log = self.run_tool(self.realm(), "--no-build", "--hardened")
+        self.assertEqual(rc, 0, out)
+        run_line = [l for l in log.splitlines() if l.startswith("run ")][0]
+        for flag in ("--user 10000:10000", "--read-only", "--tmpfs /tmp:size=16m", "--cap-drop ALL", "--security-opt no-new-privileges"):
+            self.assertIn(flag, run_line)
+        rc, out, log = self.run_tool(self.realm(), "--no-build")
+        self.assertNotIn("--read-only", [l for l in log.splitlines() if l.startswith("run ")][-1])       # the second run is not hardened
+
     def test_no_build_skips_the_build(self):
         rc, out, log = self.run_tool(self.realm(), "--no-build")
         self.assertEqual(rc, 0, out)

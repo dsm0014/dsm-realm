@@ -7,4 +7,6 @@ COPY web ./web
 USER 10001:10001
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 REALM_PORT=8080
 EXPOSE 8080
-CMD ["python3", "-I", "-m", "realm"]
+# -E and -s ignore PYTHON* variables and the user site; -u and -B replace PYTHONUNBUFFERED and PYTHONDONTWRITEBYTECODE, which -E would ignore.
+# Not -I: isolated mode drops the working directory from sys.path, so "-m realm" cannot find /app/realm (the image then exits at once).
+CMD ["python3", "-E", "-s", "-u", "-B", "-m", "realm"]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two PNG files (spec 18 visual tests). Standard library only (zlib); 8-bit, non-interlaced RGB or RGBA.
+"""Compare two PNG files (spec 18 visual tests). Standard library only (zlib); 8-bit, non-interlaced RGB, RGBA or palette (with tRNS) PNGs.
 
   python3 tools/pngdiff.py A.png B.png [--tolerance N] [--max-different FRACTION]
 
@@ -15,13 +15,17 @@ def read_png(path):
         data = f.read()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError("%s: not a PNG" % path)
-    pos, idat, hdr = 8, [], None
+    pos, idat, hdr, plte, trns = 8, [], None, b"", b""
     while pos < len(data):
         n, kind = struct.unpack(">I4s", data[pos:pos + 8])
         body = data[pos + 8:pos + 8 + n]
         pos += 12 + n
         if kind == b"IHDR":
             hdr = struct.unpack(">IIBBBBB", body)
+        elif kind == b"PLTE":
+            plte = body
+        elif kind == b"tRNS":
+            trns = body
         elif kind == b"IDAT":
             idat.append(body)
         elif kind == b"IEND":
@@ -29,9 +33,9 @@ def read_png(path):
     if hdr is None:
         raise ValueError("%s: no IHDR" % path)
     w, h, depth, ctype, _, _, interlace = hdr
-    if depth != 8 or ctype not in (2, 6) or interlace:
-        raise ValueError("%s: only 8-bit RGB/RGBA, non-interlaced PNG is supported" % path)
-    bpp = 3 if ctype == 2 else 4
+    if depth != 8 or ctype not in (2, 3, 6) or interlace or (ctype == 3 and not plte):
+        raise ValueError("%s: only 8-bit RGB, RGBA or palette, non-interlaced PNG is supported" % path)
+    bpp = {2: 3, 3: 1, 6: 4}[ctype]
     raw = zlib.decompress(b"".join(idat))
     stride, rows, prev = w * bpp, [], bytearray(w * bpp)
     for y in range(h):
@@ -53,6 +57,10 @@ def read_png(path):
                 line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
         rows.append(line)
         prev = line
+    if ctype == 3:                                    # palette: expand to RGBA rows
+        table = [plte[i:i + 3] + bytes([trns[i // 3] if i // 3 < len(trns) else 255]) for i in range(0, len(plte), 3)]
+        rows = [bytearray(b"".join(table[v] if v < len(table) else b"\0\0\0\xff" for v in row)) for row in rows]
+        bpp = 4
     return w, h, bpp, rows
 
 
