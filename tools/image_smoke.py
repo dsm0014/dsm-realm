@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Smoke-test the realm container image before a release (spec 17). Standard library only; needs Docker.
 
-  python3 tools/image_smoke.py [--tag realm:dev] [--port 18080] [--no-build] [--wait 30]
+  python3 tools/image_smoke.py [--tag realm:dev] [--port 18080] [--no-build] [--wait 30] [--hardened]
 
 Builds the image (unless --no-build), starts it with the port published on 127.0.0.1 only, waits for GET /api/health to answer
-{"ok": true}, then checks that GET / serves the page with the security headers and that GET /api/session answers. The container
+{"ok": true}, then checks that GET / serves the page with the security headers and that GET /api/session answers. --hardened starts it the way the cluster manifest does (user 10000, read-only root filesystem with a tmpfs /tmp, all capabilities dropped,
+no privilege escalation). The container
 is always stopped afterwards. Prints one line per check; exit 0 when all pass, 1 otherwise. $DOCKER overrides the docker binary
 (the tests use a fake).
 """
@@ -40,7 +41,8 @@ def main(argv):
             if b.returncode:
                 print((b.stderr or b.stdout).strip()[-400:])
                 return 1
-        r = run(["run", "-d", "--rm", "--name", name, "-p", "127.0.0.1:%d:8080" % port, tag], timeout=120)
+        hard = ["--user", "10000:10000", "--read-only", "--tmpfs", "/tmp:size=16m", "--cap-drop", "ALL", "--security-opt", "no-new-privileges"] if "--hardened" in argv else []
+        r = run(["run", "-d", "--rm", "--name", name, "-p", "127.0.0.1:%d:8080" % port] + hard + [tag], timeout=120)
         if r.returncode:
             print("start: FAILED\n" + (r.stderr or r.stdout).strip()[-400:])
             return 1

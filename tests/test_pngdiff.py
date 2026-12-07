@@ -66,6 +66,20 @@ class PngDiffTests(unittest.TestCase):
         self.assertEqual(tuple(rows[1][2 * bpp:2 * bpp + 3]), (10, 10, 10))                       # panel 1 is the baseline as it was
         self.assertEqual(tuple(rows[1][(6 + 2) * bpp:(6 + 2) * bpp + 3]), (200, 10, 10))          # panel 2 is the new image
 
+    def test_palette_pngs_with_transparency_are_read_as_rgba(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import pngdiff
+        def chunk(k, b):
+            return struct.pack(">I", len(b)) + k + b + struct.pack(">I", zlib.crc32(k + b))
+        raw = b"".join(b"\x00" + bytes([0, 1, 2, 1]) for _ in range(2))
+        data = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 4, 2, 8, 3, 0, 0, 0)) + chunk(b"PLTE", bytes([255, 0, 0, 0, 255, 0, 0, 0, 255]))
+                + chunk(b"tRNS", bytes([0, 128])) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+        path = os.path.join(self.t, "pal.png")
+        write(path, data, "wb")
+        w, h, bpp, rows = pngdiff.read_png(path)
+        self.assertEqual((w, h, bpp), (4, 2, 4))
+        self.assertEqual(list(rows[0]), [255, 0, 0, 0,  0, 255, 0, 128,  0, 0, 255, 255,  0, 255, 0, 128])   # index 0 is transparent, 1 half, 2 opaque
+
     def test_size_mismatch_and_bad_files_exit_2(self):
         png(self.a, 4, 4, lambda x, y: (0, 0, 0, 255))
         png(self.b, 5, 4, lambda x, y: (0, 0, 0, 255))
