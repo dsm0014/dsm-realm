@@ -194,8 +194,15 @@ var Input = (function () {
     stage.appendChild(bar);
   }
 
+  // The reduced-motion preference: its value now; onChange(value) is called when it changes.
+  function reducedMotion(onChange) {
+    var m = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    if (m && m.addEventListener) m.addEventListener('change', function (e) { onChange(e.matches); });
+    return !!(m && m.matches);
+  }
+
   // Show the focus ring on the first village without a key press (screenshots: ?focus=1).
   function showFocus() { hasFocus = true; moveFocus(0, 0); }
 
-  return { showFocus: showFocus, attach: attach, view: view, drawFocus: drawFocus, hideTip: hideTip, zoom: function () { return z; }, fit: fit, zoomAt: zoomAt };
+  return { reducedMotion: reducedMotion, showFocus: showFocus, attach: attach, view: view, drawFocus: drawFocus, hideTip: hideTip, zoom: function () { return z; }, fit: fit, zoomAt: zoomAt };
 })();
