@@ -33,7 +33,7 @@ Build order (each is one `/do-spec` run; sizes are guesses):
 - [ ] [needs-owner] **Spec 10, quest board and plan view (S left):** note sprites (spec 07) and a try with a real dry run once the realm runs in the cluster; the dsm-shai copy of the executor is in dsm-shai #264. The running board and the dry-run plan view are built.
 - [ ] [needs-owner] **Spec 09, animation and effects (S left):** the Motion toggle, the table-driven animation test and a hidden-tab check; the event effects (`web/effects.js`) are built.
 - [ ] [needs-owner] **Spec 14, accessibility (M):** the List view, keyboard map navigation, announcements, contrast checks.
-- [ ] [needs-owner] **Spec 13 leftovers (M):** hit regions padded to 44 px for pointing, isolating scenery errors so the map still draws, the `ResizeObserver` fallback test, and the owner's phone, Firefox and Safari checks. Zoom, pan, pinch, Fit, 44 px targets (`make layout`) and the tablet layout are built.
+- [ ] [needs-owner] **Spec 13 leftovers (M):** hit regions padded to 44 px for pointing. Zoom, pan, pinch, Fit, 44 px targets (`make layout`) and the tablet layout are built.
 - [ ] [needs-owner] **Spec 15 leftovers (S):** the token rotation text in `docs/operations.md` (the swarm task above).
 - [ ] [needs-owner] **Spec 16 leftovers (S):** the panel and List view wording for fogged elements; dsm-shai's scrape and mesh rule.
 - [ ] [needs-owner] **Spec 11, history and replay (S left):** try it against a real swarm's run directories once the realm runs in the cluster, and a test that replay blocks commands. The endpoints, `Replay`, the list, the scrubber and the banner are built.
