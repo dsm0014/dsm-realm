@@ -1,4 +1,4 @@
-.PHONY: help test demo check image art-check
+.PHONY: help test demo check image art-check screenshots
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
 
@@ -18,3 +18,6 @@ image: ## Build the container image (tag realm:dev)
 
 art-check: ## Check committed sprites against art/manifest.json
 	python3 tools/check_art.py
+
+screenshots: ## Render demo scenarios to docs/screenshots (needs Chrome; see tools/screenshots.py)
+	python3 tools/screenshots.py

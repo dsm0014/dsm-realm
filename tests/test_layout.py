@@ -46,6 +46,12 @@ class LayoutTests(unittest.TestCase):
                 for j in range(i):
                     self.assertFalse(overlap(rects[i], rects[j]), "n=%d: %d overlaps %d" % (n, i, j))
 
+    def test_villages_leave_room_for_the_curfew_banner(self):
+        for n in range(1, 61):
+            ring = self.out[str(n)]["ring"]
+            for x, y, w, h in self.out[str(n)]["rects"][:ring]:
+                self.assertGreaterEqual(y, 44, "n=%d: a village reaches into the 40-unit curfew banner" % n)
+
     def test_everything_stays_inside_the_map(self):
         for n in range(61):
             for x, y, w, h in self.out[str(n)]["rects"]:

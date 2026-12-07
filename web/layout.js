@@ -3,7 +3,7 @@ var Layout = (function () {
   'use strict';
 
   var MAX_RING = 8;                       // repos beyond this become hamlet houses
-  var VW = 200, VH = 150, VS_BIG = 1.3;   // one village, in map units
+  var VW = 200, VH = 150, VS_BIG = 1.3, TOP = 48;   // one village, in map units
 
   // Ring villages for the first MAX_RING repos; hamlet houses for the rest, HAM_COLS to a row, rows stacked upward from
   // the bottom edge. Extra rows shrink the ring so nothing overlaps (20 and 50 repositories, spec 04).
@@ -11,13 +11,13 @@ var Layout = (function () {
   function layoutMap(list) {
     var n = Math.min(list.length, MAX_RING), ring = [], hamlets = [];
     var extra = Math.max(0, list.length - MAX_RING), rows = Math.ceil(extra / HAM_COLS);
-    var vs = n <= 3 ? 1.45 : n <= 4 ? VS_BIG : rows >= 2 ? 0.85 : 1;   // few villages: larger so sprites read; big fleets: smaller
+    var vs = n <= 3 ? 1.35 : n <= 4 ? VS_BIG : rows >= 2 ? 0.85 : 1;   // few villages: larger so sprites read; big fleets: smaller
     var laneY = rows ? HAM_BOTTOM - (rows - 1) * HAM_ROW - 6 : null;
-    var ccy = 340, ry = 215;
+    var ccy = n <= 4 ? 350 : 340, ry = n <= 4 ? 200 : 215;     // the top village stays below the 40-unit curfew banner (TOP)
     if (rows) {
       var bottom = laneY - 4;
-      ccy = Math.min(340, (12 + bottom) / 2);
-      ry = Math.max(110, Math.min(215, (bottom - 12) / 2 - VH * vs / 2));
+      ccy = Math.min(ccy, (TOP + bottom) / 2);
+      ry = Math.max(110, Math.min(ry, (bottom - TOP) / 2 - VH * vs / 2));
     }
     list.forEach(function (rep, i) {
       if (i < MAX_RING) {
