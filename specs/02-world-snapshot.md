@@ -44,5 +44,5 @@ Define the one JSON document the picture is drawn from, where each field comes f
 - [x] Torn and invalid audit lines are skipped (`test_torn_and_bad_audit_lines_are_skipped`).
 - [x] The snapshot serialises to JSON (`test_snapshot_is_json_serialisable`).
 - [x] The first SSE event is the world (`test_sse_first_event_is_world`).
-- [ ] `docs/contract.md` and the snapshot builder agree: a test builds a full snapshot and checks every documented field is present (spec 18).
-- [ ] A snapshot with more than 50 repositories builds in under 100 ms (spec 20).
+
+**Tracked elsewhere:** the contract-versus-snapshot test is in spec 18, the 50-repository build time in spec 20, and the snapshot `version` field in spec 17.

@@ -40,4 +40,5 @@ State what the realm is, how its parts fit together and the rules every other sp
 - [x] The server writes only a command file and answers 202 (`test_writes_spool_file_only`).
 - [x] Commands are refused without a token or with an unset allowlist (`test_disabled_without_token`, `test_empty_allowlist_fails_closed`).
 - [x] The image runs as a non-root user and installs nothing (`Dockerfile`: no `pip install`, `USER 10001`).
-- [ ] A check script fails the build when any file under `web/` or `realm/` imports or loads a third-party package (spec 18).
+
+**Tracked elsewhere:** the check that fails the build on a third-party import is in spec 18.

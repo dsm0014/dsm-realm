@@ -48,5 +48,5 @@ Let the owner start, plan and stop swarm work from the picture, with every safeg
 - [x] A second `run` is `busy`, including when a run directory has no audit entry; `plan` is allowed while busy (`test_second_run_is_busy`, `test_busy_when_run_dir_has_no_audit_entry`, `test_plan_allowed_while_busy`).
 - [x] `stop`, `pause` and `resume` act as specified (`test_stop_signals_tracked_children`, `test_pause_resume_call_hermes`).
 - [x] Garbage in the spool does not raise (`test_garbage_does_not_raise`); a tick processes each command once and publishes the catalog and heartbeat (`test_tick_processes_spool_once_and_publishes`, `test_tick_refuses_id_mismatch`, `test_reap_updates_result`, `test_catalog_has_modes_and_tasks`).
-- [ ] Live, in the cluster: `plan` through the browser writes a result, `run` without confirm is refused, a second `run` is `busy`, `pause` stops new turns (dsm-shai spec 17 live checks).
-- [ ] Verify whether two concurrent swarms share the 2-slot local cap; until then the one-at-a-time rule stays.
+
+**Tracked elsewhere:** the live checks in the cluster (`plan` through the browser, `run` without confirm refused, a second `run` busy, `pause`) are dsm-shai spec 17's; whether two concurrent swarms share the 2-slot local cap is a task in dsm-shai's task list, and the one-at-a-time rule stays until it is answered. `maint-suspend` and `maint-resume` are spec 12.

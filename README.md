@@ -17,7 +17,7 @@ make demo     # fake swarm + the real executor; open http://127.0.0.1:8080/ , to
 make test     # 40+ offline tests
 ```
 
-Open work: [`.specter/tasklist.md`](.specter/tasklist.md) (artwork generation first).
+Specs: [`specs/00-index.md`](specs/00-index.md) (21 specs; the status of each and what is left). Open work: [`.specter/tasklist.md`](.specter/tasklist.md) (artwork generation first).
 
 Layout: `realm/` (server, state builder, executor, demo) · `web/` (UI) · `tests/` · `integration/dsm-shai/` (spec 17, manifests and the
 executor patch for the dsm-shai repo) · `docs/contract.md`.
