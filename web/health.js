@@ -47,5 +47,17 @@ var Health = (function () {
     return s > STALE_SECONDS ? 'snapshot ' + (s >= 120 ? Math.round(s / 60) + ' min' : s + ' s') + ' old' : '';
   }
 
-  return { executorOffline: executorOffline, notes: notes, age: age, versionProblem: versionProblem, STALE_SECONDS: STALE_SECONDS };
+  // Why commands cannot be sent right now ('' when they can). s: { demo, replay, world, sessionKnown, commandsEnabled, token } (the page's
+  // state). The order matters: the first reason that applies is the one shown. A replay always blocks, so a replay never sends a command.
+  function block(s) {
+    if (s.demo) return 'Demo mode: commands are off.';
+    if (s.replay) return 'Replay is not live: close it to send commands.';
+    if (executorOffline(s.world)) return 'The executor is offline, so commands would not run.';
+    if (!s.sessionKnown) return 'Command session status unknown.';
+    if (!s.commandsEnabled) return 'Commands are disabled on this server.';
+    if (!s.token) return 'Enter the command token first.';
+    return '';
+  }
+
+  return { block: block, executorOffline: executorOffline, notes: notes, age: age, versionProblem: versionProblem, STALE_SECONDS: STALE_SECONDS };
 })();

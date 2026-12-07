@@ -313,12 +313,11 @@ var art = (function () {
       }
       var note = A() ? { queued: 'note_queued', running: 'note_running', passed: 'note_passed' }[n.state] : null;
       if (note && atlas.drawH(c, note, 0, n.x, n.y + 4, 8)) {            // a note pinned at its node; the ring below still marks a running one
-        if (n.state === 'running' && o.animate) {
-          c.strokeStyle = stateColor('running');
-          c.lineWidth = 0.6;
-          c.beginPath();
-          c.arc(n.x, n.y, 4.4 + 0.8 * Math.sin(o.t / 250), 0, TAU);
-          c.stroke();
+        if (n.state === 'running') {                                     // run_glow pulses under a running note; a still draw shows it steady
+          c.save();
+          c.globalAlpha = o.animate ? 0.65 + 0.35 * Math.sin(o.t / 250) : 0.8;
+          atlas.drawH(c, 'run_glow', 0, n.x, n.y + 6.5, 7);
+          c.restore();
         }
         return;
       }
