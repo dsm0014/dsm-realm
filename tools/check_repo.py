@@ -21,6 +21,9 @@ SIZE_DIRS = ("web", "realm")
 SIZE_EXT = (".py", ".js", ".html", ".css")
 EXECUTOR = ("realm/executor.py", "integration/dsm-shai/deploy/hermes/jobs/realm/executor.py")
 
+PAGE_BUDGET = 150 * 1000          # bytes of HTML, CSS and JS, uncompressed
+ASSET_BUDGET = 1000 * 1000         # bytes under web/assets/
+
 
 def problems(root):
     out = []
@@ -76,6 +79,14 @@ def problems(root):
             for needle in ("kubectl", "/apis/", "/api/v1/namespaces", "kubernetes.default", "kubernetes.client", "serviceaccount/token"):
                 if needle in src:
                     out.append("%s: mentions '%s' (spec 12: the realm never calls the Kubernetes API)" % (rel, needle))
+    web = os.path.join(root, "web")                       # spec 20 budgets: the page (HTML, CSS, JS) and the assets
+    if os.path.isdir(web):
+        page = sum(os.path.getsize(os.path.join(web, f)) for f in os.listdir(web) if f.endswith((".html", ".css", ".js")))
+        if page > PAGE_BUDGET:
+            out.append("web/: page weight %d bytes, over the %d budget (spec 20)" % (page, PAGE_BUDGET))
+        assets = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(os.path.join(web, "assets")) for f in fs)
+        if assets > ASSET_BUDGET:
+            out.append("web/assets/: %d bytes, over the %d budget (spec 20)" % (assets, ASSET_BUDGET))
     a, b = (os.path.join(root, p) for p in EXECUTOR)
     if os.path.exists(a) and os.path.exists(b) and open(a, "rb").read() != open(b, "rb").read():
         out.append("%s: differs from %s" % (EXECUTOR[1], EXECUTOR[0]))

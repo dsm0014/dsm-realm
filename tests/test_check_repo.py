@@ -22,6 +22,15 @@ class CheckRepoTests(unittest.TestCase):
         with open(os.path.join(self.t, rel), "w", encoding="utf-8") as f:
             f.write(text)
 
+    def test_page_weight_and_asset_budgets(self):
+        self.put("web/big.js", "//" + "x" * 151000)
+        os.makedirs(os.path.join(self.t, "web", "assets"))
+        self.put("web/assets/blob.bin", "y" * 1001000)
+        code, out = run("--root", self.t)
+        self.assertEqual(code, 1)
+        self.assertIn("page weight", out)
+        self.assertIn("web/assets/", out)
+
     def test_this_repository_passes(self):
         rc, out = run()
         self.assertEqual((rc, out.strip()), (0, "OK repo checks"))
