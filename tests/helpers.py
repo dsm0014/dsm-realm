@@ -22,9 +22,9 @@ class Env:
     def make_run(self, rid, steps, done=(), age=0):
         d = "%s/runs/%s" % (self.state_dir, rid)
         os.makedirs(d + "/steps", exist_ok=True)
-        json.dump({"steps": steps}, open(d + "/plan.json", "w"))
+        write(d + "/plan.json", json.dumps({"steps": steps}))
         for s in done:
-            open("%s/steps/%s.out" % (d, s), "w").write("x")
+            write("%s/steps/%s.out" % (d, s), "x")
         if age:
             t = time.time() - age
             os.utime(d, (t, t))
@@ -32,6 +32,18 @@ class Env:
 
     def close(self):
         shutil.rmtree(self.root, ignore_errors=True)
+
+
+def write(path, data, mode="w", **kw):
+    """Write a file and close it."""
+    with open(path, mode, **kw) as f:
+        f.write(data)
+
+
+def read(path, mode="r", **kw):
+    """Read a whole file and close it."""
+    with open(path, mode, **kw) as f:
+        return f.read()
 
 
 def cmd(**kw):

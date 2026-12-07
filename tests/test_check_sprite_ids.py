@@ -1,4 +1,5 @@
 import json, os, shutil, subprocess, sys, tempfile, unittest
+from tests.helpers import write, read
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOL = os.path.join(ROOT, "tools", "check_sprite_ids.py")
@@ -13,14 +14,14 @@ class SpriteIdTests(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.mkdtemp(prefix="sprite-ids-")
         self.manifest = os.path.join(self.t, "manifest.json")
-        json.dump({"assets": [{"id": "cook_stir"}, {"id": "field_bare"}, {"id": "fog"}]}, open(self.manifest, "w"))
+        write(self.manifest, json.dumps({"assets": [{"id": "cook_stir"}, {"id": "field_bare"}, {"id": "fog"}]}))
         self.js = os.path.join(self.t, "art.js")
 
     def tearDown(self):
         shutil.rmtree(self.t, ignore_errors=True)
 
     def check(self, source, *extra):
-        open(self.js, "w").write(source)
+        write(self.js, source)
         return run("--art", self.js, "--manifest", self.manifest, *extra)
 
     def test_this_repository_passes(self):
@@ -54,20 +55,20 @@ class SpriteIdTests(unittest.TestCase):
     def test_a_folder_of_files_is_scanned(self):
         sub = os.path.join(self.t, "art")
         os.makedirs(sub)
-        open(os.path.join(sub, "a.js"), "w").write("draw('cook_stir');")
-        open(os.path.join(sub, "b.js"), "w").write("draw('missing_id');")
+        write(os.path.join(sub, "a.js"), "draw('cook_stir');")
+        write(os.path.join(sub, "b.js"), "draw('missing_id');")
         rc, out = run("--art", sub, "--manifest", self.manifest)
         self.assertEqual(rc, 1)
         self.assertIn("b.js:1: 'missing_id'", out)
 
     def test_unreadable_inputs_are_problems_not_crashes(self):
         self.assertEqual(run("--art", os.path.join(self.t, "nope.js"), "--manifest", self.manifest)[0], 1)
-        open(self.manifest, "w").write("{not json")
+        write(self.manifest, "{not json")
         rc, out = self.check("draw('cook_stir');")
         self.assertEqual(rc, 1)
         self.assertIn("unreadable manifest", out)
-        open(self.js, "wb").write(b"\xff\xfe bad bytes")
-        json.dump({"assets": []}, open(self.manifest, "w"))
+        write(self.js, mode="wb", data=b"\xff\xfe bad bytes")
+        write(self.manifest, json.dumps({"assets": []}))
         rc, out = run("--art", self.js, "--manifest", self.manifest)
         self.assertEqual(rc, 1)
         self.assertIn("unreadable", out)

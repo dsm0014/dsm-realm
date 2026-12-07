@@ -1,6 +1,7 @@
 """tools/screenshots.py with a fake Chrome (no browser, no network): it renders each scenario with the right URL, a fresh
 profile that is removed afterwards, and reports failures."""
 import os, stat, subprocess, sys, tempfile, unittest
+from tests.helpers import write, read
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOL = os.path.join(ROOT, "tools", "screenshots.py")
@@ -25,7 +26,7 @@ class ScreenshotTests(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.mkdtemp(prefix="shots-test-")
         self.chrome = os.path.join(self.t, "chrome")
-        open(self.chrome, "w").write(FAKE)
+        write(self.chrome, FAKE)
         os.chmod(self.chrome, os.stat(self.chrome).st_mode | stat.S_IEXEC)
         self.log = os.path.join(self.t, "log")
 
@@ -41,7 +42,7 @@ class ScreenshotTests(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         for n in ("idle", "many"):
             self.assertTrue(os.path.exists(os.path.join(self.t, "out", "scenario-%s.png" % n)))
-        lines = open(self.log).read().split()
+        lines = read(self.log).split()
         urls, profiles = lines[0::2], lines[1::2]
         self.assertTrue(urls[0].endswith("/?demo=1&scenario=idle") and urls[1].endswith("/?demo=1&scenario=many"))
         self.assertEqual(len(set(profiles)), 2)

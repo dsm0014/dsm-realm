@@ -20,6 +20,7 @@ Keep the realm changeable by an autonomous swarm and by the owner with confidenc
 - A pull request that touches `web/` attaches the visual output it was checked with when the owner ran it; the maintainer does not need it.
 
 **Rules**
+- `make test` prints no `ResourceWarning` noise: the swarm and the maintainer keep only the last lines of a failing test run as the lesson for the next attempt, and 250 warning lines at the end (as before 2026-12-07) hid every real failure. A leak (an `open()` or a server socket that is not closed) is fixed, not filtered.
 - A test that needs an external service uses a fake; no test calls an image API, a model or the network.
 - A failing test is never skipped to make a build pass; a skip names its reason and the condition.
 

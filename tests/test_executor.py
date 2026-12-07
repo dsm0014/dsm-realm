@@ -1,6 +1,6 @@
 import json, os, signal, time, unittest
 from realm import executor
-from tests.helpers import Env, FakeProc, cmd
+from tests.helpers import Env, FakeProc, cmd, write, read
 
 
 class ValidateTests(unittest.TestCase):
@@ -73,7 +73,7 @@ class HandleTests(unittest.TestCase):
         self.e.close()
 
     def result(self, cid="c1-abcdef123456"):
-        return json.load(open("%s/results/%s.json" % (self.e.spool, cid)))
+        return json.loads(read("%s/results/%s.json" % (self.e.spool, cid)))
 
     def test_run_uses_argv_list_and_known_path(self):
         self.assertEqual(self.x.handle(cmd(verb="run", confirm=True)), "running")
@@ -142,7 +142,7 @@ class HandleTests(unittest.TestCase):
 
     def test_tick_processes_spool_once_and_publishes(self):
         os.makedirs(self.e.spool + "/commands", exist_ok=True)
-        json.dump(cmd(), open(self.e.spool + "/commands/c1-abcdef123456.json", "w"))
+        write(self.e.spool + "/commands/c1-abcdef123456.json", json.dumps(cmd()))
         self.x.tick()
         self.x.tick()
         self.assertEqual(len(self.started), 1)
@@ -151,7 +151,7 @@ class HandleTests(unittest.TestCase):
 
     def test_tick_refuses_id_mismatch(self):
         os.makedirs(self.e.spool + "/commands", exist_ok=True)
-        json.dump(cmd(id="c9-zzzzzzzzzzzz"), open(self.e.spool + "/commands/c1-abcdef123456.json", "w"))
+        write(self.e.spool + "/commands/c1-abcdef123456.json", json.dumps(cmd(id="c9-zzzzzzzzzzzz")))
         self.x.tick()
         self.assertEqual(self.started, [])
         self.assertEqual(self.result()["state"], "refused")
@@ -176,6 +176,6 @@ if __name__ == "__main__":
 class IntegrationCopyTests(unittest.TestCase):
     def test_dsm_shai_copy_matches_source(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        a = open(os.path.join(root, "realm", "executor.py")).read()
-        b = open(os.path.join(root, "integration", "dsm-shai", "deploy", "hermes", "jobs", "realm", "executor.py")).read()
+        a = read(os.path.join(root, "realm", "executor.py"))
+        b = read(os.path.join(root, "integration", "dsm-shai", "deploy", "hermes", "jobs", "realm", "executor.py"))
         self.assertEqual(a, b, "re-copy realm/executor.py into integration/dsm-shai/deploy/hermes/jobs/realm/")
