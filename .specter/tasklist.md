@@ -4,62 +4,24 @@
 
 Markers: `[swarm]` = queued for the dsm-shai Hermes swarm (small, one named file, backticked; the repo maintainer reviews and merges what it opens); `[needs-owner]` = not for the swarm (needs your machine, a login, a decision, or a file too large for a worker). Unmarked items wait until someone marks them. The swarm takes the first `[swarm]` task in file order, one pull request at a time; only the file a task creates or edits goes in backticks, because every backticked path becomes an allowed path.
 
-Work still to do. Artwork (section A) is generated on the owner's ChatGPT subscription through
-OpenAI's Codex CLI, with no API key and no API billing (dsm-shai spec 18, `.specter/tasklist.md` section 0c). The generator runs on the
-owner's machine, where Codex is logged in; nothing in the cluster is needed for it. Tasks marked **offline** can be built and tested
-without any login.
+Work still to do. The artwork is made by the owner: sprite sheets generated with ChatGPT image generation from the prompts in `art/PROMPTS.md`, then cropped, downscaled and packed. Nothing in the cluster, CI or tests calls an image API. Tasks marked **offline** can be built and tested without any art.
 
-Rules for generated art: the app keeps working with no art at all (procedural placeholders in `web/art.js` stay as the fallback);
-CI and tests never call the image API; generated files are committed, never regenerated implicitly; every asset records how it
-was made.
+Rules for the art: the app keeps working with no art at all (the procedural drawings in `web/art.js` stay as the fallback, one sprite at a time); generated files are committed, never regenerated implicitly; a tile is 32 logical pixels and a villager about 24; sprites are named `<id>_<frame>.png` with the ids in `art/manifest.json`.
 
-## A. Artwork generation (ChatGPT subscription through the Codex CLI)
+## A. Artwork (hand-made sheets, five of them: villagers, stations, roads and fog, farm and pond, icons and effects)
 
-Constraints found in research: only the `codex` CLI itself is used (tools that call the ChatGPT backend directly are unofficial and are
-out); the Free plan does not support Codex image generation; image limits are an allowance, not a published number; reports disagree on
-whether headless `codex exec` writes a real image file; OpenAI recommends API keys for CI, so this never runs in CI. The image model name is
-not fixed here: check the installed CLI.
+The order below is the order the swarm takes the `[swarm]` tasks. Each creates or edits one file.
 
-- [ ] [needs-owner] **Spike (S, needs you):** on your machine run `codex login`, confirm `codex login status` shows ChatGPT sign-in, and have `codex exec` write one
-  small image into a scratch directory. Record in `art/SPIKE.md`: CLI version, whether a real PNG is written headlessly and its path, how
-  to pin the model, how long one image takes, what it consumed, any limit message. If headless output does not work, the generator falls back to
-  a guided manual step (below). Everything else in this section depends on this result.
-- [ ] [needs-owner] **Style bible (S):** create the new file `art/STYLE.md` with the fixed look every prompt shares: top-down three-quarter view, one palette of
-  about 24 colours, outline weight, light direction, tile size (proposed 32 px), villager height (proposed 24 px), warm
-  fantasy-village mood, no text in images. Include the do-not list (no wizards, no castles, no real people or existing characters).
-- [ ] [needs-owner] **Asset manifest (S, offline):** create the new file `art/manifest.json` as valid JSON listing every asset: `id`, `kind` (tile, villager, prop, icon), `frames`,
-  `size`, `prompt` (the part after the shared style prefix), `transparent` (bool), `status` (todo, generated, approved).
-  First set, matching the procedural placeholders in the web UI: villagers (farmer, cook, fisherman, town crier, guard, scribe, blacksmith, idle
-  at tavern) with work and idle frames; field states (bare, growing, golden, blight); pond, cookpot, quest board, inn, house, mill,
-  granary, river, gate and portcullis, curfew bell, scroll icons (ok, failed, capped, skipped), sealed letter.
-- [ ] [needs-owner] **Generator tool (M, offline):** `tools/genart.py`, standard library only. A backend interface with one implementation, `codex`:
-  it runs `codex exec` as a subprocess (argument list, never a shell string) in a scratch directory with the narrowest sandbox that works,
-  a prompt built from the style prefix plus the asset prompt, a per-image timeout, and collects the resulting PNG into `art/raw/<id>.png`.
-  Records a line per image in `art/provenance.jsonl` (id, prompt, CLI version, date, size, sha256). Modes: `--dry-run` (print the prompts and
-  the image count, call nothing), `--only <id>`, `--max-images N` (the cap, because the plan allowance is the only limit), pacing between
-  images, and stop-and-resume: on a limit or auth message it stops cleanly, leaves the manifest status untouched, and says when to retry.
-  Skip existing files unless `--force`. Refuses to run when it detects API-key auth, so it can never bill the API by accident.
-- [ ] [needs-owner] **Fake `codex` and tests (S, offline):** a stub `codex` script on `PATH` that writes a fixed PNG; tests for prompt building, dry run
-  makes no subprocess call, the image cap, skip-existing, stop-and-resume on a simulated limit, a malformed or missing output leaves no partial
-  file, and the API-key-auth refusal.
-- [ ] [needs-owner] **Manual fallback (S, only if the spike shows headless output fails):** `tools/genart.py --print-prompts` writes a numbered prompt list;
-  you generate in the ChatGPT app and drop the files into `art/raw/`; `tools/import.py` renames them by id and records provenance.
-- [ ] [needs-owner] **Post-processing (M):** `tools/prep.py` turns raw images into game-ready sprites: crop to content, remove the background to
-  transparency, downscale with nearest-neighbour to the tile size, quantise to the shared palette. Needs Pillow; keep it a tool
-  dependency only, the server and web UI stay dependency-free. Write results to `web/assets/`.
-- [ ] [needs-owner] **Sprite sheets and loader (M, offline):** pack approved assets into one atlas PNG plus `web/assets/atlas.json`, and add an
-  atlas loader to `web/art.js` so each `art.draw*` uses the sprite when present and falls back to the procedural drawing when not.
-  Test with a handful of hand-made fixture sprites. Total asset size budget: 1 MB.
-- [ ] **Contact sheet and approval (S):** `tools/sheet.py` builds `art/contact-sheet.html` showing every generated asset next to its
-  prompt, with its status; approving means setting `status: approved` in the manifest. Only approved assets are packed.
-- [ ] [needs-owner] **First batch (S, needs you, after the spike and the generator):** dry run, then the villager set first (consistency across the set
-  is the main risk), review the contact sheet, adjust the style bible, then the rest in small batches under the allowance.
-- [ ] **Consistency fixes (M):** if villagers drift in style between images, add a short fixed character description per
-  villager to the manifest and generate each as one sheet of all its frames in a single image, then slice it, rather than one image per frame.
-- [ ] **Provenance and rights (S):** a short `art/README.md` stating how the art was made (OpenAI image model through the owner's
-  ChatGPT subscription), where prompts and dates are recorded, and the licence for the art (kept separate from the MIT code licence). Check
-  OpenAI's current terms on commercial use and attribution before publishing the repo's art.
-- [ ] **Animation (S):** two to four frames per working villager, driven by the existing animation clock; keep idle villagers static.
+- [ ] [swarm] **Art conventions (S, offline):** rewrite `art/README.md` for the hand-made workflow: the art is generated by the owner with ChatGPT image generation from art/PROMPTS.md, then cropped on a regular grid, downscaled by 4 with nearest-neighbour, keyed from magenta (#FF00FF) to transparency and named `<id>_<frame>.png` with the ids in art/manifest.json; the five sheets (villagers, stations, roads and fog, farm and pond, icons and effects); the rules that generated files are committed and never regenerated implicitly, that CI and tests never call an image API, and that the app falls back to its procedural drawing for any sprite that is missing; keep the licence section saying the art licence is to be decided by the owner. Remove every mention of the Codex CLI, STYLE.md, provenance.jsonl and a contact sheet.
+- [ ] [swarm] **Asset manifest (S, offline):** create the new file `art/manifest.json` as valid JSON with a top-level key "assets", an array of objects each with "id", "sheet", "frames" (integer) and "status" (always "todo"). One object per id, with these frame counts. Sheet villagers: farmer_idle 2, farmer_work 4, cook_idle 2, cook_stir 4, fisher_sit 2, fisher_cast 2, fisher_reel 2, crier_idle 2, crier_ring 4, guard_stand 2, guard_walk 4, rester_sit 2, rester_drink 2, rester_sleep 2. Sheet stations: mill_wheel 4, mill_lamps_off 1, mill_lamps_on 1, granary 5, cookpot_queued 1, cookpot_running 3, cookpot_done 1, board 1, note_queued 1, note_running 1, note_passed 1, tavern 1, house 3, gate_open 1, gate_closed 1, bell 3. Sheet terrain: road_h 1, road_v 1, road_corner_ne 1, road_corner_nw 1, road_corner_se 1, road_corner_sw 1, road_t_n 1, road_t_e 1, road_t_s 1, road_t_w 1, road_cross 1, road_end_n 1, road_end_e 1, road_end_s 1, road_end_w 1, river_h 1, river_v 1, river_bend_ne 1, river_bend_nw 1, river_bend_se 1, river_bend_sw 1, river_source 1, river_mouth 1, gauge_low 1, gauge_mid 1, gauge_high 1, fog 3, question_mark 1. Sheet farm: field_bare 1, field_sprout 1, field_growing 1, field_golden 1, field_blight 1, scarecrow 1, sheaf 1, watering_can 1, pier 1, pier_end 1, bobber_calm 1, bobber_bite 1, fish 1, pond 2. Sheet icons: scroll_ok 1, scroll_failed 1, scroll_capped 1, scroll_skipped 1, sealed_letter 1, banner_ok 1, banner_failed 1, banner_capped 1, banner_skipped 1, emblem_observe 1, emblem_merge 1, emblem_merge_run 1, smoke 4, sparkle 4, fail_puff 4, bell_waves 3, select_ring 1, run_glow 1.
+- [ ] [swarm] **Art check script (S, offline):** create the new file `tools/check_art.py`, standard library only: read art/manifest.json; for each asset and each frame 1..frames look for `art/sprites/<id>_<frame>.png`; a missing file is reported as todo and is not an error; a present file must start with the PNG signature and its IHDR width and height must be positive and no larger than 512; print one `path: message` line per problem and a final line `art: N of M frames present`, exit 1 on any problem, exit 0 otherwise. It must exit 0 on the repository as it is (no sprites yet) and the pull request must show that run. Read PNG headers with struct, never import Pillow.
+- [ ] [swarm] **Art check make target (S, offline, after the art check script):** edit `Makefile`: add a target art-check with a help comment (`## Check committed sprites against art/manifest.json`) that runs `python3 tools/check_art.py`, and add art-check to the .PHONY line. Change nothing else.
+- [ ] [swarm] **Atlas loader (S, offline):** create the new file `web/atlas.js`, plain browser JavaScript with no build step and no dependencies, defining one global object atlas: atlas.load(imageUrl, jsonUrl) returns a Promise that fetches the JSON (an object mapping each sprite id to {x, y, w, h, frames}) and the image, and never rejects (on any failure it resolves with atlas.ready false); atlas.has(id) is true only when ready and the id exists; atlas.draw(ctx, id, frame, x, y, scale) draws that frame (frames laid out left to right from the entry's x, each w wide) with image smoothing off and returns true, or returns false without drawing when the sprite is missing, so a caller can fall back to its own drawing. Pass `node --check` on it.
+- [ ] [swarm] **Load the atlas script (S, offline, after the atlas loader):** edit `web/index.html` to add a script tag for atlas.js immediately before the existing art.js script tag. Change nothing else.
+- [ ] [needs-owner] **Generate the five sheets (L, needs you):** run the prompts in art/PROMPTS.md (STYLE block plus one sheet block each, with the reference sheet attached), fix drift row by row, and keep the originals in a folder outside the repo.
+- [ ] [needs-owner] **Slice and pack (M):** `tools/pack_atlas.py` (Pillow, a tool dependency only; the server and web UI stay dependency-free): crop each sheet on its grid, downscale by 4 with nearest-neighbour, key magenta to transparency, write art/sprites/<id>_<frame>.png, and pack them into web/assets/atlas.png and web/assets/atlas.json for the loader. Total asset size budget: 1 MB.
+- [ ] [needs-owner] **Use the sprites in art.js (M, after the sheets are packed):** each art.draw function in web/art.js tries atlas.draw first and keeps its procedural drawing as the fallback; do villagers first, then the stations, then terrain and icons; then the animation frames driven by the existing clock.
+- [ ] [needs-owner] **Art licence (S):** decide the licence for the art and check the image provider's current terms on commercial use before the art is published; then replace "to be decided" in art/README.md.
 
 ## B. App
 
