@@ -22,7 +22,7 @@ Let the owner start, plan and stop swarm work from the picture, with every safeg
 | `run` | repo, task, `confirm: true` | yes | `swarm.py <task.yaml>` in the background |
 | `stop` | none | no | SIGTERM the swarm processes the executor tracks |
 | `maint-run` | repo, `confirm: true` | yes | `maintain.py --manual --repo <repo>` |
-| `maint-suspend`, `maint-resume` | none | no | refused unless `REALM_ALLOW_CRON_SWITCH=1` (spec 11) |
+| `maint-suspend`, `maint-resume` | none | no | refused unless `REALM_ALLOW_CRON_SWITCH=1` (spec 12) |
 | `pause`, `resume` | none | no | `hermes pause`, `hermes resume` |
 
 **Executor** (`realm/executor.py`, container `realm-exec` in the Hermes pod; polls the spool about once a second)

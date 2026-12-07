@@ -29,7 +29,7 @@ Fix the meaning of every picture element once, so art, tooltips, accessibility t
 | Effects | events: a step passes, a run fails, a bell rings, a village is selected, a step runs | sparkle, failure puff, chimney smoke, waves, ring, glow | `sparkle`, `fail_puff`, `smoke`, `bell_waves`, `select_ring`, `run_glow` |
 
 **Rules**
-- Colour is never the only carrier of meaning: every state also has a shape, a stamp or a word (spec 13).
+- Colour is never the only carrier of meaning: every state also has a shape, a stamp or a word (spec 14).
 - An element for an unknown value is fogged; it is never drawn in its "idle" or "ok" form.
 - The vocabulary does not grow without a row here; a new row names its snapshot field and its tooltip.
 

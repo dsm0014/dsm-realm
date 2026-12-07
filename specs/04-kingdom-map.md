@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Specify the map screen: where villages and shared stations sit, what can be selected, what each panel shows and how the screen reacts to the world snapshot. What each picture element means is spec 05; how it is drawn is specs 06 to 09.
+Specify the map screen: where villages and shared stations sit, what can be selected, what each panel shows and how the screen reacts to the world snapshot. What each picture element means is spec 05; how it is drawn is specs 06 to 11.
 
 ## Behavior
 
@@ -13,7 +13,7 @@ Specify the map screen: where villages and shared stations sit, what can be sele
 - One village per repository. The first 8 repositories stand on an ellipse (centre 500, 340; radii 370 and 215), the first at the top, in the order of the snapshot. Further repositories are hamlet houses, 96 x 40 units, in a row at y = 646, nine to a row.
 - Shared stations sit in the middle: the mill (local model slots and GPU), the granary (Haiku daily cap) and the river across the map (GPU memory). Dashed roads join each village to the mill and granary.
 - A village that is not `allowed` is drawn closed (the portcullis, no fields); unknown data is fogged (spec 05).
-- The animation clock redraws every frame while the page is visible and the realm is not halted; a halted realm draws still frames, and a hidden tab draws nothing (spec 19).
+- The animation clock redraws every frame while the page is visible and the realm is not halted; a halted realm draws still frames, and a hidden tab draws nothing (spec 20).
 
 **Interaction**
 - Hovering a village, step, station, scroll or banner shows a tooltip in words (what it is, its state, how old the data is, and "inferred" for step state).
@@ -26,7 +26,7 @@ Specify the map screen: where villages and shared stations sit, what can be sele
 - The command log (`#log`) lists the latest commands with state and message, newest last.
 
 **Connection**
-- Server-sent events by default; polling every few seconds when SSE fails; `?demo=1` runs the client-side sample world with commands off (spec 19).
+- Server-sent events by default; polling every few seconds when SSE fails; `?demo=1` runs the client-side sample world with commands off (spec 21).
 
 ## Acceptance Criteria
 
