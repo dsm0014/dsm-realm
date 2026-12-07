@@ -31,7 +31,7 @@ Build order (each is one `/do-spec` run; sizes are guesses):
 - [ ] [needs-owner] **Spec 08, scenery and ground (L):** pack the first tileset sheet (the owner's reference sheet, saved under the Claude uploads folder) and draw grass, paths and decoration.
 - [ ] [needs-owner] **Spec 10, quest board and plan view (S left):** note sprites (spec 07) and a try with a real dry run once the realm runs in the cluster; the dsm-shai copy of the executor is in dsm-shai #264. The running board and the dry-run plan view are built.
 - [ ] [needs-owner] **Spec 09, animation and effects (S left):** the Motion toggle, the table-driven animation test and a hidden-tab check; the event effects (`web/effects.js`) are built.
-- [ ] [needs-owner] **Spec 14 leftovers (S):** an axe-style audit in headless Chrome (needs a script injected, none vendored). The List view, keyboard map navigation, announcements, contrast checks and 200% zoom layout are built.
+- [ ] [needs-owner] **Spec 14 leftovers (S):** the manual screen-reader pass (`make a11y` runs our own axe-style rule set; axe-core itself is not vendored). The List view, keyboard map navigation, announcements, contrast checks and 200% zoom layout are built.
 - [ ] [needs-owner] **Spec 13 leftovers (M):** Zoom, pan, pinch, Fit, 44 px targets (`make layout`) and the tablet layout are built.
 - [ ] [needs-owner] **Spec 15 leftovers (S):** the token rotation text in `docs/operations.md` (the swarm task above).
 - [ ] [needs-owner] **Spec 16 leftovers (S):** dsm-shai's scrape and mesh rule.
