@@ -288,6 +288,7 @@ var art = (function () {
       if (a && b) { c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); }
     });
     c.stroke();
+    if (o.more > 0) text(c, '+' + o.more + ' more', x + w - 3, y + h - 5, 6, COL.muted, 'right');
     nodes.forEach(function (n) {
       c.beginPath();
       if (typeof n.state !== 'string') {

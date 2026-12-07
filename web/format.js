@@ -29,5 +29,13 @@ var Fmt = (function () {
   }
 
 
-  return { txt: txt, num: num, shortName: shortName, when: when, stateOf: stateOf, el: el, STEP_STATES: STEP_STATES };
+  // Text from the swarm as plain text: control characters removed (an escape sequence or newline cannot reshape a tooltip or a
+  // row), and at most max characters, with an ellipsis. Markup is not interpreted anywhere (the DOM helper uses textContent and
+  // the canvas draws text), so angle brackets stay as they are.
+  function clean(v, max) {
+    var t = txt(v).replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').replace(/ {2,}/g, ' ').trim();
+    return max && t.length > max ? t.slice(0, max - 1) + '\u2026' : t;
+  }
+
+  return { clean: clean, txt: txt, num: num, shortName: shortName, when: when, stateOf: stateOf, el: el, STEP_STATES: STEP_STATES };
 })();

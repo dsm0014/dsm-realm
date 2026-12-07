@@ -49,7 +49,7 @@ class TooltipTests(unittest.TestCase):
 
     def test_board_step_maintainer_and_recent_tooltips(self):
         self.assertEqual(self.o["board"], ["Quest board: run state unknown", "Quest board: no quest, villagers are idle"])
-        self.assertEqual(self.o["step"], "s1 · x · tag hard · worker haiku · state queued")
+        self.assertEqual(self.o["step"], "s1 · x · tag hard · worker haiku · state queued (inferred from the run directory)")
         self.assertEqual(self.o["maintainer"], "Maintainer: mode observe · suspended unknown · last ok at unknown")
         self.assertEqual(self.o["recent"][0], "Run: unknown")
         self.assertEqual(self.o["recent"][1], "unknown · k · failed (red) · chat 1, haiku 0 · dry run · has PR")

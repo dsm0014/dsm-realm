@@ -148,6 +148,126 @@
       "tag": "hard",
       "title": "a very long step title that does not fit: resolve merge conflicts",
       "worker": "haiku"
+     },
+     {
+      "deps": [
+       "s5"
+      ],
+      "id": "s6",
+      "state": "passed",
+      "tag": "normal",
+      "title": "extra step number 6",
+      "worker": "haiku"
+     },
+     {
+      "deps": [
+       "s6"
+      ],
+      "id": "s7",
+      "state": "passed",
+      "tag": "normal",
+      "title": "extra step number 7",
+      "worker": "chat"
+     },
+     {
+      "deps": [
+       "s7"
+      ],
+      "id": "s8",
+      "state": "passed",
+      "tag": "normal",
+      "title": "extra step number 8",
+      "worker": "chat"
+     },
+     {
+      "deps": [
+       "s8"
+      ],
+      "id": "s9",
+      "state": null,
+      "tag": "normal",
+      "title": "extra step number 9",
+      "worker": "haiku"
+     },
+     {
+      "deps": [
+       "s9"
+      ],
+      "id": "s10",
+      "state": null,
+      "tag": "normal",
+      "title": "extra step number 10",
+      "worker": "chat"
+     },
+     {
+      "deps": [
+       "s10"
+      ],
+      "id": "s11",
+      "state": null,
+      "tag": "normal",
+      "title": "extra step number 11",
+      "worker": "chat"
+     },
+     {
+      "deps": [
+       "s11"
+      ],
+      "id": "s12",
+      "state": null,
+      "tag": "normal",
+      "title": "extra step number 12",
+      "worker": "haiku"
+     },
+     {
+      "deps": [
+       "s12"
+      ],
+      "id": "s13",
+      "state": null,
+      "tag": "normal",
+      "title": "extra step number 13",
+      "worker": "chat"
+     },
+     {
+      "deps": [
+       "s13"
+      ],
+      "id": "s14",
+      "state": null,
+      "tag": "normal",
+      "title": "extra step number 14",
+      "worker": "chat"
+     },
+     {
+      "deps": [
+       "s14"
+      ],
+      "id": "s15",
+      "state": null,
+      "tag": "normal",
+      "title": "extra step number 15",
+      "worker": "haiku"
+     },
+     {
+      "deps": [
+       "s15"
+      ],
+      "id": "s16",
+      "state": null,
+      "tag": "normal",
+      "title": "extra step number 16",
+      "worker": "chat"
+     },
+     {
+      "deps": [
+       "s16"
+      ],
+      "id": "s17",
+      "state": null,
+      "tag": "normal",
+      "title": "extra step number 17",
+      "worker": "chat"
      }
     ],
     "task": "an-extremely-long-task-name-for-the-quest-board"

@@ -2,7 +2,7 @@
 var Tips = (function () {
   'use strict';
 
-  var txt = Fmt.txt, when = Fmt.when, stateOf = Fmt.stateOf;
+  var txt = Fmt.txt, clean = Fmt.clean, when = Fmt.when, stateOf = Fmt.stateOf;
 
   function village(rep) {
     var run = rep.running;
@@ -11,7 +11,7 @@ var Tips = (function () {
     return rep.repo + ' · ' + access + ' · ' + work;
   }
   function step(s) {
-    return txt(s.id) + ' · ' + txt(s.title) + ' · tag ' + txt(s.tag) + ' · worker ' + txt(s.worker) + ' · state ' + txt(stateOf(s));
+    return clean(s.id, 40) + ' · ' + clean(s.title, 80) + ' · tag ' + clean(s.tag, 20) + ' · worker ' + clean(s.worker, 20) + ' · state ' + txt(stateOf(s)) + ' (inferred from the run directory)';
   }
   function board(run) {
     if (run === undefined) return 'Quest board: run state unknown';
