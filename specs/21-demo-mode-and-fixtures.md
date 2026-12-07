@@ -1,0 +1,45 @@
+# Spec 21 — Demo Mode and Fixtures
+
+**Status:** IN PROGRESS (`make demo` and `?demo=1` exist with one scenario each; named scenarios and deterministic fixtures are open)
+
+## Purpose
+
+Make the realm showable and testable without a cluster: a fake swarm for the server, sample worlds for the browser, and named, deterministic scenarios that screenshots, visual tests and the accessibility checks all use.
+
+## Behavior
+
+**Two demos**
+- **Server demo**: `make demo` runs the real server and the real executor against a fake swarm in a temporary spool (`realm/demo.py`) at `http://127.0.0.1:8080/`, token `demo`. Commands really go through the spool and executor, so the command path can be tried end to end.
+- **Client demo**: `?demo=1` runs sample worlds in the browser with no server data and commands off, badge "demo". It is the source of the screenshots in `docs/screenshots/`.
+
+**Scenarios** (`?demo=1&scenario=<name>`; default `running`)
+
+| Name | Shows |
+|---|---|
+| `idle` | three villages, nothing running, scrolls of past runs |
+| `running` | one village mid-run (fields, cauldrons, pond, board), one idle, one closed |
+| `halted` | the realm paused: dimmed map, bell, villagers sitting still |
+| `kill-switch` | a Haiku kill switch set with its reason listed |
+| `executor-offline` | the heartbeat stale: the badge and disabled buttons |
+| `unknown` | every source missing: everything fogged with "?" |
+| `many` | 20 repositories: 8 on the ring and 12 hamlet houses |
+| `fleet` | 50 repositories |
+| `failures` | failed, capped and skipped runs, a refused command |
+| `long-names` | very long repository and step names |
+
+- Scenarios are deterministic: fixed timestamps, no random numbers, so two renders are identical. Time-dependent drawing uses the scenario's clock.
+- The server demo seeds the same worlds into its spool, so a scenario can be reproduced against the real server.
+- Each scenario is also a JSON fixture under `tests/fixtures/` used by the state, contract and Node tests (spec 18).
+
+**Rules**
+- Demo data is clearly labelled: a "demo" badge and the line "Demo mode: the map is sample data and commands are off".
+- A scenario never contains a real repository name or token.
+
+## Acceptance Criteria
+
+- [x] `make demo` starts and serves the page, and the client demo renders a running scenario (screenshots 2026-12-06).
+- [ ] The ten named scenarios exist and render; `?scenario=` selects one.
+- [ ] Two renders of any scenario are pixel-identical (visual test).
+- [ ] Every scenario has a JSON fixture under `tests/fixtures/` that builds through the real state builder (state test).
+- [ ] The server demo can reproduce `running`, `halted` and `kill-switch`.
+- [ ] The README names the scenarios and `make screenshots` renders them.
