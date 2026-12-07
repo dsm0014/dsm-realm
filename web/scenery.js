@@ -5,7 +5,7 @@
   'use strict';
 
   var TAU = Math.PI * 2;
-  var COL = art.COL, rr = art.rr, text = art.text;
+  var COL = art.COL, rr = art.rr, text = art.text, M = Metrics.H;
   function A() { return typeof atlas !== 'undefined' && atlas.ready ? atlas : null; }
 
   // Deterministic pseudo-random numbers so the grass never shimmers between frames.
@@ -159,29 +159,29 @@
   function drawProps(c, x, y, w, h) {
     if (!A()) return;
     var base = y + h - 6;
-    atlas.drawH(c, 'scarecrow', 1, x + w * 0.22, base, 26);
-    atlas.drawH(c, 'sheaf', 1, x + w * 0.50, base + 2, 12);
-    atlas.drawH(c, 'sheaf', 1, x + w * 0.58, base - 2, 12);
-    atlas.drawH(c, 'watering_can', 1, x + w * 0.78, base + 1, 10);
+    atlas.drawH(c, 'scarecrow', 1, x + w * 0.22, base, M.scarecrow);
+    atlas.drawH(c, 'sheaf', 1, x + w * 0.50, base + 2, M.sheaf);
+    atlas.drawH(c, 'sheaf', 1, x + w * 0.58, base - 2, M.sheaf);
+    atlas.drawH(c, 'watering_can', 1, x + w * 0.78, base + 1, M.wateringCan);
   }
 
 
   // The selected village stands on a ring (select_ring); drawn before the village so the plot covers its upper half. No fallback:
   // the gold edge of the plot already marks the selection.
   function drawSelectRing(c, x, y) {
-    if (A()) atlas.drawH(c, 'select_ring', 0, x, y, 24);
+    if (A()) atlas.drawH(c, 'select_ring', 0, x, y, M.selectRing);
   }
 
   // A village that is allowed but halted keeps its gate open and quiet in a corner (spec 07). No fallback: the curfew banner and the
   // seated villagers already say it is halted.
   function drawGateOpen(c, x, y) {
-    if (A()) atlas.drawH(c, 'gate_open', 0, x, y, 26);
+    if (A()) atlas.drawH(c, 'gate_open', 0, x, y, M.gateOpen);
   }
 
   // The river-level gauge at the bank, by thirds of the level (spec 07); only for a known level, so it never claims a reading.
   function drawGauge(c, x, y, level) {
     if (typeof level !== 'number' || !A()) return;
-    atlas.drawH(c, level < 1 / 3 ? 'gauge_low' : level < 2 / 3 ? 'gauge_mid' : 'gauge_high', 0, x, y, 28);
+    atlas.drawH(c, level < 1 / 3 ? 'gauge_low' : level < 2 / 3 ? 'gauge_mid' : 'gauge_high', 0, x, y, M.gauge);
   }
 
   art.drawSelectRing = drawSelectRing;

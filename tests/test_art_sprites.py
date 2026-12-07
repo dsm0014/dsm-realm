@@ -27,6 +27,7 @@ if (mode === 'missing') box.atlas = stub(true, ['field_bare', 'field_sprout', 'f
   'mill_wheel', 'scroll_ok', 'scroll_failed', 'scroll_capped', 'scroll_skipped', 'cookpot_queued', 'cookpot_running', 'cookpot_done',
   'farmer_work', 'farmer_idle', 'cook_stir', 'cook_idle', 'fisher_reel', 'fisher_sit', 'crier_ring', 'crier_idle', 'guard_stand', 'rester_sit', 'rester_drink']);
 vm.createContext(box);
+vm.runInContext(fs.readFileSync(WEB + '/metrics.js', 'utf8'), box);
 vm.runInContext(fs.readFileSync(WEB + '/art.js', 'utf8'), box);
 vm.runInContext(fs.readFileSync(WEB + '/scenery.js', 'utf8'), box);      // scenery.js adds the river, the ring, the open gate and the gauge to art
 const art = box.art, c = ctx;

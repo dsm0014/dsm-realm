@@ -22,7 +22,8 @@ var art = (function () {
 
   // ---- sprites: assets/atlas.png through atlas.js. Every draw function tries its sprite first and keeps its procedural drawing
   // as the fallback, so a missing atlas or a missing sprite changes nothing else.
-  var VILLAGER_H = 22;  // height of the villager cell; it holds the tallest figure (the guard's spear), so the others stand shorter in it
+  var M = Metrics.H;                                // sprite heights (web/metrics.js)
+  var VILLAGER_H = M.villager;
   function A() { return typeof atlas !== 'undefined' && atlas.ready ? atlas : null; }
   function tick(t, n, ms) { return t ? Math.floor(t / ms) % n : 0; }  // animation frame from the clock; t = 0 or unset is the still frame
   function villagerSprite(kind, pose, t) {
@@ -76,7 +77,7 @@ var art = (function () {
     c.fillStyle = COL.fog;
     rr(c, x, y, w, h, 2);
     c.fill();
-    var qh = Math.max(7, Math.min(h * 0.85, 20));
+    var qh = Math.max(7, Math.min(h * 0.85, M.questionMax));
     if ((label || '?') === '?' && A() && atlas.drawH(c, 'question_mark', 0, x + w / 2, y + h / 2 + qh / 2, qh)) return;    // the stone question mark
     text(c, label || '?', x + w / 2, y + h / 2, Math.max(4, Math.min(h * 0.6, 11)), '#f2f2f2', 'center', true);
   }
@@ -84,7 +85,7 @@ var art = (function () {
   var EMBLEM = { observe: 'emblem_observe', merge: 'emblem_merge', 'merge-and-run': 'emblem_merge_run' };
   // The maintainer's mode as a shield beside the crier. No fallback: the banner's plaque already says the mode in words.
   function drawEmblem(c, x, y, mode) {
-    if (A() && EMBLEM.hasOwnProperty(mode)) atlas.drawH(c, EMBLEM[mode], 0, x, y, 14);
+    if (A() && EMBLEM.hasOwnProperty(mode)) atlas.drawH(c, EMBLEM[mode], 0, x, y, M.emblem);
   }
 
   // Stick person with a tunic. (x, y) are the feet. pose: stand | sit | work | stir | fish | bell | guard.
@@ -199,7 +200,7 @@ var art = (function () {
     if (typeof state !== 'string') { fog(c, x - 6, y - 16, 14, 16, '?'); return; }
     var on = state === 'running', live = on && o.animate;
     var potId = A() ? { queued: 'cookpot_queued', running: 'cookpot_running', passed: 'cookpot_done' }[state] : null;
-    if (potId && atlas.drawH(c, potId, live ? tick(o.t, 3, 170) : 1, x, y + 1, 26)) {
+    if (potId && atlas.drawH(c, potId, live ? tick(o.t, 3, 170) : 1, x, y + 1, M.cookpot)) {
       drawVillager(c, 'cook', x + 15, y, live ? o.t : 0, !o.animate ? 'sit' : (on ? 'stir' : 'stand'));
       return;
     }
@@ -240,7 +241,7 @@ var art = (function () {
     if (typeof state !== 'string') { fog(c, x, y, w, h, '?'); return; }
     if (A() && atlas.rect(c, 'pond', tick(o.t, 2, 900), x + w * 0.15, y - h * 0.5, w * 0.85, h * 1.55)) {
       drawVillager(c, 'fisher', x + 2, y + h, o.animate ? o.t : 0, o.animate ? 'fish' : 'sit');
-      if (state === 'passed') atlas.drawH(c, 'fish', 0, x + w * 0.62, y + h * 0.75, 6);
+      if (state === 'passed') atlas.drawH(c, 'fish', 0, x + w * 0.62, y + h * 0.75, M.fish);
       return;
     }
     c.fillStyle = state === 'passed' ? '#3d7396' : COL.water;
@@ -312,11 +313,11 @@ var art = (function () {
         return;
       }
       var note = A() ? { queued: 'note_queued', running: 'note_running', passed: 'note_passed' }[n.state] : null;
-      if (note && atlas.drawH(c, note, 0, n.x, n.y + 4, 8)) {            // a note pinned at its node; the ring below still marks a running one
+      if (note && atlas.drawH(c, note, 0, n.x, n.y + 4, M.note)) {            // a note pinned at its node; the ring below still marks a running one
         if (n.state === 'running') {                                     // run_glow pulses under a running note; a still draw shows it steady
           c.save();
           c.globalAlpha = o.animate ? 0.65 + 0.35 * Math.sin(o.t / 250) : 0.8;
-          atlas.drawH(c, 'run_glow', 0, n.x, n.y + 6.5, 7);
+          atlas.drawH(c, 'run_glow', 0, n.x, n.y + 6.5, M.runGlow);
           c.restore();
         }
         return;
@@ -337,8 +338,8 @@ var art = (function () {
   // Scroll icon for one recent run. status null = unknown. sealed = a PR was opened (wax seal).
   function drawScroll(c, x, y, status, sealed) {
     var sid = status && A() ? { ok: 'scroll_ok', failed: 'scroll_failed', capped: 'scroll_capped', skipped: 'scroll_skipped' }[status] : null;
-    if (sid && atlas.fit(c, sid, 0, x - 1, y, 12, 11)) {
-      if (sealed) atlas.fit(c, 'sealed_letter', 0, x + 5, y + 5, 7, 6);
+    if (sid && atlas.fit(c, sid, 0, x - 1, y, Metrics.BOX.scroll.w, Metrics.BOX.scroll.h)) {
+      if (sealed) atlas.fit(c, 'sealed_letter', 0, x + 5, y + 5, Metrics.BOX.seal.w, Metrics.BOX.seal.h);
       return;
     }
     c.fillStyle = COL.paper;
@@ -362,8 +363,8 @@ var art = (function () {
     var w = 56, h = 44, cap = typeof o.cap === 'number' ? Math.min(4, o.cap) : 0;
     var wx = x + 28, wy = y + h + 16;
     var known = typeof o.cap === 'number' && typeof o.inUse === 'number';
-    if (A() && atlas.drawH(c, 'mill_wheel', known ? Math.floor((o.angle || 0) / TAU * 4) : 0, x + 30, y + 66, 62)) {
-      var lh = 10, lamp = atlas.size('mill_lamps_off'), lw = lh * lamp.w / lamp.h, lit0 = known ? Math.min(4, Math.max(0, o.inUse)) : 0;
+    if (A() && atlas.drawH(c, 'mill_wheel', known ? Math.floor((o.angle || 0) / TAU * 4) : 0, x + 30, y + 66, M.millWheel)) {
+      var lh = M.millLamps, lamp = atlas.size('mill_lamps_off'), lw = lh * lamp.w / lamp.h, lit0 = known ? Math.min(4, Math.max(0, o.inUse)) : 0;
       if (!known) fog(c, x + 8, y + 22, 40, 14, '?');             // the slot count is not known: still wheel, lamps off
       atlas.drawH(c, 'mill_lamps_off', 0, x + 28, y + 3, lh);
       if (lit0 > 0) {  // the lit row, clipped to as many lanterns as there are slots in use
@@ -458,7 +459,7 @@ var art = (function () {
     c.fillStyle = 'rgba(12,9,6,0.72)';
     rr(c, 0, 0, w, h, 8);
     c.fill();
-    if (A() && atlas.drawH(c, 'gate_closed', 0, w / 2, 112, 84)) {     // the castle gate, with the two guards in front
+    if (A() && atlas.drawH(c, 'gate_closed', 0, w / 2, 112, M.gate)) {     // the castle gate, with the two guards in front
       drawVillager(c, 'guard', 52, 124, 0, 'guard');
       drawVillager(c, 'guard', 148, 124, 0, 'guard');
       text(c, 'closed', w / 2, 20, 10, COL.paper, 'center', true);
@@ -486,7 +487,7 @@ var art = (function () {
     c.beginPath();
     for (var x = 10; x < w; x += 24) { c.moveTo(x, 0); c.lineTo(x, 40); }
     c.stroke();
-    if (!(A() && atlas.drawH(c, 'bell', 0, w - 26, 38, 32))) {          // the curfew bell, or a plain gold disc without the atlas
+    if (!(A() && atlas.drawH(c, 'bell', 0, w - 26, 38, M.bell))) {          // the curfew bell, or a plain gold disc without the atlas
       c.fillStyle = '#e0b04a';
       c.beginPath();
       c.arc(w - 26, 20, 6, 0, TAU);
@@ -503,7 +504,7 @@ var art = (function () {
   // An unknown status draws the plain coloured label (a sprite never draws for an unknown value).
   function drawBanner(c, x, y, w, h, label, color, status) {
     var id = A() && BANNER.hasOwnProperty(status) ? BANNER[status] : null;
-    if (id && atlas.drawH(c, id, 0, x + w / 2, y + 9, 22)) {
+    if (id && atlas.drawH(c, id, 0, x + w / 2, y + 9, M.banner)) {
       c.fillStyle = 'rgba(27,20,11,0.85)';
       rr(c, x, y + 10, w, 7, 1.5);
       c.fill();
@@ -540,7 +541,7 @@ var art = (function () {
     c.lineWidth = selected ? 2 : 1;
     rr(c, x, y, w, h, 4);
     c.stroke();
-    if (!(A() && atlas.fit(c, 'house', houseVariant(label), x + 2, y + 1, 26, h - 2))) {
+    if (!(A() && atlas.fit(c, 'house', houseVariant(label), x + 2, y + 1, Metrics.BOX.houseSprite.w, h - 2))) {
       c.fillStyle = '#8a6a44';
       c.beginPath();
       c.moveTo(x + 3, y + 15); c.lineTo(x + 14, y + 4); c.lineTo(x + 25, y + 15);

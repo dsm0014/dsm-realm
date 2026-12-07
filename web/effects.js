@@ -79,7 +79,7 @@ var Effects = (function () {
       var at = locate(e, ring);
       if (!at) return;
       var dur = e.kind === 'bell' ? BELL : DURATION, age = still ? 300 : now - e.at, k = Math.max(0, Math.min(1, age / dur));
-      var frame = e.kind === 'bell' ? Math.floor(age / 160) % 4 : Math.min(3, Math.floor(k * 4)), h = (e.kind === 'bell' ? 22 : 16) * Math.max(1, at.s);
+      var frame = e.kind === 'bell' ? Math.floor(age / 160) % 4 : Math.min(3, Math.floor(k * 4)), h = (e.kind === 'bell' ? Metrics.H.bellWaves : Metrics.H.sparkle) * Math.max(1, at.s);
       if (typeof atlas !== 'undefined' && atlas.ready && atlas.drawH(c, SPRITE[e.kind], frame, at.x, at.y + h / 2, h)) return;
       c.save();                                       // no atlas: a plain drawing
       c.globalAlpha = 1 - (e.kind === 'bell' ? 0 : k);
