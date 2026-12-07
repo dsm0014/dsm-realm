@@ -13,6 +13,7 @@ console.log(JSON.stringify({
   off: [H.executorOffline(w({ executor: { alive: false } })), H.executorOffline(w({ executor: { alive: true } })), H.executorOffline(w({})), H.executorOffline(null), H.executorOffline(w({ executor: null }))],
   notes: H.notes(w({ source_errors: ['prometheus: unreachable', 'executor: no recent heartbeat (commands will not run)', 'haiku calls: unreadable', 'catalog: unreadable', 'audit: unreadable', 'weird thing', 5, ''] })),
   none: [H.notes(w({})), H.notes(w({ source_errors: 'x' })), H.notes(null)],
+  version: [H.versionProblem(w({}, 1)), H.versionProblem({ version: 1 }), H.versionProblem({}), H.versionProblem(null), H.versionProblem({ version: 2 }), H.versionProblem({ version: 'x' }), H.versionProblem({ version: 0 })],
   age: [H.age(w({}, 1000), 1010), H.age(w({}, 1000), 1031), H.age(w({}, 1000), 1100), H.age(w({}, 1000), 1000 + 600), H.age(w({}, null), 5), H.age(w({}, 5), undefined), H.age(null, 5)]
 }));
 """
@@ -41,6 +42,14 @@ class HealthTests(unittest.TestCase):
 
     def test_no_notes_without_errors(self):
         self.assertEqual(self.o["none"], [[], [], []])
+
+    def test_an_unknown_snapshot_version_is_refused_with_a_message_and_a_missing_one_is_drawn(self):
+        v = self.o["version"]
+        self.assertEqual(v[0], "")                              # the version the page knows
+        self.assertEqual(v[1:4], ["", "", ""])                  # a snapshot with no version: an older server, drawn
+        self.assertTrue(v[4].startswith("Version mismatch: this page understands snapshot version 1 and the server sent 2."))
+        self.assertIn("the server sent something else", v[5])
+        self.assertIn("the server sent 0", v[6])                # 0 is a version, not "missing"
 
     def test_snapshot_age_is_stated_only_when_stale(self):
         self.assertEqual(self.o["age"], ["", "snapshot 31 s old", "snapshot 100 s old", "snapshot 10 min old", "", "", ""])

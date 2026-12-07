@@ -188,6 +188,10 @@ def maint_modes(catalog):
     return catalog.get("maint_modes") or {}
 
 
+# The snapshot contract version (docs/contract.md). Raise it when a field is removed or renamed; the page refuses another number.
+SNAPSHOT_VERSION = 1
+
+
 def build_world(cfg=None, now=None):
     cfg = cfg or config()
     now = time.time() if now is None else now
@@ -289,6 +293,7 @@ def build_world(cfg=None, now=None):
         errors.append("haiku calls: unreadable")
 
     return {
+        "version": SNAPSHOT_VERSION,
         "ts": int(now),
         "global": {
             "paused": "estop" in switches,

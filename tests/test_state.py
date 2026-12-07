@@ -19,6 +19,10 @@ class WorldTests(unittest.TestCase):
     def repo(self, w, name):
         return next(r for r in w["repos"] if r["repo"] == name)
 
+    def test_snapshot_carries_its_contract_version(self):
+        self.assertEqual(self.world()["version"], state.SNAPSHOT_VERSION)
+        self.assertEqual(state.SNAPSHOT_VERSION, 1)
+
     def test_unknown_when_nothing_published(self):
         w = self.world()
         self.assertTrue(any("catalog" in x for x in w["global"]["source_errors"]))
