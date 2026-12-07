@@ -1,6 +1,6 @@
 """dsm-realm server: static UI, world snapshot, SSE, and a command endpoint that only WRITES a spool file.
 It never executes anything and mounts only the spool read-write. Standard library only."""
-import hashlib, hmac, json, mimetypes, os, re, secrets, threading, time
+import hashlib, hmac, json, mimetypes, os, re, secrets, select, socket, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import state
@@ -12,6 +12,15 @@ NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 REPO_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}/[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 MAX_BODY = 2048
 RATE_PER_MIN = 20
+BAD_TOKENS_PER_MIN = 5              # wrong tokens in a minute before every command is refused for a minute (spec 15)
+SSE_MAX = int(os.environ.get("REALM_SSE_MAX", "20"))
+PERMISSIONS = "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"
+
+
+def safe(value, pattern):
+    """A value for a log line: only text that already looks like a verb, repo or task name; anything else is '?'."""
+    return value if isinstance(value, str) and pattern.match(value) else "?"
 
 
 def make_command(body, cfg, now=None):
@@ -48,6 +57,10 @@ class Realm:
         self.lock = threading.Lock()
         self.cache = (0.0, None)
         self.hits = []
+        self.bad = []                # times of wrong tokens
+        self.locked_until = 0.0
+        self.sse = 0                 # open event streams
+        self.log = lambda line: print(line, file=sys.stderr, flush=True)
         self.interval = float(os.environ.get("REALM_REFRESH", "1.0"))
 
     def world(self):
@@ -72,11 +85,35 @@ class Realm:
             self.hits.append(now)
             return True
 
+    def token_locked(self, now):
+        with self.lock:
+            return now < self.locked_until
+
+    def note_bad_token(self, now):
+        with self.lock:
+            self.bad = [t for t in self.bad if now - t < 60] + [now]
+            if len(self.bad) >= BAD_TOKENS_PER_MIN:
+                self.locked_until = now + 60
+                self.bad = []
+
     def submit(self, body, token, now=None):
-        """Return (status, json_body)."""
+        """Return (status, json_body). One log line per call: verb, repo, task and outcome; never the token or the body."""
+        now = time.time() if now is None else now
+        status, obj = self._submit(body, token, now)
+        b = body if isinstance(body, dict) else {}
+        outcome = "accepted" if status == 202 else "refused: %s" % obj.get("error", status)
+        self.log("%s command verb=%s repo=%s task=%s status=%d outcome=%s" % (
+            time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), safe(b.get("verb"), NAME_RE), safe(b.get("repo"), REPO_RE),
+            safe(b.get("task"), NAME_RE), status, outcome))
+        return status, obj
+
+    def _submit(self, body, token, now):
         if not self.token:
             return 403, {"error": "commands are disabled (REALM_TOKEN is not set)"}
+        if self.token_locked(now):                    # a lock refuses even a correct token, so guessing slowly gains nothing
+            return 429, {"error": "too many wrong tokens; commands are locked for a minute"}
         if not self.token_ok(token):
+            self.note_bad_token(now)
             return 403, {"error": "bad token"}
         if not self.rate_ok(now):
             return 429, {"error": "too many commands; wait a minute"}
@@ -146,6 +183,30 @@ def handler_for(realm):
             return urlparse(self.headers.get("Origin", "")).netloc == self.headers.get("Host", "")
 
         def sse(self):
+            with realm.lock:
+                if realm.sse >= SSE_MAX:
+                    full = True
+                else:
+                    realm.sse += 1
+                    full = False
+            if full:
+                return self.send_json(503, {"error": "too many event streams; the page polls instead"})
+            try:
+                self.sse_stream()
+            finally:
+                with realm.lock:
+                    realm.sse -= 1
+
+        def client_gone(self):
+            """True when the browser closed the stream: its socket is readable and reads end-of-file (so a slot is freed at once)."""
+            try:
+                if select.select([self.connection], [], [], 0)[0]:
+                    return self.connection.recv(1, socket.MSG_PEEK) == b""
+            except (OSError, ValueError):
+                return True
+            return False
+
+        def sse_stream(self):
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.send_header("Cache-Control", "no-store")
@@ -153,7 +214,7 @@ def handler_for(realm):
             self.end_headers()
             last, last_beat = None, 0.0
             try:
-                while True:
+                while not self.client_gone():
                     w = realm.world()
                     snap = json.dumps({k: v for k, v in w.items() if k != "ts"}, sort_keys=True)
                     if snap != last:
@@ -175,13 +236,17 @@ def handler_for(realm):
             if not full.startswith(os.path.realpath(realm.web) + os.sep) or not os.path.isfile(full):
                 return self.send_json(404, {"error": "not found"})
             ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
-            data = open(full, "rb").read()
+            with open(full, "rb") as fh:
+                data = fh.read()
             self.send_response(200)
             self.send_header("Content-Type", ctype + ("; charset=utf-8" if ctype.startswith("text/") or "javascript" in ctype else ""))
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-cache")
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:")
+            self.send_header("Content-Security-Policy", CSP)
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Permissions-Policy", PERMISSIONS)
             self.end_headers()
             self.wfile.write(data)
     return H

@@ -53,13 +53,15 @@ class ScreenshotTests(unittest.TestCase):
         self.assertEqual(p.returncode, 1)
         self.assertIn("no screenshot written", p.stdout)
 
-    def test_bad_size_and_no_chrome_are_reported(self):
+    def test_bad_size_is_reported(self):
         self.assertEqual(self.run_tool("--size", "big").returncode, 1)
+
+    @unittest.skipIf(os.path.exists("/mnt/c/Program Files/Google/Chrome/Application/chrome.exe"), "a Windows Chrome exists here, so the tool would find it")
+    def test_no_chrome_is_reported(self):
         env = dict(os.environ, PATH="/nonexistent", CHROME="")
         p = subprocess.run([sys.executable, "-I", TOOL, "--out", os.path.join(self.t, "o2")], capture_output=True, text=True, env=env, timeout=60)
-        if not os.path.exists("/mnt/c/Program Files/Google/Chrome/Application/chrome.exe"):
-            self.assertEqual(p.returncode, 1)
-            self.assertIn("no Chrome found", p.stdout)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("no Chrome found", p.stdout)
 
 
 if __name__ == "__main__":
