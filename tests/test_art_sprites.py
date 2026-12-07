@@ -1,0 +1,119 @@
+"""web/art.js and web/atlas.js under Node with recording stubs (no browser, no network).
+Checks that each draw function asks the atlas for the right sprite, that the procedural drawing still runs when the atlas is not
+ready or the sprite is missing, and that the loader never rejects. Skipped when node is not installed."""
+import json, os, shutil, subprocess, unittest
+
+WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
+
+DRIVER = r'''
+const fs = require('fs'), vm = require('vm');
+const [WEB, mode] = process.argv.slice(-2);
+const calls = [], ops = { n: 0 };
+const ctx = new Proxy({}, { get(t, k) {
+  if (k === 'measureText') return () => ({ width: 5 });
+  if (k === 'createRadialGradient' || k === 'createLinearGradient') return () => ({ addColorStop() {} });
+  if (typeof k === 'symbol') return undefined;
+  return (...a) => { ops.n++; };
+}, set() { return true; } });
+function stub(ready, missing) {
+  const rec = (name) => (c, id, f, ...r) => { if (missing && missing.includes(id)) return false; calls.push([name, id, f]); return true; };
+  return { ready, has: (id) => ready && !(missing || []).includes(id), size: () => ({ w: 40, h: 10 }),
+           draw: rec('draw'), drawH: rec('drawH'), fit: rec('fit'), rect: rec('rect') };
+}
+const box = { Math, String, Object, Array, Number, console };
+if (mode === 'sprites') box.atlas = stub(true);
+if (mode === 'notready') box.atlas = stub(false);
+if (mode === 'missing') box.atlas = stub(true, ['field_bare', 'field_sprout', 'field_growing', 'field_golden', 'pond', 'granary', 'tavern', 'house',
+  'mill_wheel', 'scroll_ok', 'scroll_failed', 'scroll_capped', 'scroll_skipped', 'cookpot_queued', 'cookpot_running', 'cookpot_done',
+  'farmer_work', 'farmer_idle', 'cook_stir', 'cook_idle', 'fisher_reel', 'fisher_sit', 'crier_ring', 'crier_idle', 'guard_stand', 'rester_sit', 'rester_drink']);
+vm.createContext(box);
+vm.runInContext(fs.readFileSync(WEB + '/art.js', 'utf8'), box);
+const art = box.art, c = ctx;
+for (const [k, p] of [['farmer', 'work'], ['farmer', 'sit'], ['cook', 'stir'], ['cook', 'stand'], ['fisher', 'fish'], ['fisher', 'sit'],
+                      ['crier', 'bell'], ['guard', 'guard'], ['idle', 'sit'], ['idle', 'stand']]) art.drawVillager(c, k, 50, 60, 1234, p);
+for (const st of ['queued', 'running', 'passed', null]) { art.drawField(c, 10, 10, 26, 20, st, { animate: true, t: 2500 }); art.drawCookpot(c, 40, 100, st, { animate: true, t: 500 }); art.drawPond(c, 10, 100, 38, 16, st, { animate: true, t: 500 }); }
+art.drawField(c, 10, 10, 26, 20, 'running', { animate: true, t: 500 });  // early in the growth cycle: sprouts
+for (const st of ['ok', 'failed', 'capped', 'skipped', null]) art.drawScroll(c, 5, 5, st, st === 'ok');
+art.drawMill(c, 10, 10, { inUse: 2, cap: 4, angle: 3.2 }); art.drawMill(c, 10, 10, { inUse: null, cap: null, angle: 0 });
+for (const f of [0, 0.5, 1, null]) art.drawGranary(c, 10, 10, 40, 40, f);
+art.drawTavern(c, 92, 16, 58, 40); art.drawHouse(c, 10, 10, 100, 28, 'dsm0014/dsm-shai', true); art.drawHouse(c, 10, 10, 100, 28, 'other', false);
+console.log(JSON.stringify({ calls, ops: ops.n }));
+'''
+
+LOADER = r'''
+const fs = require('fs'), vm = require('vm');
+const [WEB, mode] = process.argv.slice(-2);
+const box = { Promise, Math, Object, Error, console, Image: function () { const i = this; setTimeout(() => (mode === 'ok' ? i.onload() : i.onerror()), 0); },
+  fetch: async () => (mode === 'ok' ? { ok: true, json: async () => ({ a: { x: 0, y: 0, w: 4, h: 8, frames: 2 } }) } : { ok: false, status: 404 }) };
+vm.createContext(box);
+vm.runInContext(fs.readFileSync(WEB + '/atlas.js', 'utf8'), box);
+const drawn = [];
+const ctx = { save() {}, restore() {}, drawImage(...a) { drawn.push(a); } };
+box.atlas.load('x.png', 'x.json').then((a) => {
+  console.log(JSON.stringify({ ready: a.ready, has: a.has('a'), missing: a.has('b'), frames: a.frames('a'),
+    drew: a.draw(ctx, 'a', 3, 10, 20, 2), drewMissing: a.draw(ctx, 'b', 0, 0, 0, 1), fitted: a.fit(ctx, 'a', 0, 0, 0, 10, 10), calls: drawn }));
+});
+'''
+
+
+def run(script, *args):
+    p = subprocess.run(["node", "-e", script, "--", WEB, *args], capture_output=True, text=True, timeout=60)
+    if p.returncode != 0:
+        raise AssertionError(p.stderr or p.stdout)
+    return json.loads(p.stdout.strip().splitlines()[-1])
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class ArtSprites(unittest.TestCase):
+    def ids(self, r, name=None):
+        return {c[1] for c in r["calls"] if name is None or c[0] == name}
+
+    def test_each_draw_function_asks_for_its_sprite(self):
+        r = run(DRIVER, "sprites")
+        want = {"farmer_work", "farmer_idle", "cook_stir", "cook_idle", "fisher_reel", "fisher_sit", "crier_ring", "guard_stand", "rester_sit",
+                "rester_drink", "field_bare", "field_golden", "field_sprout", "cookpot_queued", "cookpot_running", "cookpot_done", "pond", "fish",
+                "scroll_ok", "scroll_failed", "scroll_capped", "scroll_skipped", "sealed_letter", "mill_wheel", "mill_lamps_off", "mill_lamps_on",
+                "granary", "tavern", "house"}
+        self.assertEqual(want - self.ids(r), set(), "sprites never requested")
+        self.assertTrue({c[2] for c in r["calls"] if c[1] == "granary"} >= {0, 2, 4}, "granary frame follows the fraction")
+
+    def test_unknown_values_are_still_drawn_as_fog_not_as_sprites(self):
+        r = run(DRIVER, "sprites")
+        self.assertGreater(r["ops"], 0)  # the null cases fall through to the procedural fog
+
+    def test_not_ready_falls_back_to_the_procedural_drawing(self):
+        r = run(DRIVER, "notready")
+        self.assertEqual(r["calls"], [])
+        self.assertGreater(r["ops"], 100)
+
+    def test_a_missing_sprite_falls_back_without_an_error(self):
+        r = run(DRIVER, "missing")
+        self.assertEqual(self.ids(r) & {"field_bare", "pond", "granary", "tavern", "house", "farmer_work"}, set())
+        self.assertGreater(r["ops"], 100)
+
+    def test_no_atlas_at_all_is_fine(self):
+        r = run(DRIVER, "none")
+        self.assertEqual(r["calls"], [])
+        self.assertGreater(r["ops"], 100)
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class AtlasLoader(unittest.TestCase):
+    def test_load_and_draw(self):
+        r = run(LOADER, "ok")
+        self.assertTrue(r["ready"] and r["has"] and not r["missing"])
+        self.assertEqual(r["frames"], 2)
+        self.assertTrue(r["drew"] and r["fitted"])
+        self.assertFalse(r["drewMissing"])
+        # frame 3 of 2 wraps to frame 1: source x = 1 * 4, drawn 8 wide and 16 tall with its bottom centre at (10, 20)
+        self.assertEqual(r["calls"][0][1:], [4, 0, 4, 8, 6, 4, 8, 16])
+
+    def test_a_failed_load_never_rejects_and_draws_nothing(self):
+        r = run(LOADER, "fail")
+        self.assertFalse(r["ready"])
+        self.assertFalse(r["has"] or r["drew"] or r["fitted"])
+        self.assertEqual(r["calls"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

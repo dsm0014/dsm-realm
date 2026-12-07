@@ -20,6 +20,26 @@ var art = (function () {
   var STATE = { queued: '#6d6255', running: '#58a6d8', passed: '#7fb069' };
   var STATUS = { ok: '#7fb069', failed: '#c8553d', capped: '#e0a030', skipped: '#8a8a8a' };
 
+  // ---- sprites: assets/atlas.png through atlas.js. Every draw function tries its sprite first and keeps its procedural drawing
+  // as the fallback, so a missing atlas or a missing sprite changes nothing else.
+  var VILLAGER_H = 22;  // height of the villager cell; it holds the tallest figure (the guard's spear), so the others stand shorter in it
+  function A() { return typeof atlas !== 'undefined' && atlas.ready ? atlas : null; }
+  function tick(t, n, ms) { return t ? Math.floor(t / ms) % n : 0; }  // animation frame from the clock; t = 0 or unset is the still frame
+  function villagerSprite(kind, pose, t) {
+    if (!A()) return null;
+    if (kind === 'farmer') return pose === 'work' ? { id: 'farmer_work', f: tick(t, 4, 140) } : { id: 'farmer_idle', f: tick(t, 2, 500) };
+    if (kind === 'cook') return pose === 'stir' ? { id: 'cook_stir', f: tick(t, 4, 130) } : { id: 'cook_idle', f: tick(t, 2, 500) };
+    if (kind === 'fisher') return pose === 'fish' ? { id: 'fisher_reel', f: tick(t, 2, 450) } : { id: 'fisher_sit', f: tick(t, 2, 600) };
+    if (kind === 'crier') return pose === 'bell' ? { id: 'crier_ring', f: t ? tick(t, 4, 160) : 2 } : { id: 'crier_idle', f: tick(t, 2, 500) };
+    if (kind === 'guard') return { id: 'guard_stand', f: tick(t, 2, 700) };
+    return pose === 'sit' ? { id: 'rester_sit', f: tick(t, 2, 700) } : { id: 'rester_drink', f: tick(t, 2, 900) };
+  }
+  function houseVariant(label) {
+    var h = 0, str = String(label || '');
+    for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 9973;
+    return h % 3;
+  }
+
   function stateColor(s) { return STATE[s] || COL.unknown; }
   function statusColor(s) { return STATUS[s] || COL.unknown; }
 
@@ -94,6 +114,8 @@ var art = (function () {
   // Stick person with a tunic. (x, y) are the feet. pose: stand | sit | work | stir | fish | bell | guard.
   // Pass t = 0 for a still pose. Returns the hand position, used to attach tools.
   function drawVillager(c, kind, x, y, t, pose) {
+    var sp = villagerSprite(kind, pose, t);
+    if (sp && atlas.drawH(c, sp.id, sp.f, x, y, VILLAGER_H)) return { hx: x + 7, hy: y - VILLAGER_H * 0.55 };
     var tunic = TUNIC[kind] || TUNIC.idle;
     var sw = t ? Math.sin(t / 200) : 0;
     var hip = pose === 'sit' ? y - 4 : y - 5;
@@ -160,6 +182,14 @@ var art = (function () {
   function drawField(c, x, y, w, h, state, o) {
     o = o || {};
     if (typeof state !== 'string') { fog(c, x, y, w, h, '?'); return; }
+    if (A()) {
+      var g0 = state === 'passed' ? 1 : (o.animate ? (o.t / 4000) % 1 : 0.5);
+      var fid = state === 'queued' ? 'field_bare' : state === 'passed' ? 'field_golden' : (g0 < 0.5 ? 'field_sprout' : 'field_growing');
+      if (atlas.rect(c, fid, 0, x, y, w, h)) {
+        if (state === 'running') drawVillager(c, 'farmer', x + w - 3, y + h, o.animate ? o.t : 0, o.animate ? 'work' : 'sit');
+        return;
+      }
+    }
     c.fillStyle = COL.soil;
     rr(c, x, y, w, h, 1.5);
     c.fill();
@@ -192,6 +222,11 @@ var art = (function () {
     o = o || {};
     if (typeof state !== 'string') { fog(c, x - 6, y - 16, 14, 16, '?'); return; }
     var on = state === 'running', live = on && o.animate;
+    var potId = A() ? { queued: 'cookpot_queued', running: 'cookpot_running', passed: 'cookpot_done' }[state] : null;
+    if (potId && atlas.drawH(c, potId, live ? tick(o.t, 3, 170) : 1, x, y + 1, 26)) {
+      drawVillager(c, 'cook', x + 15, y, live ? o.t : 0, !o.animate ? 'sit' : (on ? 'stir' : 'stand'));
+      return;
+    }
     if (on) {
       c.fillStyle = COL.fire;
       c.beginPath();
@@ -227,6 +262,11 @@ var art = (function () {
   function drawPond(c, x, y, w, h, state, o) {
     o = o || {};
     if (typeof state !== 'string') { fog(c, x, y, w, h, '?'); return; }
+    if (A() && atlas.rect(c, 'pond', tick(o.t, 2, 900), x + w * 0.15, y - h * 0.5, w * 0.85, h * 1.55)) {
+      drawVillager(c, 'fisher', x + 2, y + h, o.animate ? o.t : 0, o.animate ? 'fish' : 'sit');
+      if (state === 'passed') atlas.drawH(c, 'fish', 0, x + w * 0.62, y + h * 0.75, 6);
+      return;
+    }
     c.fillStyle = state === 'passed' ? '#3d7396' : COL.water;
     c.strokeStyle = '#1b3b52';
     c.lineWidth = 0.6;
@@ -298,6 +338,11 @@ var art = (function () {
 
   // Scroll icon for one recent run. status null = unknown. sealed = a PR was opened (wax seal).
   function drawScroll(c, x, y, status, sealed) {
+    var sid = status && A() ? { ok: 'scroll_ok', failed: 'scroll_failed', capped: 'scroll_capped', skipped: 'scroll_skipped' }[status] : null;
+    if (sid && atlas.fit(c, sid, 0, x - 1, y, 12, 11)) {
+      if (sealed) atlas.fit(c, 'sealed_letter', 0, x + 5, y + 5, 7, 6);
+      return;
+    }
     c.fillStyle = COL.paper;
     c.fillRect(x + 1, y + 2, 7, 7);
     c.fillStyle = status ? statusColor(status) : COL.unknown;
@@ -318,6 +363,19 @@ var art = (function () {
     o = o || {};
     var w = 56, h = 44, cap = typeof o.cap === 'number' ? Math.min(4, o.cap) : 0;
     var wx = x + 28, wy = y + h + 16;
+    if (A() && typeof o.cap === 'number' && typeof o.inUse === 'number' && atlas.drawH(c, 'mill_wheel', Math.floor((o.angle || 0) / TAU * 4), x + 30, y + 66, 62)) {
+      var lh = 10, lamp = atlas.size('mill_lamps_off'), lw = lh * lamp.w / lamp.h, lit0 = Math.min(4, Math.max(0, o.inUse));
+      atlas.drawH(c, 'mill_lamps_off', 0, x + 28, y + 3, lh);
+      if (lit0 > 0) {  // the lit row, clipped to as many lanterns as there are slots in use
+        c.save();
+        c.beginPath();
+        c.rect(x + 28 - lw / 2, y - lh - 2, lw * lit0 / 4, lh + 6);
+        c.clip();
+        atlas.drawH(c, 'mill_lamps_on', 0, x + 28, y + 3, lh);
+        c.restore();
+      }
+      return;
+    }
     c.strokeStyle = COL.wood;
     c.lineWidth = 1;
     c.beginPath();
@@ -369,6 +427,11 @@ var art = (function () {
 
   // Granary bin. fraction 0..1 of the Haiku daily cap still free (null = unknown).
   function drawGranary(c, x, y, w, h, fraction) {
+    var gf = typeof fraction === 'number' ? Math.round(Math.max(0, Math.min(1, fraction)) * 4) : 0;
+    if (A() && atlas.fit(c, 'granary', gf, x - 2, y - 2, w + 4, h + 4)) {
+      if (typeof fraction !== 'number') fog(c, x + 5, y + 18, w - 10, h - 24, '?');
+      return;
+    }
     c.fillStyle = COL.stone;
     rr(c, x, y + 12, w, h - 12, 3);
     c.fill();
@@ -447,6 +510,7 @@ var art = (function () {
   }
 
   function drawTavern(c, x, y, w, h) {
+    if (A() && atlas.fit(c, 'tavern', 0, x - 2, y - 6, w + 4, h + 6)) return;
     c.fillStyle = '#7a4f2c';
     rr(c, x, y + 10, w, h - 10, 2);
     c.fill();
@@ -469,12 +533,14 @@ var art = (function () {
     c.lineWidth = selected ? 2 : 1;
     rr(c, x, y, w, h, 4);
     c.stroke();
-    c.fillStyle = '#8a6a44';
-    c.beginPath();
-    c.moveTo(x + 3, y + 15); c.lineTo(x + 14, y + 4); c.lineTo(x + 25, y + 15);
-    c.closePath();
-    c.fill();
-    c.fillRect(x + 6, y + 14, 16, h - 18);
+    if (!(A() && atlas.fit(c, 'house', houseVariant(label), x + 2, y + 1, 26, h - 2))) {
+      c.fillStyle = '#8a6a44';
+      c.beginPath();
+      c.moveTo(x + 3, y + 15); c.lineTo(x + 14, y + 4); c.lineTo(x + 25, y + 15);
+      c.closePath();
+      c.fill();
+      c.fillRect(x + 6, y + 14, 16, h - 18);
+    }
     text(c, clip(label, 11), x + 30, y + h / 2, 7, COL.ink, 'left', true);
   }
 

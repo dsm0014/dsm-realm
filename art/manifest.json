@@ -1,0 +1,550 @@
+{
+ "assets": [
+  {
+   "id": "farmer_idle",
+   "sheet": "villagers",
+   "frames": 2,
+   "status": "generated"
+  },
+  {
+   "id": "farmer_work",
+   "sheet": "villagers",
+   "frames": 4,
+   "status": "generated"
+  },
+  {
+   "id": "cook_idle",
+   "sheet": "villagers",
+   "frames": 2,
+   "status": "generated"
+  },
+  {
+   "id": "cook_stir",
+   "sheet": "villagers",
+   "frames": 4,
+   "status": "generated"
+  },
+  {
+   "id": "fisher_sit",
+   "sheet": "villagers",
+   "frames": 2,
+   "status": "generated"
+  },
+  {
+   "id": "fisher_cast",
+   "sheet": "villagers",
+   "frames": 2,
+   "status": "generated"
+  },
+  {
+   "id": "fisher_reel",
+   "sheet": "villagers",
+   "frames": 2,
+   "status": "generated"
+  },
+  {
+   "id": "crier_idle",
+   "sheet": "villagers",
+   "frames": 2,
+   "status": "generated"
+  },
+  {
+   "id": "crier_ring",
+   "sheet": "villagers",
+   "frames": 4,
+   "status": "generated"
+  },
+  {
+   "id": "guard_stand",
+   "sheet": "villagers",
+   "frames": 2,
+   "status": "generated"
+  },
+  {
+   "id": "guard_walk",
+   "sheet": "villagers",
+   "frames": 4,
+   "status": "generated"
+  },
+  {
+   "id": "rester_sit",
+   "sheet": "villagers",
+   "frames": 2,
+   "status": "generated"
+  },
+  {
+   "id": "rester_drink",
+   "sheet": "villagers",
+   "frames": 2,
+   "status": "generated"
+  },
+  {
+   "id": "rester_sleep",
+   "sheet": "villagers",
+   "frames": 2,
+   "status": "generated"
+  },
+  {
+   "id": "mill_wheel",
+   "sheet": "stations",
+   "frames": 4,
+   "status": "generated"
+  },
+  {
+   "id": "mill_lamps_off",
+   "sheet": "stations",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "mill_lamps_on",
+   "sheet": "stations",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "granary",
+   "sheet": "stations",
+   "frames": 5,
+   "status": "generated"
+  },
+  {
+   "id": "cookpot_queued",
+   "sheet": "stations",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "cookpot_running",
+   "sheet": "stations",
+   "frames": 3,
+   "status": "generated"
+  },
+  {
+   "id": "cookpot_done",
+   "sheet": "stations",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "board",
+   "sheet": "stations",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "note_queued",
+   "sheet": "stations",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "note_running",
+   "sheet": "stations",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "note_passed",
+   "sheet": "stations",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "tavern",
+   "sheet": "stations",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "house",
+   "sheet": "stations",
+   "frames": 3,
+   "status": "generated"
+  },
+  {
+   "id": "gate_open",
+   "sheet": "stations",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "gate_closed",
+   "sheet": "stations",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "bell",
+   "sheet": "stations",
+   "frames": 3,
+   "status": "generated"
+  },
+  {
+   "id": "road_h",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "road_v",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "road_corner_ne",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "road_corner_nw",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "road_corner_se",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "road_corner_sw",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "road_t_n",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "road_t_e",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "road_t_s",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "road_t_w",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "road_cross",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "road_end_n",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "road_end_e",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "road_end_s",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "road_end_w",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "river_h",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "river_v",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "river_bend_ne",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "river_bend_nw",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "river_bend_se",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "river_bend_sw",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "river_source",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "river_mouth",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "river_wiggle",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "gauge_low",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "gauge_mid",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "gauge_high",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "question_mark",
+   "sheet": "terrain",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "fog",
+   "sheet": "terrain",
+   "frames": 7,
+   "status": "generated"
+  },
+  {
+   "id": "field_bare",
+   "sheet": "farm",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "field_sprout",
+   "sheet": "farm",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "field_growing",
+   "sheet": "farm",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "field_golden",
+   "sheet": "farm",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "field_blight",
+   "sheet": "farm",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "scarecrow",
+   "sheet": "farm",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "sheaf",
+   "sheet": "farm",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "watering_can",
+   "sheet": "farm",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "pier",
+   "sheet": "farm",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "pier_end",
+   "sheet": "farm",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "bobber_calm",
+   "sheet": "farm",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "bobber_bite",
+   "sheet": "farm",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "fish",
+   "sheet": "farm",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "pond",
+   "sheet": "farm",
+   "frames": 2,
+   "status": "generated"
+  },
+  {
+   "id": "scroll_ok",
+   "sheet": "icons",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "scroll_failed",
+   "sheet": "icons",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "scroll_capped",
+   "sheet": "icons",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "scroll_skipped",
+   "sheet": "icons",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "sealed_letter",
+   "sheet": "icons",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "banner_ok",
+   "sheet": "icons",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "banner_failed",
+   "sheet": "icons",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "banner_capped",
+   "sheet": "icons",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "banner_skipped",
+   "sheet": "icons",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "emblem_observe",
+   "sheet": "icons",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "emblem_merge",
+   "sheet": "icons",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "emblem_merge_run",
+   "sheet": "icons",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "smoke",
+   "sheet": "icons",
+   "frames": 4,
+   "status": "generated"
+  },
+  {
+   "id": "sparkle",
+   "sheet": "icons",
+   "frames": 4,
+   "status": "generated"
+  },
+  {
+   "id": "fail_puff",
+   "sheet": "icons",
+   "frames": 4,
+   "status": "generated"
+  },
+  {
+   "id": "bell_waves",
+   "sheet": "icons",
+   "frames": 4,
+   "status": "generated"
+  },
+  {
+   "id": "select_ring",
+   "sheet": "icons",
+   "frames": 1,
+   "status": "generated"
+  },
+  {
+   "id": "run_glow",
+   "sheet": "icons",
+   "frames": 1,
+   "status": "generated"
+  }
+ ]
+}
