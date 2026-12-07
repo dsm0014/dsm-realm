@@ -20,6 +20,7 @@
     commandsEnabled: false,
     conn: 'connecting',   // connecting | live | polling | disconnected | demo
     demo: false,
+    view: 'map',          // map | list (the List view is the text equivalent, spec 14)
     notice: ''            // result of the last command request, shown in the panel
   };
   var taskPick = {};      // repo -> task chosen in the panel (kept across re-renders)
@@ -387,8 +388,26 @@
   }
 
   // Full repaint of the chrome, panel, roster and log, then one canvas paint.
+  // Map or List view; also the canvas's text label and the page title, which follow the snapshot.
+  var lvSig = '';
+  function renderView() {
+    var list = state.view === 'list', w = state.world, btn = $('btn-view');
+    $('stage').hidden = list;
+    $('listview').hidden = !list;
+    btn.textContent = list ? 'Map view' : 'List view';
+    btn.setAttribute('aria-pressed', list ? 'true' : 'false');
+    canvas.setAttribute('aria-label', ListView.sentence(w));
+    document.title = ListView.title(w);
+    var m = w ? ListView.model(w) : null, sig = list ? JSON.stringify(m) : '';
+    if (sig === lvSig) return;                       // unchanged: keep the table (and keyboard focus) as it is
+    lvSig = sig;
+    $('listview').textContent = '';
+    if (m) $('listview').appendChild(Parts.listTable(m, select));
+  }
+
   function render() {
     renderChrome();
+    renderView();
     renderRoster();
     renderPanel();
     renderLog();
@@ -435,6 +454,7 @@
     still = q.get('still') === '1' || !!world;     // a named scenario is fixed: no stepping, still poses
     setWorld(world || Demo.sample());
     if (q.get('zoom')) Input.zoomAt(+q.get('zoom'), +(q.get('zx') || 500), +(q.get('zy') || 150));   // ?zoom=2.5&zx=500&zy=150 (screenshots)
+    if (q.get('view') === 'list') state.view = 'list';   // ?view=list opens the List view (screenshots)
     if (q.get('select')) state.selected = q.get('select');   // ?select=NAME opens that village's panel (screenshots)
     if (!still) setInterval(function () { setWorld(Demo.step(state.world)); }, 3500);
   }
@@ -460,6 +480,7 @@
       if (v) { state.token = v; render(); }
     });
     $('btn-lock').addEventListener('click', function () { state.token = null; render(); });
+    $('btn-view').addEventListener('click', function () { state.view = state.view === 'list' ? 'map' : 'list'; render(); });
     $('panel-toggle').addEventListener('click', function () {
       var collapsed = $('panel').classList.toggle('collapsed');
       this.setAttribute('aria-expanded', collapsed ? 'false' : 'true');

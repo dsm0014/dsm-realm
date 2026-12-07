@@ -15,6 +15,7 @@
     <button id="btn-pause" type="button" disabled>Pause</button>
     <button id="btn-stop" type="button" disabled aria-label="Stop the running swarm">Stop</button>
   </div>
+  <button id="btn-view" type="button" aria-pressed="false">List view</button>
   <form id="auth" class="auth" hidden autocomplete="off">
     <label for="token-input">Command token</label>
     <input id="token-input" type="password" autocomplete="off" spellcheck="false">
@@ -27,6 +28,7 @@
 <p id="health-note" class="note" role="status" hidden></p>
 <nav id="roster" class="roster" aria-label="Villages"></nav>
 <main class="layout">
+  <section id="listview" class="stage" aria-label="List view" hidden></section>
   <section id="stage" class="stage" aria-label="Kingdom map">
     <canvas id="map" role="img" aria-label="Map of the kingdom: villages, the mill on the river and the granary. Use the village list above for keyboard access."></canvas>
     <div id="tip" class="tip" role="tooltip" hidden></div>
@@ -48,6 +50,7 @@
 <script src="scenery.js"></script>
 <script src="village.js"></script>
 <script src="parts.js"></script>
+<script src="listview.js"></script>
 <script src="demo.js"></script>
 <script src="scenarios.js"></script>
 <script src="health.js"></script>

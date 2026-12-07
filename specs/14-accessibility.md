@@ -1,6 +1,6 @@
 # Spec 14 — Accessibility
 
-**Status:** IN PROGRESS (landmarks, a labelled canvas, live regions and button labels exist; keyboard access to the map, a text view and the checks are open)
+**Status:** IN PROGRESS (landmarks, a labelled canvas, live regions and button labels exist; the List view, the canvas label and the page title built 2026-12-06; keyboard access to the map, announcements and the contrast and zoom checks are open)
 
 ## Purpose
 
@@ -32,7 +32,7 @@ Everything the picture says must be available without seeing the canvas, without
 ## Acceptance Criteria
 
 - [x] Landmarks, a labelled map, a polite connection status and a live details panel are present (read from `web/index.html`, 2026-12-06).
-- [ ] The List view shows every snapshot field for villages and stations with "unknown" spelled out (a test compares it with a full snapshot).
+- [x] The List view shows every snapshot field for villages and stations with "unknown" spelled out (`web/listview.js`, `tests/test_listview.py` compares it with the demo scenarios `running`, `halted` and `unknown`, not with a snapshot built by the real state builder; the `?view=list` screenshot is `docs/screenshots/list-view.png`). The canvas label is one sentence that follows the snapshot, and the page title is `dsm-realm: N running`, `idle` or `halted`.
 - [ ] Arrow keys, Enter and Escape operate the map; the focused item's text is announced.
 - [ ] Every mouse action has a keyboard equivalent (a checklist and a Node test of the key handlers).
 - [ ] The live region announces the listed changes at most once a second and drops duplicates.

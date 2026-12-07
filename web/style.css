@@ -226,3 +226,9 @@ a { color: var(--gold); }
   .asof { margin-left: 0; width: 100%; }
   input { width: 130px; }
 }
+
+/* List view (spec 14): the same data as the map, as tables. */
+#listview { padding-bottom: 12px; }
+#listview h2 { margin: 12px 0 4px; font: 12px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+#listview th[scope="row"] { font-weight: normal; text-align: left; }
+#listview td, #listview th { vertical-align: top; }
