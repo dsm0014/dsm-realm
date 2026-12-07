@@ -1,4 +1,4 @@
-import json, os, signal, time, unittest
+import json, os, tempfile, signal, time, unittest
 from realm import executor
 from tests.helpers import Env, FakeProc, cmd, write, read
 
@@ -162,6 +162,61 @@ class HandleTests(unittest.TestCase):
         self.x.reap()
         self.assertEqual(self.result()["state"], "done")
         self.assertIn("run_id", self.result())
+
+    def plan_result(self, plan=None, raw=None, rc=0, rid=None):
+        """Run a plan command, let its child exit with rc, with the swarm's plan.json in place (a dict, or raw text)."""
+        self.x.handle(cmd())
+        rid = rid or self.result()["run_id"]
+        d = "%s/runs/%s" % (self.e.state_dir, rid)
+        os.makedirs(d, exist_ok=True)
+        if plan is not None or raw is not None:
+            write(d + "/plan.json", raw if raw is not None else json.dumps(plan))
+        self.x.children["c1-abcdef123456"][0].rc = rc
+        self.x.reap()
+        return self.result()
+
+    def test_a_finished_plan_carries_its_bounded_plan_and_the_task_name(self):
+        steps = [{"id": "f1", "title": "edit docs/a.md", "tag": "normal", "deps": [], "inputs": ["docs/a.md"], "instruction": "SECRET INSTRUCTION"},
+                 {"id": "f2", "title": "edit b", "tag": "hard", "deps": ["f1"]}]
+        r = self.plan_result({"steps": steps})
+        self.assertEqual((r["state"], r["kind"], r["task"]), ("done", "plan", "swarm-example"))
+        self.assertEqual(r["plan"], {"task": "swarm-example", "steps": [
+            {"id": "f1", "title": "edit docs/a.md", "tag": "normal", "deps": []}, {"id": "f2", "title": "edit b", "tag": "hard", "deps": ["f1"]}]})
+        self.assertNotIn("SECRET INSTRUCTION", json.dumps(r))                  # inputs and instructions are never passed on
+
+    def test_the_plan_is_cut_to_twelve_steps_with_short_plain_titles(self):
+        steps = [{"id": "s%d" % i, "title": "t%d\x1b[31m\nx" % i + "y" * 200, "tag": "normal", "deps": []} for i in range(20)]
+        steps.append("junk")
+        r = self.plan_result({"steps": steps})
+        self.assertEqual(len(r["plan"]["steps"]), 12)
+        for st in r["plan"]["steps"]:
+            self.assertLessEqual(len(st["title"]), 80)
+            self.assertNotRegex(st["title"], r"[\x00-\x1f]")
+
+    def test_no_plan_when_the_file_is_missing_broken_or_the_run_failed(self):
+        self.assertNotIn("plan", self.plan_result())                              # no plan.json at all
+        self.setUp()
+        self.assertNotIn("plan", self.plan_result(raw="{not json"))
+        self.setUp()
+        self.assertNotIn("plan", self.plan_result({"steps": "nope"}))
+        self.setUp()
+        r = self.plan_result({"steps": [{"id": "a", "title": "t"}]}, rc=1)       # the dry run failed: its plan is not offered
+        self.assertEqual((r["state"], "plan" in r), ("failed", False))
+
+    def test_a_plan_run_id_that_leaves_the_runs_directory_is_never_read(self):
+        outside = tempfile.mkdtemp(prefix="outside-plan-")
+        write(outside + "/plan.json", json.dumps({"steps": [{"id": "leak", "title": "LEAKED"}]}))
+        for bad in ("..", "../x", "a/b", "x" * 65, "", None):
+            self.assertIsNone(executor.bounded_plan(self.e.state_dir, bad, "t"), repr(bad))
+        os.makedirs(self.e.state_dir + "/runs", exist_ok=True)
+        os.symlink(outside, self.e.state_dir + "/runs/linked")
+        self.assertIsNone(executor.bounded_plan(self.e.state_dir, "linked", "t"))
+
+    def test_a_real_run_does_not_carry_a_plan(self):
+        self.x.handle(cmd(verb="run", confirm=True))
+        self.x.children["c1-abcdef123456"][0].rc = 0
+        self.x.reap()
+        self.assertNotIn("plan", self.result())
 
     def test_catalog_has_modes_and_tasks(self):
         cat = executor.load_catalog(self.e.ecfg)

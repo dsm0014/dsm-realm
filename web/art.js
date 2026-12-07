@@ -266,7 +266,7 @@ var art = (function () {
   // Quest board. o: title (string, or null when unknown), idle, nodes [{x,y,state}], edges [[i,j]], animate, t.
   function drawBoard(c, x, y, w, h, o) {
     o = o || {};
-    if (o.idle && typeof o.title === 'string' && A() && atlas.has('board')) {   // nothing posted: the empty notice board stands alone
+    if (o.idle && !o.ghost && typeof o.title === 'string' && A() && atlas.has('board')) {   // nothing posted: the empty notice board stands alone
       atlas.drawH(c, 'board', 1, x + h * 0.5, y + h, h);
       text(c, clip(o.title, 15), x + h + 4, y + h / 2, 7, COL.muted, 'left', true);
       return;
@@ -280,6 +280,11 @@ var art = (function () {
     if (typeof o.title !== 'string') { fog(c, x + 3, y + 3, w - 6, h - 6, '?'); return; }
     text(c, clip(o.title, 15), x + 4, y + 6, 6.5, o.idle ? COL.muted : COL.ink, 'left', true);
     var nodes = o.nodes || [], edges = o.edges || [];
+    if (o.ghost) {                                   // a dry-run plan: half opacity, and it says so (spec 10)
+      text(c, 'plan only, nothing has run', x + 4, y + h - 5, 5, COL.muted, 'left');
+      c.save();
+      c.globalAlpha = 0.5;
+    }
     c.strokeStyle = 'rgba(241,228,198,0.55)';
     c.lineWidth = 0.6;
     c.beginPath();
@@ -288,6 +293,7 @@ var art = (function () {
       if (a && b) { c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); }
     });
     c.stroke();
+    if (o.ghost) c.restore();
     if (o.more > 0) text(c, '+' + o.more + ' more', x + w - 3, y + h - 5, 6, COL.muted, 'right');
     nodes.forEach(function (n) {
       c.beginPath();

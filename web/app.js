@@ -21,6 +21,7 @@
     conn: 'connecting',   // connecting | live | polling | disconnected | demo
     demo: false,
     runs: {},             // repo -> its past runs (array), 'error', or absent while loading
+    plan: null,           // { repo, plan, at }: a dry-run plan shown ghosted on that repo's board (spec 10)
     replay: null,         // { repo, run_id, detail, t }: a past run shown instead of the live one (spec 11)
     view: 'map',          // map | list (the List view is the text equivalent, spec 14)
     notice: ''            // result of the last command request, shown in the panel
@@ -42,8 +43,11 @@
     var list = state.world && Array.isArray(state.world.repos)
       ? state.world.repos.filter(function (r) { return r && typeof r.repo === 'string'; })
       : [];
-    var rp = state.replay;                                  // a replayed village shows the past run; the others stay live
-    return rp ? list.map(function (r) { return r.repo === rp.repo ? Object.assign({}, r, { running: Replay.runningAt(rp.detail, rp.t) }) : r; }) : list;
+    var rp = state.replay, pv = state.plan;                 // a replayed village shows the past run; a planned one its ghosted plan; the others stay live
+    if (pv && !list.some(function (r) { return PlanView.active(pv, r, Date.now()); })) pv = state.plan = null;
+    return rp || pv ? list.map(function (r) {
+      return rp && r.repo === rp.repo ? Object.assign({}, r, { running: Replay.runningAt(rp.detail, rp.t) }) : pv && r.repo === pv.repo ? Object.assign({}, r, { ghost: pv.plan }) : r;
+    }) : list;
   }
   function findRepo(name) {
     var list = repos();
@@ -243,6 +247,12 @@
       render();
     }, function (err) { state.notice = 'Replay failed: ' + err.message; render(); });
   }
+  function togglePlan(repo) {
+    var c = PlanView.latest(state.world, repo);
+    state.plan = state.plan && state.plan.repo === repo || !c ? null : { repo: repo, plan: c.plan, at: Date.now() };
+    if (state.plan) setTimeout(render, PlanView.TTL + 500);        // it ends after ten minutes even if nothing else changes
+    render();
+  }
   function closeReplay() { state.replay = null; render(); }
   function scrub(t, released) {
     if (!state.replay) return;
@@ -305,6 +315,7 @@
 
   function buildPanel(body, rep) {
     Panel.build(body, rep, { haiku: glob().haiku, left: haikuLeft(), taskPick: taskPick, block: repoBlock(rep), busy: anyBusy(), send: send, notice: state.notice,
+      plan: { cmd: PlanView.latest(state.world, rep.repo), shown: !!state.plan && state.plan.repo === rep.repo, idle: rep.running === null, toggle: function () { togglePlan(rep.repo); } },
       history: { runs: state.runs[rep.repo], replay: state.replay, open: function (r) { openReplay(rep.repo, r); }, close: closeReplay, scrub: scrub } });
   }
 
@@ -412,6 +423,7 @@
     if (q.get('focus')) Input.showFocus();           // ?focus=1 shows the keyboard focus ring (screenshots)
     if (q.get('view') === 'list') state.view = 'list';   // ?view=list opens the List view (screenshots)
     if (q.get('select')) select(q.get('select'));
+    if (q.get('plan') && PlanView.latest(state.world, q.get('plan'))) togglePlan(q.get('plan'));   // ?plan=demo/beta shows that repo's dry-run plan (screenshots)
     if (q.get('replay')) {                           // ?select=demo/alpha&replay=demo-hist-2&at=0.5 opens a replay at that fraction (screenshots)
       var f = +(q.get('at') || 0.5);
       Demo.history.detail(q.get('replay')).then(function (d) { state.replay = { repo: q.get('select') || 'demo/alpha', run_id: d.run_id, detail: d, t: d.start + f * (d.end - d.start) }; render(); });

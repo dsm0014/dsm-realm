@@ -19,6 +19,31 @@ class WorldTests(unittest.TestCase):
     def repo(self, w, name):
         return next(r for r in w["repos"] if r["repo"] == name)
 
+    def command_rows(self, verb, state, plan):
+        from realm import executor
+        executor.write_json(self.e.spool + "/commands/c9-abcdef123456.json", {"id": "c9-abcdef123456", "ts": 1, "verb": verb, "repo": "dsm0014/dsm-shai", "task": "swarm-example"})
+        executor.write_json(self.e.spool + "/results/c9-abcdef123456.json", {"state": state, "message": "m", "ts": 2, "plan": plan})
+        return self.world()["commands"]["recent"]
+
+    def test_a_finished_plan_command_carries_its_plan_cut_again_to_the_limits(self):
+        plan = {"task": "swarm-example", "steps": [{"id": "s%d" % i, "title": "T\x1b[1m" + "y" * 200, "tag": "hard", "deps": ["s0", 7], "inputs": ["SECRET"], "instruction": "SECRET"} for i in range(20)] + ["junk", {"id": ""}]}
+        row = self.command_rows("plan", "done", plan)[-1]
+        self.assertEqual(len(row["plan"]["steps"]), 12)
+        st = row["plan"]["steps"][0]
+        self.assertEqual(sorted(st), ["deps", "id", "tag", "title"])
+        self.assertLessEqual(len(st["title"]), 80)
+        self.assertNotIn("\x1b", st["title"])
+        self.assertEqual(st["deps"], ["s0"])                                           # a non-string dependency is dropped
+        self.assertNotIn("SECRET", json.dumps(row))
+
+    def test_only_a_done_plan_command_carries_a_plan_and_a_malformed_plan_is_dropped(self):
+        good = {"task": "t", "steps": [{"id": "a", "title": "x"}]}
+        self.assertNotIn("plan", self.command_rows("plan", "running", good)[-1])
+        self.assertNotIn("plan", self.command_rows("plan", "failed", good)[-1])
+        self.assertNotIn("plan", self.command_rows("run", "done", good)[-1])           # a real run never shows a plan
+        for bad in ("x", ["a"], {"steps": "no"}, None, {}):
+            self.assertNotIn("plan", self.command_rows("plan", "done", bad)[-1], bad)
+
     def test_snapshot_carries_its_contract_version(self):
         self.assertEqual(self.world()["version"], state.SNAPSHOT_VERSION)
         self.assertEqual(state.SNAPSHOT_VERSION, 1)

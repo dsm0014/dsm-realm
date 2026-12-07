@@ -5,7 +5,7 @@ var Panel = (function () {
 
   var txt = Fmt.txt, when = Fmt.when, el = Fmt.el, stepItem = Parts.stepItem, recentTable = Parts.recentTable;
 
-  // env: { haiku, left, taskPick, block, busy, send, notice, history } from the page: the snapshot's Haiku figures, the remaining calls, the task
+  // env: { haiku, left, taskPick, block, busy, send, notice, history, plan } from the page: the snapshot's Haiku figures, the remaining calls, the task
   // chosen per repo, why commands are blocked ('' when they are not), whether a swarm is busy, the send function and the last notice.
   function build(body, rep, env) {
     var run = rep.running, mt = rep.maintainer || {}, h = env.haiku || {}, tasks = Array.isArray(rep.tasks) ? rep.tasks : [];
@@ -73,6 +73,11 @@ var Panel = (function () {
         }
       })
     ]));
+    var pl = env.plan;                                  // { cmd, shown, idle, toggle }: the dry-run plan on the board (spec 10)
+    if (pl && pl.cmd) {
+      body.appendChild(el('div', { className: 'actions' }, [el('button', { type: 'button', id: 'btn-show-plan', text: pl.shown ? 'Hide the plan' : 'Show plan on the board',
+        disabled: !pl.shown && !pl.idle, title: !pl.shown && !pl.idle ? 'A run is in progress: the board shows it.' : '', onclick: pl.toggle })]));
+    }
     if (block) body.appendChild(el('p', { className: 'muted', text: block }));
     else if (runWhy) body.appendChild(el('p', { className: 'muted', text: runWhy }));
     if (env.notice) body.appendChild(el('p', { className: 'notice', text: env.notice }));

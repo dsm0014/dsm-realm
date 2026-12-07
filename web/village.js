@@ -23,11 +23,12 @@ var Village = (function () {
       art.drawGate(c, VW, VH);
     } else {
       // quest board (top left)
-      var title = run === undefined ? null : run === null ? 'no quest' : (run.task === null || run.task === undefined ? null : String(run.task));
-      var graph = run ? boardGraph(steps) : { nodes: [], edges: [], more: 0 };
-      art.drawBoard(c, 6, 16, 80, 42, { title: title, idle: run === null, nodes: graph.nodes, edges: graph.edges, more: graph.more, animate: animate, t: at });
-      T.reg(6, 16, 80, 42, boardTip(run));
-      graph.nodes.forEach(function (n) { T.reg(n.x - 3, n.y - 3, 6, 6, stepTip(steps[n.src])); });   // one tip per note, on top of the board's
+      var ghost = run === null && rep.ghost ? rep.ghost : null;                 // a dry-run plan shown on an idle board (spec 10)
+      var title = ghost ? String(ghost.task || 'plan') : run === undefined ? null : run === null ? 'no quest' : (run.task === null || run.task === undefined ? null : String(run.task));
+      var graph = ghost ? boardGraph(PlanView.steps(ghost)) : run ? boardGraph(steps) : { nodes: [], edges: [], more: 0 };
+      art.drawBoard(c, 6, 16, 80, 42, { title: title, idle: run === null, ghost: !!ghost, nodes: graph.nodes, edges: graph.edges, more: graph.more, animate: animate, t: at });
+      T.reg(6, 16, 80, 42, ghost ? 'Quest board: a dry-run plan only, nothing has run' : boardTip(run));
+      graph.nodes.forEach(function (n) { T.reg(n.x - 3, n.y - 3, 6, 6, ghost ? Tips.planStep(ghost.steps[n.src]) : stepTip(steps[n.src])); });   // one tip per note, on top of the board's
 
       // tavern: idle villagers rest here when no quest runs, and sit when the realm is halted
       if (run === null || isHalted) {

@@ -34,7 +34,8 @@ class ContractTests(unittest.TestCase):
                         [{"id": "s0", "title": "a", "tag": "normal", "deps": []},
                          {"id": "s1", "title": "b", "tag": "hard", "deps": ["s0"]}], done=["s0"])
         executor.write_json(self.e.spool + "/heartbeat.json", {"ts": int(time.time())})
-        executor.write_json(self.e.spool + "/results/c1-abcdef123456.json", {"state": "done", "message": "ok", "ts": int(time.time())})
+        executor.write_json(self.e.spool + "/results/c1-abcdef123456.json", {"state": "done", "message": "ok", "ts": int(time.time()),
+                                                                          "plan": {"task": "swarm-example", "steps": [{"id": "f1", "title": "edit a", "tag": "normal", "deps": []}]}})
         executor.write_json(self.e.spool + "/commands/c1-abcdef123456.json", cmd())
 
     def tearDown(self):

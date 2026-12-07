@@ -46,7 +46,8 @@ pseudo-repo `unassigned`.
                 "reason": "", "chat_calls": 7, "haiku_calls": 2, "seconds": 120, "dry_run": false, "pr_url": null}],
     "tasks": [{"name": "swarm-example", "kind": "swarm"}]
   }],
-  "commands": {"recent": [{"id": "...", "ts": 1790000000, "verb": "run", "repo": "...", "task": "...", "state": "queued|running|done|refused|failed", "message": ""}]}
+  "commands": {"recent": [{"id": "...", "ts": 1790000000, "verb": "run", "repo": "...", "task": "...", "state": "queued|running|done|refused|failed", "message": "",
+                "plan": {"task": "swarm-example", "steps": [{"id": "f1", "title": "edit docs/a.md", "tag": "normal", "deps": []}]}}]}
 }
 ```
 Step `state` is **inferred** (the swarm does not publish live step state): `passed` if `steps/<id>.out` exists; `running` if all
@@ -55,6 +56,8 @@ dependencies passed, up to the slot caps per worker (2 local, `SWARM_HAIKU_PARAL
 (set by the executor), else `null` and the run shows under `unassigned`.
 
 `version` is the snapshot contract version (`SNAPSHOT_VERSION` in `realm/state.py`). A change that removes or renames a field raises it. The page draws a snapshot with no `version` (an older server) or with the version it knows, and refuses any other number with a visible "version mismatch" message instead of drawing something it may misread.
+
+`commands.recent[].plan` is present only on a finished `plan` command (a dry run): the plan the swarm wrote, cut to at most 12 steps with an id, a title of at most 80 plain characters, a tag and the ids it depends on. The executor cuts it, and the server cuts it again; instructions and file contents are never passed on.
 
 `repos[].recent` and `commands.recent` are ordered **oldest first, newest last**. `running: null` means idle; an absent `running` key means unknown (fog).
 `global.executor` = `{"alive": bool, "ts": heartbeat}`; the executor publishes a heartbeat every tick and the server marks it dead after 30 s.

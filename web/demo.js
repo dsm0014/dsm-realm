@@ -66,7 +66,10 @@ var Demo = (function () {
       commands: {
         recent: [
           { id: 'demo-1', verb: 'plan', repo: 'demo/alpha', task: 'swarm-example', state: 'done', message: 'dry run wrote a plan' },
-          { id: 'demo-2', verb: 'run', repo: 'demo/beta', task: 'catalog-refresh', state: 'refused', message: 'busy' }
+          { id: 'demo-2', verb: 'run', repo: 'demo/beta', task: 'catalog-refresh', state: 'refused', message: 'busy' },
+          { id: 'demo-3', verb: 'plan', repo: 'demo/beta', task: 'catalog-refresh', state: 'done', message: 'finished ok',
+            plan: { task: 'catalog-refresh', steps: [{ id: 'f1', title: 'fetch the catalog', tag: 'normal', deps: [] }, { id: 'f2', title: 'diff against last run', tag: 'normal', deps: ['f1'] },
+                                                   { id: 'f3', title: 'write the digest', tag: 'hard', deps: ['f2'] }, { id: 'f4', title: 'update the index', tag: 'normal', deps: ['f2'] }] } }
         ]
       }
     };
