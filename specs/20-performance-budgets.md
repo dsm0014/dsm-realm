@@ -1,6 +1,6 @@
 # Spec 20 — Performance Budgets
 
-**Status:** TODO (nothing is measured yet; the numbers below are the targets)
+**Status:** IN PROGRESS (a draw benchmark, `tools/perf_check.py` / `make perf`, and static-layer caching of the grass and the village soil built 2026-12-06; open: the page-weight check, the hidden-tab and halted frame-loop rules, the 50-repository snapshot timing, and a run on the owner's laptop)
 
 ## Purpose
 
@@ -34,7 +34,7 @@ Keep the realm light: it is a monitoring page that stays open all day on a lapto
 ## Acceptance Criteria
 
 - [ ] Page weight and `web/assets/` are checked by `make check` against the budgets.
-- [ ] The draw benchmark reports a median at most 8 ms and a 95th percentile at most 16 ms on the owner's laptop, and the numbers are recorded here.
+- [ ] The draw benchmark reports a median at most 8 ms and a 95th percentile at most 16 ms on the owner's laptop, and the numbers are recorded here. Measured 2026-12-06 in headless Chrome on the owner's Windows machine (software rendering, 1400 x 900, 300 draws each, a pixel read-back after every draw so buffered canvas work is included): `running` (3 villages) median 3.0 ms, p95 3.3 ms; `many` (8 villages and 12 hamlets) median 4.7 ms, p95 5.2 ms; `fleet` (8 villages and 42 hamlets) median 4.8 ms, p95 5.3 ms. Before the caching, `many` was 7.4 ms and 8.2 ms, only 0.6 ms under the budget; the grass and soil textures (about 900 and 330 small rectangles per village, every frame) were the cost. The criterion stays open because the numbers are not from a laptop with a real GPU and the 8-village scenario has one running village.
 - [ ] A hidden tab, a halted realm and reduced motion request no animation frames over 10 seconds.
 - [ ] A 50-repository snapshot builds in at most 100 ms (state test).
 - [ ] Ten connected clients cause one snapshot build a second, not ten (server test).

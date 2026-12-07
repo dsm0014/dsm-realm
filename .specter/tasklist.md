@@ -38,7 +38,7 @@ Build order (each is one `/do-spec` run; sizes are guesses):
 - [ ] [needs-owner] **Spec 15 leftovers (S):** the token rotation text in `docs/operations.md` (the swarm task above).
 - [ ] [needs-owner] **Spec 16 leftovers (S):** the panel and List view wording for fogged elements; dsm-shai's scrape and mesh rule.
 - [ ] [needs-owner] **Spec 11, history and replay (M):** `/api/runs`, `/api/runs/<id>`, the scrubber.
-- [ ] [needs-owner] **Spec 20, performance budgets (M):** static-layer caching, the frame loop, the benchmark.
+- [ ] [needs-owner] **Spec 20, performance budgets (M; the draw benchmark `make perf` and the texture caching are done):** static-layer caching, the frame loop, the benchmark.
 - [ ] [needs-owner] **Spec 17, deployment and release (M):** the snapshot version field, the image smoke script and the rollout tasks in dsm-shai's task list.
 - [ ] [needs-owner] **Spec 12 leftovers (S):** the List view wording (needs spec 14) and the dsm-shai copy PR (dsm-shai #264, open).
 - [ ] [needs-owner] **Spec 06 leftovers (S):** make the packer deterministic, remove the magenta fringe, add the packer test (the check script and make target are in section A).
