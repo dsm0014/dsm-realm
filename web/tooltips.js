@@ -34,3 +34,5 @@ var Tips = (function () {
 
   return { village: village, planStep: planStep, step: step, board: board, maintainer: maintainer, recent: recent };
 })();
+// global for the other modules and tests
+globalThis.Tips = Tips;

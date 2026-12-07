@@ -109,3 +109,5 @@ var Village = (function () {
 
   return { draw: drawVillage };
 })();
+// global for the other modules and tests
+globalThis.Village = Village;

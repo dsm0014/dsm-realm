@@ -33,3 +33,5 @@ var PlanView = (function () {
 
   return { latest: latest, steps: steps, active: active, TTL: TTL };
 })();
+// global for the other modules and tests
+globalThis.PlanView = PlanView;

@@ -78,3 +78,5 @@ var Layout = (function () {
 
   return { boardGraph: boardGraph, MAX_NOTES: MAX_NOTES, layoutMap: layoutMap, MAX_RING: MAX_RING, VW: VW, VH: VH, HAM_COLS: HAM_COLS };
 })();
+// global for the other modules and tests
+globalThis.Layout = Layout;

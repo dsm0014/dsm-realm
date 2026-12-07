@@ -67,3 +67,5 @@ var Net = (function () {
 
   return { create: create, postCommand: postCommand, history: history };
 })();
+// global for the other modules and tests
+globalThis.Net = Net;

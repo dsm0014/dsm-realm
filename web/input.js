@@ -218,3 +218,5 @@ var Input = (function () {
 
   return { reducedMotion: reducedMotion, showFocus: showFocus, attach: attach, view: view, drawFocus: drawFocus, hideTip: hideTip, zoom: function () { return z; }, fit: fit, zoomAt: zoomAt };
 })();
+// global for the other modules and tests
+globalThis.Input = Input;

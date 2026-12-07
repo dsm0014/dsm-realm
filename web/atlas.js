@@ -82,3 +82,5 @@ var atlas = (function () {
   api.draw = draw; api.drawH = drawH; api.fit = fit; api.rect = rect;
   return api;
 })();
+// global for the other modules and tests
+globalThis.atlas = atlas;

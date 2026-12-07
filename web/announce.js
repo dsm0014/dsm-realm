@@ -74,3 +74,5 @@ var Announce = (function () {
 
   return { diff: diff, create: create };
 })();
+// global for the other modules and tests
+globalThis.Announce = Announce;

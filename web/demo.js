@@ -132,3 +132,5 @@ var Demo = (function () {
 
   return { sample: sample, step: step, history: history };
 })();
+// global for the other modules and tests
+globalThis.Demo = Demo;

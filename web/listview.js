@@ -87,3 +87,5 @@ var ListView = (function () {
 
   return { model: model, sentence: sentence, title: title };
 })();
+// global for the other modules and tests
+globalThis.ListView = ListView;

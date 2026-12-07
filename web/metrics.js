@@ -76,3 +76,5 @@ var Metrics = (function () {
 
   return { H: H, BOX: BOX, L: L, VW: VW, VH: VH, villageBoxes: villageBoxes };
 })();
+// global for the other modules and tests
+globalThis.Metrics = Metrics;
