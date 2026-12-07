@@ -1,6 +1,6 @@
 # Spec 15 — Security and Hardening
 
-**Status:** IN PROGRESS (the command path is hardened and tested; response headers, token-guessing limits and a few operational controls are open)
+**Status:** IN PROGRESS (built and tested 2026-12-06: response headers, the wrong-token lock, the SSE cap and command log lines; open: the token rotation text in `docs/operations.md`, which a swarm task owns)
 
 ## Purpose
 
@@ -33,8 +33,8 @@ Record the threat model of a small operator console that can start paid work, an
 - [x] Bad shapes and oversized bodies are refused (`test_shape_errors`); the rate limit holds (`test_rate_limit`).
 - [x] POST needs the token and a same origin (`test_post_requires_token_and_same_origin`).
 - [x] Path traversal in static requests is refused and a normal file is served (`test_static_and_traversal`).
-- [ ] The listed headers are present on every static response, and `Cache-Control: no-store` on every API response (server test).
-- [ ] Five wrong tokens in a minute lock commands for a minute, and a correct token is also refused during the lock (server test).
-- [ ] More than the SSE cap of connections get 503 (server test).
-- [ ] A command's log line carries verb, repo, task and outcome and never the token or body (server test greps the log).
+- [x] The listed headers are present on every static response, and `Cache-Control: no-store` on every API response (`test_static_responses_carry_the_security_headers_and_api_responses_are_not_cached`).
+- [x] Five wrong tokens in a minute lock commands for a minute, and a correct token is also refused during the lock (`HardeningTests`; wrong tokens spread over more than a minute do not lock).
+- [x] More than the SSE cap of connections get 503 (`test_event_streams_beyond_the_cap_get_503`; a closed stream now frees its slot at once, found by that test: before, an idle stream was only noticed on its next write, up to 15 s later).
+- [x] A command's log line carries verb, repo, task and outcome and never the token or body (`test_command_log_line_has_verb_repo_task_outcome_and_never_the_token_or_body`; text that does not look like a verb, repo or task name is logged as `?`).
 - [ ] `docs/operations.md` describes token rotation.
