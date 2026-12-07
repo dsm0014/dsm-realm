@@ -14,6 +14,7 @@ Art is placeholder (procedural shapes behind a single `art` object in `web/`), s
 
 ```
 make demo          # fake swarm + the real executor; open http://127.0.0.1:8080/ , token "demo"
+make demo SCENARIO=halted   # or running, kill-switch: start in that state
 make test          # offline tests (Python and Node; no browser, no network): 153 at the last count
 make check         # syntax, repo rules, sprite ids, contrast
 make screenshots   # render demo scenarios to docs/screenshots (needs Chrome)

@@ -57,9 +57,37 @@ def build(root):
     return data, jobs
 
 
+SCENARIOS = ("running", "halted", "kill-switch")
+
+
+def apply_scenario(name, data):
+    """Put the fake swarm in a named state before the page opens: `halted` (the emergency stop), `kill-switch` (Haiku disabled) or
+    `running` (a real run is queued through the spool, which the real executor starts)."""
+    if name == "halted":
+        _w(data + "/ESTOP", "")
+    elif name == "kill-switch":
+        _w(data + "/claude-haiku/disabled", "")
+    elif name == "running":
+        os.makedirs(data + "/realm/commands", exist_ok=True)
+        _w(data + "/realm/commands/c0-demo00000001.json", json.dumps({"id": "c0-demo00000001", "ts": int(time.time()), "verb": "run",
+                                                                    "repo": "dsm0014/dsm-shai", "task": "swarm-example", "confirm": True}))
+    elif name is not None:
+        raise ValueError("unknown demo scenario %r (one of %s)" % (name, ", ".join(SCENARIOS)))
+
+
 def main(argv):
+    argv = list(argv)
+    scenario = None
+    if "--scenario" in argv:
+        i = argv.index("--scenario")
+        scenario = argv[i + 1] if i + 1 < len(argv) else ""
+        del argv[i:i + 2]
+        if scenario not in SCENARIOS:
+            print("usage: python -m realm demo [PORT] [--scenario %s]" % "|".join(SCENARIOS), file=sys.stderr)
+            return 2
     root = tempfile.mkdtemp(prefix="realm-demo-")
     data, jobs = build(root)
+    apply_scenario(scenario, data)
     os.environ.update({"SWARM_STATE": data + "/swarm", "CLAUDE_HAIKU_STATE": data + "/claude-haiku", "HERMES_HOME": data,
                        "REALM_SPOOL": data + "/realm", "REALM_TOKEN": os.environ.get("REALM_TOKEN", "demo"), "REALM_REFRESH": "0.5"})
     cfg = executor.config({"jobs": jobs, "swarm_repos": ["dsm0014/dsm-shai", "dsm0014/dsm-realm", "dsm0014/fishdex"],
