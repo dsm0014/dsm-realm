@@ -303,6 +303,17 @@ var art = (function () {
         c.stroke();
         return;
       }
+      var note = A() ? { queued: 'note_queued', running: 'note_running', passed: 'note_passed' }[n.state] : null;
+      if (note && atlas.drawH(c, note, 0, n.x, n.y + 4, 8)) {            // a note pinned at its node; the ring below still marks a running one
+        if (n.state === 'running' && o.animate) {
+          c.strokeStyle = stateColor('running');
+          c.lineWidth = 0.6;
+          c.beginPath();
+          c.arc(n.x, n.y, 4.4 + 0.8 * Math.sin(o.t / 250), 0, TAU);
+          c.stroke();
+        }
+        return;
+      }
       c.fillStyle = stateColor(n.state);
       c.arc(n.x, n.y, 2.2, 0, TAU);
       c.fill();
@@ -440,6 +451,12 @@ var art = (function () {
     c.fillStyle = 'rgba(12,9,6,0.72)';
     rr(c, 0, 0, w, h, 8);
     c.fill();
+    if (A() && atlas.drawH(c, 'gate_closed', 0, w / 2, 112, 84)) {     // the castle gate, with the two guards in front
+      drawVillager(c, 'guard', 52, 124, 0, 'guard');
+      drawVillager(c, 'guard', 148, 124, 0, 'guard');
+      text(c, 'closed', w / 2, 20, 10, COL.paper, 'center', true);
+      return;
+    }
     c.strokeStyle = '#8c8c94';
     c.lineWidth = 1.4;
     c.beginPath();
@@ -472,7 +489,18 @@ var art = (function () {
   }
 
   // Small label banner (used for the maintainer's mode).
-  function drawBanner(c, x, y, w, h, label, color) {
+  var BANNER = { ok: 'banner_ok', failed: 'banner_failed', capped: 'banner_capped', skipped: 'banner_skipped' };
+  // The maintainer's banner: the sprite for its last status, with a small plaque carrying the mode text (the sprites carry no text).
+  // An unknown status draws the plain coloured label (a sprite never draws for an unknown value).
+  function drawBanner(c, x, y, w, h, label, color, status) {
+    var id = A() && BANNER.hasOwnProperty(status) ? BANNER[status] : null;
+    if (id && atlas.drawH(c, id, 0, x + w / 2, y + 9, 22)) {
+      c.fillStyle = 'rgba(27,20,11,0.85)';
+      rr(c, x, y + 10, w, 7, 1.5);
+      c.fill();
+      text(c, clip(label, 14), x + w / 2, y + 13.7, 5.2, COL.paper, 'center', true);
+      return;
+    }
     c.fillStyle = color;
     rr(c, x, y, w, h, 1.5);
     c.fill();

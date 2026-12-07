@@ -36,6 +36,9 @@ art.drawField(c, 10, 10, 26, 20, 'running', { animate: true, t: 500 });  // earl
 for (const st of ['ok', 'failed', 'capped', 'skipped', null]) art.drawScroll(c, 5, 5, st, st === 'ok');
 art.drawMill(c, 10, 10, { inUse: 2, cap: 4, angle: 3.2 }); art.drawMill(c, 10, 10, { inUse: null, cap: null, angle: 0 });
 for (const f of [0, 0.5, 1, null]) art.drawGranary(c, 10, 10, 40, 40, f);
+art.drawGate(c, 200, 150);
+for (const st of ['ok', 'failed', 'capped', 'skipped', 'weird', null, undefined]) art.drawBanner(c, 150, 15, 46, 8, 'merge-and-run', '#888', st);
+art.drawBoard(c, 6, 16, 80, 42, { title: 't', nodes: [{ x: 20, y: 40, state: 'queued' }, { x: 40, y: 40, state: 'running' }, { x: 60, y: 40, state: 'passed' }, { x: 70, y: 40, state: null }, { x: 75, y: 45 }], edges: [[0, 1]], animate: true, t: 500 });
 art.drawTavern(c, 92, 16, 58, 40); art.drawHouse(c, 10, 10, 100, 28, 'dsm0014/dsm-shai', true); art.drawHouse(c, 10, 10, 100, 28, 'other', false);
 console.log(JSON.stringify({ calls, ops: ops.n }));
 '''
@@ -73,9 +76,19 @@ class ArtSprites(unittest.TestCase):
         want = {"farmer_work", "farmer_idle", "cook_stir", "cook_idle", "fisher_reel", "fisher_sit", "crier_ring", "guard_stand", "rester_sit",
                 "rester_drink", "field_bare", "field_golden", "field_sprout", "cookpot_queued", "cookpot_running", "cookpot_done", "pond", "fish",
                 "scroll_ok", "scroll_failed", "scroll_capped", "scroll_skipped", "sealed_letter", "mill_wheel", "mill_lamps_off", "mill_lamps_on",
-                "granary", "tavern", "house"}
+                "granary", "tavern", "house", "gate_closed", "banner_ok", "banner_failed", "banner_capped", "banner_skipped", "note_queued", "note_running", "note_passed"}
         self.assertEqual(want - self.ids(r), set(), "sprites never requested")
         self.assertTrue({c[2] for c in r["calls"] if c[1] == "granary"} >= {0, 2, 4}, "granary frame follows the fraction")
+
+    def test_the_banner_sprite_follows_the_last_status_and_an_unknown_status_draws_none(self):
+        r = run(DRIVER, "sprites")
+        banners = [c[1] for c in r["calls"] if c[1].startswith("banner_")]
+        self.assertEqual(banners, ["banner_ok", "banner_failed", "banner_capped", "banner_skipped"])        # 'weird', null and undefined: no sprite
+
+    def test_board_notes_are_drawn_only_for_a_known_state(self):
+        r = run(DRIVER, "sprites")
+        notes = [c[1] for c in r["calls"] if c[1].startswith("note_")]
+        self.assertEqual(notes, ["note_queued", "note_running", "note_passed"])                          # a null or missing state stays a hollow circle
 
     def test_unknown_values_are_still_drawn_as_fog_not_as_sprites(self):
         r = run(DRIVER, "sprites")
@@ -89,6 +102,8 @@ class ArtSprites(unittest.TestCase):
     def test_a_missing_sprite_falls_back_without_an_error(self):
         r = run(DRIVER, "missing")
         self.assertEqual(self.ids(r) & {"field_bare", "pond", "granary", "tavern", "house", "farmer_work"}, set())
+        missing_new = run(DRIVER.replace("'house'", "'house', 'gate_closed', 'banner_ok', 'banner_failed', 'banner_capped', 'banner_skipped', 'note_queued', 'note_running', 'note_passed'"), "missing")
+        self.assertEqual(self.ids(missing_new) & {"gate_closed", "banner_ok", "note_queued"}, set())      # a missing gate, banner or note falls back
         self.assertGreater(r["ops"], 100)
 
     def test_no_atlas_at_all_is_fine(self):
