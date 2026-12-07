@@ -16,6 +16,8 @@ source is `null` / `"unknown"` and the UI draws it as unknown (a covered well, a
 
 A run is **running** only if its dir has `plan.json`, no audit entry carries its `run_id`, and the dir was touched within
 `$REALM_RUN_FRESH_SECONDS` (default 3600). Otherwise it is not shown as running.
+
+A `repo-work-<owner>-<repo>` task (the swarm's main workload) writes no `plan.json` while it works, so its repository is **running** when the swarm holds `locks/<task>.lock` (an exclusive `flock`): the realm reads the kernel's `/proc/locks` and matches the lock files' inodes, which takes no lock (a lock taken by the realm could make the swarm's own non-blocking attempt fail). Its `running` object has `run_id` (the newest run directory without an audit entry, or `null` while the swarm is still planning), `started_ts` (when the swarm took the lock) and `steps` that are only the output files so far, each `passed`, with `tag` and `worker` `null` and no `deps`: the plan is not known, so nothing more is claimed. An unreadable `/proc/locks` means not provably running.
 A task's repo comes from the catalog (`repo:` in `task.yaml`); a task named `repo-work-<owner>-<repo>` belongs to that repository when it is one of the allowed (`swarm_repos`) ones; audit lines without a repo and an unknown task map to the
 pseudo-repo `unassigned`.
 
