@@ -16,6 +16,7 @@ var Village = (function () {
     c.save();
     c.translate(T.ox, T.oy);
     c.scale(T.s, T.s);
+    if (isSelected) art.drawSelectRing(c, VW / 2, VH + 12);
     art.ground(c, 0, 0, VW, VH, isSelected);
     T.reg(0, 0, VW, VH, villageTip(rep), null, true);
 
@@ -46,6 +47,7 @@ var Village = (function () {
       // town crier with bell: maintainer mode on the banner, last status as its colour
       art.drawBanner(c, 150, 15, 46, 8, mt.mode ? String(mt.mode) : '?',
         mt.last_status ? art.statusColor(mt.last_status) : art.COL.unknown, mt.last_status);
+      if (isHalted) art.drawGateOpen(c, 178, 146);
       art.drawEmblem(c, 158, 62, mt.mode);
       art.drawVillager(c, 'crier', 178, 62, 0, 'bell');
       T.reg(150, 15, 46, 62, maintainerTip(mt));

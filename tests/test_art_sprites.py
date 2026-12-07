@@ -28,6 +28,7 @@ if (mode === 'missing') box.atlas = stub(true, ['field_bare', 'field_sprout', 'f
   'farmer_work', 'farmer_idle', 'cook_stir', 'cook_idle', 'fisher_reel', 'fisher_sit', 'crier_ring', 'crier_idle', 'guard_stand', 'rester_sit', 'rester_drink']);
 vm.createContext(box);
 vm.runInContext(fs.readFileSync(WEB + '/art.js', 'utf8'), box);
+vm.runInContext(fs.readFileSync(WEB + '/scenery.js', 'utf8'), box);      // scenery.js adds the river, the ring, the open gate and the gauge to art
 const art = box.art, c = ctx;
 for (const [k, p] of [['farmer', 'work'], ['farmer', 'sit'], ['cook', 'stir'], ['cook', 'stand'], ['fisher', 'fish'], ['fisher', 'sit'],
                       ['crier', 'bell'], ['guard', 'guard'], ['idle', 'sit'], ['idle', 'stand']]) art.drawVillager(c, k, 50, 60, 1234, p);
@@ -37,6 +38,9 @@ for (const st of ['ok', 'failed', 'capped', 'skipped', null]) art.drawScroll(c, 
 art.drawMill(c, 10, 10, { inUse: 2, cap: 4, angle: 3.2 }); art.drawMill(c, 10, 10, { inUse: null, cap: null, angle: 0 });
 for (const f of [0, 0.5, 1, null]) art.drawGranary(c, 10, 10, 40, 40, f);
 art.drawGate(c, 200, 150);
+art.drawSelectRing(c, 100, 162); art.drawGateOpen(c, 178, 146);
+for (const lv of [0, 0.2, 0.5, 0.9, 1, null, undefined, 'x']) art.drawGauge(c, 200, 400, lv);
+for (const lv of [0.1, 0.5, 0.95, null]) art.drawRiver(c, 240, 760, 372, 26, lv);
 for (const m of ['observe', 'merge', 'merge-and-run', 'weird', null]) art.drawEmblem(c, 158, 62, m);
 art.drawCurfew(c, 1000, 700, 'paused');
 for (const st of ['ok', 'failed', 'capped', 'skipped', 'weird', null, undefined]) art.drawBanner(c, 150, 15, 46, 8, 'merge-and-run', '#888', st);
@@ -78,7 +82,7 @@ class ArtSprites(unittest.TestCase):
         want = {"farmer_work", "farmer_idle", "cook_stir", "cook_idle", "fisher_reel", "fisher_sit", "crier_ring", "guard_stand", "rester_sit",
                 "rester_drink", "field_bare", "field_golden", "field_sprout", "cookpot_queued", "cookpot_running", "cookpot_done", "pond", "fish",
                 "scroll_ok", "scroll_failed", "scroll_capped", "scroll_skipped", "sealed_letter", "mill_wheel", "mill_lamps_off", "mill_lamps_on",
-                "granary", "tavern", "house", "gate_closed", "bell", "question_mark", "emblem_observe", "emblem_merge", "emblem_merge_run", "banner_ok", "banner_failed", "banner_capped", "banner_skipped", "note_queued", "note_running", "note_passed"}
+                "granary", "tavern", "house", "gate_closed", "select_ring", "gate_open", "gauge_low", "gauge_mid", "gauge_high", "run_glow", "bell", "question_mark", "emblem_observe", "emblem_merge", "emblem_merge_run", "banner_ok", "banner_failed", "banner_capped", "banner_skipped", "note_queued", "note_running", "note_passed"}
         self.assertEqual(want - self.ids(r), set(), "sprites never requested")
         self.assertTrue({c[2] for c in r["calls"] if c[1] == "granary"} >= {0, 2, 4}, "granary frame follows the fraction")
 
@@ -86,6 +90,12 @@ class ArtSprites(unittest.TestCase):
         r = run(DRIVER, "sprites")
         banners = [c[1] for c in r["calls"] if c[1].startswith("banner_")]
         self.assertEqual(banners, ["banner_ok", "banner_failed", "banner_capped", "banner_skipped"])        # 'weird', null and undefined: no sprite
+
+    def test_the_river_gauge_follows_the_level_in_thirds_and_never_draws_for_an_unknown_level(self):
+        r = run(DRIVER, "sprites")
+        gauges = [c[1] for c in r["calls"] if c[1].startswith("gauge_")]
+        # drawGauge directly for 0, .2, .5, .9, 1 and then three unknown values; drawRiver for .1, .5, .95 and an unknown level
+        self.assertEqual(gauges, ["gauge_low", "gauge_low", "gauge_mid", "gauge_high", "gauge_high", "gauge_low", "gauge_mid", "gauge_high"])
 
     def test_the_emblem_follows_the_mode_and_an_unknown_mode_draws_none(self):
         r = run(DRIVER, "sprites")

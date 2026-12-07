@@ -187,15 +187,7 @@
 
   /* ---------- commands ---------- */
 
-  function globalBlock() {
-    if (state.demo) return 'Demo mode: commands are off.';
-    if (state.replay) return 'Replay is not live: close it to send commands.';
-    if (Health.executorOffline(state.world)) return 'The executor is offline, so commands would not run.';
-    if (!state.sessionKnown) return 'Command session status unknown.';
-    if (!state.commandsEnabled) return 'Commands are disabled on this server.';
-    if (!state.token) return 'Enter the command token first.';
-    return '';
-  }
+  function globalBlock() { return Health.block(state); }
   function repoBlock(rep) {
     return globalBlock() || (rep.allowed === false ? 'This repo is not in the allowlist, so commands are refused for it.' : '');
   }

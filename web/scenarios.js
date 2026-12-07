@@ -67,7 +67,9 @@
   // Read ?scenario= and ?still= from a query string: { world, still, error, q }. No scenario means the animated sample world.
   Demo.fromQuery = function (search) {
     var q = new URLSearchParams(search), name = q.get('scenario'), world = name ? Demo.scenario(name) : null;
-    return { world: world || Demo.sample(), still: q.get('still') === '1' || !!world, q: q,
+    var w = world || Demo.sample(), f = parseFloat(q.get('gpu'));
+    if (isFinite(f)) w.global.gpu = { vram_used_mb: Math.round(Math.max(0, Math.min(1, f)) * 16384), vram_total_mb: 16384 };   // ?gpu=0.7 gives the river a level (screenshots)
+    return { world: w, still: q.get('still') === '1' || !!world, q: q,
              error: name && !world ? 'Unknown scenario "' + name + '". Known: ' + NAMES.join(', ') + '.' : '' };
   };
   // The world for a scenario name, or null when the name is unknown.

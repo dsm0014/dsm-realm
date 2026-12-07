@@ -146,6 +146,7 @@
       c.stroke();
     }
     c.restore();
+    drawGauge(c, x0 + (x1 - x0) * 0.7, y + h + 8, level);       // in the open stretch of the bank, clear of the villages that sit at the ends
     if (!known) {
       var cx = x0 + w / 2, cy = y + h / 2;
       c.fillStyle = 'rgba(40,34,26,0.85)';
@@ -165,6 +166,27 @@
   }
 
 
+  // The selected village stands on a ring (select_ring); drawn before the village so the plot covers its upper half. No fallback:
+  // the gold edge of the plot already marks the selection.
+  function drawSelectRing(c, x, y) {
+    if (A()) atlas.drawH(c, 'select_ring', 0, x, y, 24);
+  }
+
+  // A village that is allowed but halted keeps its gate open and quiet in a corner (spec 07). No fallback: the curfew banner and the
+  // seated villagers already say it is halted.
+  function drawGateOpen(c, x, y) {
+    if (A()) atlas.drawH(c, 'gate_open', 0, x, y, 26);
+  }
+
+  // The river-level gauge at the bank, by thirds of the level (spec 07); only for a known level, so it never claims a reading.
+  function drawGauge(c, x, y, level) {
+    if (typeof level !== 'number' || !A()) return;
+    atlas.drawH(c, level < 1 / 3 ? 'gauge_low' : level < 2 / 3 ? 'gauge_mid' : 'gauge_high', 0, x, y, 28);
+  }
+
+  art.drawSelectRing = drawSelectRing;
+  art.drawGateOpen = drawGateOpen;
+  art.drawGauge = drawGauge;
   art.background = background;
   art.ground = ground;
   art.road = road;
