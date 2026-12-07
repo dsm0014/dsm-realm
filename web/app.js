@@ -10,7 +10,6 @@
   var MILL = { x: 392, y: 300, w: 56, h: 44 };
   var GRANARY = { x: 552, y: 300, w: 56, h: 44 };
   var RIVER = { x0: 240, x1: 760, y: 372, h: 26 };
-  var POLL_MS = 3000;
 
   var state = {
     world: null,          // last snapshot, or null before the first one
@@ -26,7 +25,7 @@
   var taskPick = {};      // repo -> task chosen in the panel (kept across re-renders)
   var regions = [];      // hit regions from the last paint, in paint order (later = on top)
   var lastSig = '';
-  var rafId = null, pollTimer = null;
+  var rafId = null;
   var canvas, ctx, stage, tipEl, dpr = 1, scale = 1, still = false;
 
   function $(id) { return document.getElementById(id); }
@@ -411,45 +410,17 @@
 
   /* ---------- data connections ---------- */
 
-  function fetchWorld() {
-    return fetch('/api/world', { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(setWorld)
-      .catch(function () { /* the badge shows the state; the next poll retries */ });
-  }
-
-  function fetchSession() {
-    return fetch('/api/session', { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (j) {
-        state.commandsEnabled = !!j && j.commands_enabled === true;
-        state.sessionKnown = true;
-      })
-      .catch(function () { state.sessionKnown = false; })
-      .then(render);
-  }
-
   function setConn(s) {
     state.conn = s;
     renderChrome();
   }
 
-  function startPolling() {
-    if (pollTimer === null) pollTimer = setInterval(fetchWorld, POLL_MS);
-  }
-  function stopPolling() {
-    if (pollTimer !== null) { clearInterval(pollTimer); pollTimer = null; }
-  }
-
-  function connectEvents() {
-    if (!window.EventSource) { setConn('polling'); startPolling(); return; }
-    var es = new EventSource('/api/events');
-    es.addEventListener('world', function (e) {
-      try { setWorld(JSON.parse(e.data)); } catch (err) { /* ignore a malformed frame */ }
-    });
-    es.onopen = function () { stopPolling(); setConn('live'); };
-    es.onerror = function () { setConn('disconnected'); startPolling(); };
-  }
+  // Network access (fetch, event stream, polling) is in net.js; it reports back through these hooks.
+  var net = Net.create({
+    setWorld: setWorld,
+    setConn: setConn,
+    session: function (known, enabled) { state.sessionKnown = known; state.commandsEnabled = enabled; render(); }
+  });
 
   function startDemo() {
     state.demo = true;
@@ -497,9 +468,9 @@
     if (new URLSearchParams(window.location.search).get('demo') === '1') {
       startDemo();
     } else {
-      fetchSession();
-      fetchWorld();
-      connectEvents();
+      net.fetchSession();
+      net.fetchWorld();
+      net.connectEvents();
     }
     resize();
     render();

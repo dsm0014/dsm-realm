@@ -1,0 +1,47 @@
+/* net.js - network access for the realm page: the snapshot, the command session, the event stream and the polling fallback.
+ * No DOM and no shared state: it reports through the hooks given to create(). Loaded before app.js. */
+var Net = (function () {
+  'use strict';
+
+  var POLL_MS = 3000;
+
+  // hooks: setWorld(snapshot), setConn('live' | 'polling' | 'disconnected'), session(known, commandsEnabled)
+  function create(h) {
+    var pollTimer = null;
+
+    function fetchWorld() {
+      return fetch('/api/world', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(h.setWorld)
+        .catch(function () { /* the badge shows the state; the next poll retries */ });
+    }
+
+    function fetchSession() {
+      return fetch('/api/session', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) { h.session(true, !!j && j.commands_enabled === true); })
+        .catch(function () { h.session(false, false); });
+    }
+
+    function startPolling() {
+      if (pollTimer === null) pollTimer = setInterval(fetchWorld, POLL_MS);
+    }
+    function stopPolling() {
+      if (pollTimer !== null) { clearInterval(pollTimer); pollTimer = null; }
+    }
+
+    function connectEvents() {
+      if (!window.EventSource) { h.setConn('polling'); startPolling(); return; }
+      var es = new EventSource('/api/events');
+      es.addEventListener('world', function (e) {
+        try { h.setWorld(JSON.parse(e.data)); } catch (err) { /* ignore a malformed frame */ }
+      });
+      es.onopen = function () { stopPolling(); h.setConn('live'); };
+      es.onerror = function () { h.setConn('disconnected'); startPolling(); };
+    }
+
+    return { fetchWorld: fetchWorld, fetchSession: fetchSession, connectEvents: connectEvents };
+  }
+
+  return { create: create };
+})();

@@ -27,7 +27,7 @@ Small single-file tasks drawn from the specs, for the swarm:
 Build order (each is one `/do-spec` run; sizes are guesses):
 
 - [ ] [needs-owner] **Spec 18, testing and CI (S left):** `make visual` (baselines in `tests/visual/` compared with `tools/pngdiff.py`) and the spec-consistency check inside `make check`. Contract test, repo checks, sprite-id check and `make screenshots` are done.
-- [ ] [needs-owner] **Spec 19, frontend structure (M left):** `app.js` is under 24000 characters (plain scripts); convert to ES modules under `web/js/` as the spec lays out, with `tools/screenshots.py` and `tools/pngdiff.py` as the before and after check. `app.js` has about 600 characters of room: move code out before adding any.
+- [ ] [needs-owner] **Spec 19, frontend structure (M left):** `app.js` is under 24000 characters (plain scripts); convert to ES modules under `web/js/` as the spec lays out, with `tools/screenshots.py` and `tools/pngdiff.py` as the before and after check. `app.js` is 22.3 KB: net access is in `web/net.js`.
 - [ ] [needs-owner] **Spec 21, demo scenarios and fixtures (S left):** JSON fixtures under `tests/fixtures/` built through the real state builder, and the server demo reproducing `running`, `halted` and `kill-switch`. The ten scenarios and `?scenario=` exist.
 - [ ] [needs-owner] **Spec 07, sprite integration (L):** the rest of the sprites, the metrics table, the spacing pass.
 - [ ] [needs-owner] **Spec 08, scenery and ground (L):** pack the first tileset sheet (the owner's reference sheet, saved under the Claude uploads folder) and draw grass, paths and decoration.
