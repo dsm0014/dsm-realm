@@ -63,6 +63,12 @@
   };
 
   Demo.scenarios = NAMES;
+  // Read ?scenario= and ?still= from a query string: { world, still, error, q }. No scenario means the animated sample world.
+  Demo.fromQuery = function (search) {
+    var q = new URLSearchParams(search), name = q.get('scenario'), world = name ? Demo.scenario(name) : null;
+    return { world: world || Demo.sample(), still: q.get('still') === '1' || !!world, q: q,
+             error: name && !world ? 'Unknown scenario "' + name + '". Known: ' + NAMES.join(', ') + '.' : '' };
+  };
   // The world for a scenario name, or null when the name is unknown.
   Demo.scenario = function (name) { return Object.prototype.hasOwnProperty.call(BUILD, name) ? BUILD[name]() : null; };
 })(Demo);

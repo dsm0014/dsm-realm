@@ -10,6 +10,7 @@ var Input = (function () {
   var z = 1, px = 0, py = 0;               // zoom, and the map point shown at the canvas top-left
   var canvas, stage, tipEl, regionsFn, scaleFn, repaint;
   var ptrs = {}, pinch = null, drag = null, moved = false, lastTap = 0;
+  var focusTip = null, hasFocus = false, hooks = {};   // keyboard focus: the tooltip text identifies the focused region across repaints
 
   function clamp() {
     z = Math.max(MIN, Math.min(MAX, z));
@@ -100,6 +101,58 @@ var Input = (function () {
     if (r && r.click) r.click();
   }
 
+  // ---- keyboard: arrows move between focusable regions (villages, hamlets, stations), Enter selects, Escape clears
+  function focusables() { return regionsFn().filter(function (r) { return r.focus; }); }
+  function focusedRegion() {
+    if (focusTip === null) return null;
+    var l = focusables();
+    for (var i = 0; i < l.length; i++) if (l[i].tip === focusTip) return l[i];
+    return null;
+  }
+  function centre(r) { return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; }
+  function setFocus(r) {
+    focusTip = r.tip;
+    var c = centre(r);                                // when zoomed, bring the region into view
+    if (z > 1 && (c.x < px || c.x > px + MAP_W / z || c.y < py || c.y > py + MAP_H / z)) { px = c.x - MAP_W / z / 2; py = c.y - MAP_H / z / 2; clamp(); }
+    if (hooks.announce) hooks.announce(r.tip);
+    repaint();
+  }
+  function moveFocus(dx, dy) {
+    var list = focusables(), cur = focusedRegion(), best = null, score = Infinity;
+    if (!list.length) return;
+    if (!cur) {                                       // first focus: top-left in reading order
+      list.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+      return setFocus(list[0]);
+    }
+    var c = centre(cur);
+    list.forEach(function (r) {
+      var p = centre(r), vx = p.x - c.x, vy = p.y - c.y, along = dx ? vx * dx : vy * dy;
+      if (r === cur || along <= 0) return;
+      var s = along + 2 * (dx ? Math.abs(vy) : Math.abs(vx));
+      if (s < score) { best = r; score = s; }
+    });
+    if (best) setFocus(best);
+  }
+  function onKey(e) {
+    var k = e.key, arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (arrows[k]) { e.preventDefault(); moveFocus(arrows[k][0], arrows[k][1]); }
+    else if (k === 'Enter' || k === ' ') { var r = focusedRegion(); if (r && r.click) { e.preventDefault(); r.click(); } }
+    else if (k === 'Escape') { focusTip = null; if (hooks.escape) hooks.escape(); repaint(); }
+    else if (k === '+' || k === '=') zoomAt(z * 1.5, px + MAP_W / z / 2, py + MAP_H / z / 2);
+    else if (k === '-') zoomAt(z / 1.5, px + MAP_W / z / 2, py + MAP_H / z / 2);
+    else if (k === '0') fit();
+  }
+  // The focus ring, drawn by the painter in map units after everything else.
+  function drawFocus(ctx) {
+    var r = hasFocus ? focusedRegion() : null;
+    if (!r) return;
+    ctx.save();
+    ctx.strokeStyle = '#ffd266';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(r.x - 3, r.y - 3, r.w + 6, r.h + 6);
+    ctx.restore();
+  }
+
   function button(label, title, fn) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = label; b.title = title; b.setAttribute('aria-label', title);
@@ -108,8 +161,17 @@ var Input = (function () {
   }
 
   // canvas, stage and tip element; regions() returns the current hit regions; scale() the canvas scale; repaint() redraws.
-  function attach(c, s, tip, regions, scale, paintFn) {
-    canvas = c; stage = s; tipEl = tip; regionsFn = regions; scaleFn = scale; repaint = paintFn;
+  // hooks: { escape(), announce(text) }
+  function attach(c, s, tip, regions, scale, paintFn, h) {
+    canvas = c; stage = s; tipEl = tip; regionsFn = regions; scaleFn = scale; repaint = paintFn; hooks = h || {};
+    canvas.setAttribute('tabindex', '0');
+    canvas.addEventListener('keydown', onKey);
+    canvas.addEventListener('focus', function () {
+      hasFocus = true;
+      if (focusTip === null && typeof canvas.matches === 'function' && canvas.matches(':focus-visible')) moveFocus(0, 0);   // keyboard focus lands on the first village
+      repaint();
+    });
+    canvas.addEventListener('blur', function () { hasFocus = false; repaint(); });
     setTouchAction();
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove);
@@ -132,5 +194,8 @@ var Input = (function () {
     stage.appendChild(bar);
   }
 
-  return { attach: attach, view: view, hideTip: hideTip, zoom: function () { return z; }, fit: fit, zoomAt: zoomAt };
+  // Show the focus ring on the first village without a key press (screenshots: ?focus=1).
+  function showFocus() { hasFocus = true; moveFocus(0, 0); }
+
+  return { showFocus: showFocus, attach: attach, view: view, drawFocus: drawFocus, hideTip: hideTip, zoom: function () { return z; }, fit: fit, zoomAt: zoomAt };
 })();

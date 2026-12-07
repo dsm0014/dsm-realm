@@ -43,5 +43,16 @@ var Net = (function () {
     return { fetchWorld: fetchWorld, fetchSession: fetchSession, connectEvents: connectEvents };
   }
 
-  return { create: create };
+  // POST one command. Resolves to { status, body } for any HTTP answer; rejects only when the request itself fails.
+  function postCommand(body, token) {
+    return fetch('/api/command', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Realm-Token': token || '' },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) { return { status: res.status, body: j || {} }; });
+    });
+  }
+
+  return { create: create, postCommand: postCommand };
 })();

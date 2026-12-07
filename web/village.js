@@ -17,7 +17,7 @@ var Village = (function () {
     c.translate(T.ox, T.oy);
     c.scale(T.s, T.s);
     art.ground(c, 0, 0, VW, VH, isSelected);
-    T.reg(0, 0, VW, VH, villageTip(rep));
+    T.reg(0, 0, VW, VH, villageTip(rep), null, true);
 
     if (rep.allowed === false) {
       art.drawGate(c, VW, VH);

@@ -7,11 +7,13 @@ WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 DRIVER = r'''
 const fs = require('fs'), vm = require('vm');
 const WEB = process.argv[process.argv.length - 1];
-const box = { Math, String, Object, Array, Number, JSON, Date };
+const box = { Math, String, Object, Array, Number, JSON, Date, URLSearchParams };
 vm.createContext(box);
 for (const f of ['demo.js', 'scenarios.js']) vm.runInContext(fs.readFileSync(WEB + '/' + f, 'utf8'), box);
 const D = vm.runInContext('Demo', box), out = { names: D.scenarios, worlds: {}, again: {}, bad: D.scenario('nope'), proto: D.scenario('constructor') };
 for (const n of D.scenarios) { out.worlds[n] = D.scenario(n); out.again[n] = D.scenario(n); }
+const fq = (q) => { const r = D.fromQuery(q); return { repos: r.world.repos.length, still: r.still, error: r.error, zoom: r.q.get('zoom') }; };
+out.q = { none: fq(''), named: fq('?demo=1&scenario=fleet'), still: fq('?still=1'), bad: fq('?scenario=nope&zoom=2') };
 console.log(JSON.stringify(out));
 '''
 
@@ -52,6 +54,15 @@ class ScenarioTests(unittest.TestCase):
         self.assertIsNone(w["unknown"]["global"]["haiku"]["used_today"])
         self.assertNotIn("running", w["unknown"]["repos"][0])
         self.assertIsNone(w["idle"]["repos"][0]["running"])
+
+    def test_query_string_selects_the_scenario_and_stillness(self):
+        q = self.out["q"]
+        self.assertEqual(q["none"], {"repos": 3, "still": False, "error": "", "zoom": None})        # the animated sample world
+        self.assertEqual((q["named"]["repos"], q["named"]["still"]), (50, True))                      # a named scenario is fixed
+        self.assertTrue(q["still"]["still"])
+        self.assertEqual(q["bad"]["repos"], 3)                                                       # unknown name: the sample, with a message
+        self.assertTrue(q["bad"]["error"].startswith('Unknown scenario "nope". Known: idle, running'))
+        self.assertEqual(q["bad"]["zoom"], "2")
 
     def test_no_real_names_or_tokens(self):
         text = json.dumps(self.out["worlds"])
