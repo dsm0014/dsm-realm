@@ -235,5 +235,41 @@ class HttpTests(unittest.TestCase):
         self.assertIn("repos", json.loads(lines[1][len("data: "):]))
 
 
+class RealWebTests(unittest.TestCase):
+    """The real web/ directory served by realm (not from file:// and not by a stub)."""
+    @classmethod
+    def setUpClass(cls):
+        cls.e = Env()
+        cls.realm = server.Realm(cls.e.scfg, token="tok")
+        cls.httpd = server.serve("127.0.0.1", 0, cls.realm)
+        cls.port = cls.httpd.server_address[1]
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        cls.e.close()
+
+    def req(self, path):
+        with urllib.request.urlopen("http://127.0.0.1:%d%s" % (self.port, path), timeout=5) as resp:
+            return resp.status, resp.read(), resp.headers
+
+    def test_every_asset_the_page_loads_is_served_by_realm_with_the_right_type(self):
+        import re
+        _, body, h = self.req("/")
+        page = body.decode("utf-8")
+        self.assertNotRegex(page, r"<script(?![^>]*\bsrc=)[^>]*>\s*\S", "no inline script (the CSP forbids it)")
+        refs = re.findall(r'<script[^>]*\bsrc="([^"]+)"', page) + re.findall(r'<link[^>]*\bhref="([^"]+\.css)"', page)
+        self.assertGreater(len(refs), 10)
+        for ref in refs:
+            st, data, hh = self.req("/" + ref.lstrip("/"))
+            self.assertEqual(st, 200, ref)
+            want = "text/css" if ref.endswith(".css") else "javascript"
+            self.assertIn(want, hh["Content-Type"], ref)
+            self.assertEqual(hh["X-Content-Type-Options"], "nosniff", ref)
+            self.assertIn("default-src 'self'", hh["Content-Security-Policy"], ref)
+
+
 if __name__ == "__main__":
     unittest.main()
