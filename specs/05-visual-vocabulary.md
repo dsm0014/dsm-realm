@@ -23,7 +23,8 @@ Fix the meaning of every picture element once, so art, tooltips, accessibility t
 | Scroll | one recent run | colour and stamp: ok (check), failed (cross), capped (hourglass), skipped (dash); a sealed letter beside it when the run opened a PR | `scroll_*`, `sealed_letter` |
 | Gate and portcullis | a repo that is not allowed | closed gate with the portcullis down | `gate_open`, `gate_closed` |
 | Curfew bell and dimmed map | the realm is halted: paused or a kill switch is set | bell rings, map dims, the reasons are listed in words | `bell`, `bell_waves` |
-| Guard | the executor is dead or commands are refused | stands at the gate | `guard_*` |
+| Guard | a repo that is not allowed (with the gate row) | two guards stand at the closed gate | `guard_*` |
+| Executor offline | the executor's heartbeat is older than 30 s | not a picture element: a text badge "executor offline" in the header, and every command button disabled with that reason | none |
 | Fog and "?" | the value is unknown | translucent mist over the element with a "?" | `fog`, `question_mark` |
 | Effects | events: a step passes, a run fails, a bell rings, a village is selected, a step runs | sparkle, failure puff, chimney smoke, waves, ring, glow | `sparkle`, `fail_puff`, `smoke`, `bell_waves`, `select_ring`, `run_glow` |
 
@@ -39,6 +40,7 @@ Fix the meaning of every picture element once, so art, tooltips, accessibility t
 - [ ] Every row has a tooltip that states the meaning and state in words; a test checks that each hit region of a full snapshot has non-empty text.
 - [ ] The river shows a level from the snapshot's GPU memory and is fogged when it is unknown.
 - [ ] The curfew bell and the dimmed map show when paused or a kill switch is set, and list the reasons in words.
-- [ ] The guard shows when the executor is dead.
+- [x] A closed village shows two guards at its gate (screenshot 2026-12-06, `docs/screenshots/demo-full.png`).
+- [ ] A dead executor shows the "executor offline" badge and disables commands; the UI does not read `global.executor` today.
 - [ ] The crier rings only while a maintainer pass is running, and the banner colour follows the last status.
 - [ ] A test fails when a sprite id in this table is missing from `art/manifest.json`.
