@@ -60,9 +60,10 @@ dependencies passed, up to the slot caps per worker (2 local, `SWARM_HAIKU_PARAL
 
 - `GET /` static UI from `web/`
 - `GET /api/world` snapshot; `GET /api/events` SSE (`event: world`, sends on change, keep-alive comment every 15 s; at most `$REALM_SSE_MAX` streams, default 20, then 503 and the page polls)
-- `GET /api/health`
+- `GET /api/health` (always `{"ok": true}`); `GET /api/health?deep=1` adds `checks` (`spool`, `state`, `haiku_state`, `catalog`: `ok` or a reason) and still answers 200
+- `GET /api/metrics` Prometheus text, no token, no repository names: `realm_up`, `realm_world_build_seconds`, `realm_sse_clients`, `realm_executor_alive`, `realm_source_errors`, `realm_commands_total{verb,outcome}`
 - `POST /api/command` body `{"verb","repo","task"?,"confirm"?}` header `X-Realm-Token: <token>`; returns `{"id","state"}` (202)
-  or `{"error"}` (400/403/409/429; 429 also while commands are locked for a minute after 5 wrong tokens). Every call logs one line (time, verb, repo, task, status, outcome; never the token or body). Writes one JSON file into the spool; the **server never executes anything**.
+  or `{"error"}` (400/403/409/429; 429 also while commands are locked for a minute after 5 wrong tokens). Every call logs one JSON record on standard output (`ts`, `event`, `verb`, `repo`, `task`, `status`, `outcome`, `duration_ms`; never the token or body); rejected bodies log an `error` record. Writes one JSON file into the spool; the **server never executes anything**.
 - Token: `$REALM_TOKEN` (required for commands; if unset commands are refused 403). `GET /api/session` returns
   `{"commands_enabled": bool}`; the UI asks for the token once and keeps it in memory only.
 
