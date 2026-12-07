@@ -30,7 +30,7 @@ class ScreenshotTests(unittest.TestCase):
         self.log = os.path.join(self.t, "log")
 
     def run_tool(self, *args, fail=False):
-        env = dict(os.environ, FAKE_LOG=self.log)
+        env = dict(os.environ, FAKE_LOG=self.log, SCREENSHOT_RETRY_PAUSE="0")
         if fail:
             env["FAKE_FAIL"] = "1"
         return subprocess.run([sys.executable, "-I", TOOL, "--chrome", self.chrome, "--out", os.path.join(self.t, "out")] + list(args),

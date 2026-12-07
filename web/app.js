@@ -73,7 +73,7 @@
 
   function paint(t) {
     if (!ctx) return;
-    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    Input.view(ctx, dpr, scale);
     regions = [];
     art.background(ctx, MAP_W, MAP_H);
     if (!state.world) {
@@ -145,39 +145,6 @@
       drawVillage(ctx, OT, ov, t, isHalt, state.selected === ov.repo);
       art.text(ctx, 'Hamlet: ' + ov.repo + ' (click the village, or outside, to close)', 500, 232, 10, art.COL.ink, 'center', true);
     }
-  }
-
-  function toMap(e) {
-    var r = canvas.getBoundingClientRect();
-    return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
-  }
-  function hitAt(p) {
-    for (var i = regions.length - 1; i >= 0; i--) {
-      var r = regions[i];
-      if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) return r;
-    }
-    return null;
-  }
-  function showTip(e, text) {
-    var box = stage.getBoundingClientRect();
-    tipEl.textContent = text;
-    tipEl.hidden = false;
-    var x = e.clientX - box.left + 14, y = e.clientY - box.top + 14;
-    x = Math.max(4, Math.min(x, box.width - tipEl.offsetWidth - 4));
-    y = Math.max(4, Math.min(y, box.height - tipEl.offsetHeight - 4));
-    tipEl.style.left = x + 'px';
-    tipEl.style.top = y + 'px';
-  }
-  function hideTip() { tipEl.hidden = true; }
-
-  function onMove(e) {
-    var r = hitAt(toMap(e));
-    canvas.style.cursor = r && r.click ? 'pointer' : 'default';
-    if (r && r.tip) showTip(e, r.tip); else hideTip();
-  }
-  function onClick(e) {
-    var r = hitAt(toMap(e));
-    if (r && r.click) r.click();
   }
 
   // Size the canvas to the stage (devicePixelRatio aware), keeping the map's aspect ratio.
@@ -491,6 +458,7 @@
     }
     still = q.get('still') === '1' || !!world;     // a named scenario is fixed: no stepping, still poses
     setWorld(world || Demo.sample());
+    if (q.get('zoom')) Input.zoomAt(+q.get('zoom'), +(q.get('zx') || 500), +(q.get('zy') || 150));   // ?zoom=2.5&zx=500&zy=150 (screenshots)
     if (q.get('select')) state.selected = q.get('select');   // ?select=NAME opens that village's panel (screenshots)
     if (!still) setInterval(function () { setWorld(Demo.step(state.world)); }, 3500);
   }
@@ -504,9 +472,7 @@
     stage = $('stage');
     tipEl = $('tip');
 
-    canvas.addEventListener('pointermove', onMove);
-    canvas.addEventListener('pointerleave', hideTip);
-    canvas.addEventListener('click', onClick);
+    Input.attach(canvas, stage, tipEl, function () { return regions; }, function () { return scale; }, function () { paint(still ? 0 : performance.now()); });
     window.addEventListener('resize', resize);
     if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(stage);
     document.addEventListener('visibilitychange', schedule);
