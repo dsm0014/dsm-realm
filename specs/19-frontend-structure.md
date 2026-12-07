@@ -1,6 +1,6 @@
 # Spec 19 — Frontend Structure
 
-**Status:** IN PROGRESS (first step done 2026-12-06: no file is over 24000 characters; the split used plain scripts, not yet ES modules: `web/format.js`, `tooltips.js`, `layout.js`, `scenery.js`, `village.js`, `parts.js` came out of `app.js` and `art.js`; `app.js` is 19.5 KB (the details panel builder moved to `panel.js`), `art.js` 20.4 KB, and the `js/` layout and ES modules below are still the target)
+**Status:** IN PROGRESS (2026-12-07: the ES module conversion is deliberately not started: it rewrites every file and every Node test (they load plain scripts into one `vm` context), the page has about 3 KB of its 150 KB budget left (spec 20) and `export` lines add weight, and nobody is here to review a change that large; the sprite id check now also reads `village.js`, `effects.js` and `parts.js`; first step done 2026-12-06: no file is over 24000 characters; the split used plain scripts, not yet ES modules: `web/format.js`, `tooltips.js`, `layout.js`, `scenery.js`, `village.js`, `parts.js` came out of `app.js` and `art.js`; `app.js` is 19.5 KB (the details panel builder moved to `panel.js`), `art.js` 20.4 KB, and the `js/` layout and ES modules below are still the target)
 
 ## Purpose
 
