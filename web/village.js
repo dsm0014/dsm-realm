@@ -2,7 +2,7 @@
 var Village = (function () {
   'use strict';
 
-  var txt = Fmt.txt, shortName = Fmt.shortName, stateOf = Fmt.stateOf;
+  var txt = Fmt.txt, shortName = Fmt.shortName, stateOf = Fmt.stateOf, L = Metrics.L;
   var VW = Layout.VW, VH = Layout.VH;
   var villageTip = Tips.village, stepTip = Tips.step, boardTip = Tips.board, maintainerTip = Tips.maintainer, recentTip = Tips.recent;
   function boardGraph(steps) { return Layout.boardGraph(steps, stateOf); }
@@ -27,30 +27,29 @@ var Village = (function () {
       var ghost = run === null && rep.ghost ? rep.ghost : null;                 // a dry-run plan shown on an idle board (spec 10)
       var title = ghost ? String(ghost.task || 'plan') : run === undefined ? null : run === null ? 'no quest' : (run.task === null || run.task === undefined ? null : String(run.task));
       var graph = ghost ? boardGraph(PlanView.steps(ghost)) : run ? boardGraph(steps) : { nodes: [], edges: [], more: 0 };
-      art.drawBoard(c, 6, 16, 80, 42, { title: title, idle: run === null, ghost: !!ghost, nodes: graph.nodes, edges: graph.edges, more: graph.more, animate: animate, t: at });
-      T.reg(6, 16, 80, 42, ghost ? 'Quest board: a dry-run plan only, nothing has run' : boardTip(run));
+      art.drawBoard(c, L.board.x, L.board.y, L.board.w, L.board.h, { title: title, idle: run === null, ghost: !!ghost, nodes: graph.nodes, edges: graph.edges, more: graph.more, animate: animate, t: at });
+      T.reg(L.board.x, L.board.y, L.board.w, L.board.h, ghost ? 'Quest board: a dry-run plan only, nothing has run' : boardTip(run));
       graph.nodes.forEach(function (n) { T.reg(n.x - 3, n.y - 3, 6, 6, ghost ? Tips.planStep(ghost.steps[n.src]) : stepTip(steps[n.src])); });   // one tip per note, on top of the board's
 
       // tavern: idle villagers rest here when no quest runs, and sit when the realm is halted
       if (run === null || isHalted) {
-        art.drawProps(c, 6, 66, 188, 78);
-        art.drawTavern(c, 92, 16, 58, 40);
+        art.drawProps(c, L.props.x, L.props.y, L.props.w, L.props.h);
+        art.drawTavern(c, L.tavern.x, L.tavern.y, L.tavern.w, L.tavern.h);
         var pose = animate ? 'stand' : 'sit';
-        art.drawVillager(c, 'idle', 104, 62, 0, pose);
-        art.drawVillager(c, 'idle', 136, 62, 0, pose);
-        T.reg(92, 16, 58, 40, isHalted ? 'Realm halted: villagers sit idle' : 'Idle: villagers rest at the tavern');
+        L.resters.forEach(function (r) { art.drawVillager(c, 'idle', r.x, r.y, 0, pose); });
+        T.reg(L.tavern.x, L.tavern.y, L.tavern.w, L.tavern.h, isHalted ? 'Realm halted: villagers sit idle' : 'Idle: villagers rest at the tavern');
       } else if (run === undefined) {
-        art.fog(c, 92, 16, 58, 40, '?');
-        T.reg(92, 16, 58, 40, 'Run state unknown');
+        art.fog(c, L.tavern.x, L.tavern.y, L.tavern.w, L.tavern.h, '?');
+        T.reg(L.tavern.x, L.tavern.y, L.tavern.w, L.tavern.h, 'Run state unknown');
       }
 
       // town crier with bell: maintainer mode on the banner, last status as its colour
-      art.drawBanner(c, 150, 15, 46, 8, mt.mode ? String(mt.mode) : '?',
+      art.drawBanner(c, L.banner.x, L.banner.y, L.banner.w, L.banner.h, mt.mode ? String(mt.mode) : '?',
         mt.last_status ? art.statusColor(mt.last_status) : art.COL.unknown, mt.last_status);
-      if (isHalted) art.drawGateOpen(c, 178, 146);
-      art.drawEmblem(c, 158, 62, mt.mode);
-      art.drawVillager(c, 'crier', 178, 62, 0, 'bell');
-      T.reg(150, 15, 46, 62, maintainerTip(mt));
+      if (isHalted) art.drawGateOpen(c, L.gateOpen.x, L.gateOpen.y);
+      art.drawEmblem(c, L.emblem.x, L.emblem.y, mt.mode);
+      art.drawVillager(c, 'crier', L.crier.x, L.crier.y, 0, 'bell');
+      T.reg(L.banner.x, L.banner.y, L.banner.w, 62 - L.banner.y, maintainerTip(mt));
 
       // fields: one per chat step; state drives soil, crop and farmer
       if (run === undefined) {
@@ -59,10 +58,10 @@ var Village = (function () {
         var fields = steps.filter(function (s) { return s.worker !== 'haiku'; });
         var shown = fields.length > 12 ? 11 : fields.length;
         for (var i = 0; i < shown; i++) {
-          var s = fields[i], fx = 8 + (i % 6) * 30, fy = i < 6 ? 64 : 90;
+          var s = fields[i], fb = L.field(i), fx = fb.x, fy = fb.y;
           var fs = s.worker === 'chat' ? stateOf(s) : null;   // unknown worker: fog
-          art.drawField(c, fx, fy, 26, 20, fs, { animate: animate && fs === 'running', t: at });
-          T.reg(fx, fy, 26, 20, stepTip(s));
+          art.drawField(c, fx, fy, fb.w, fb.h, fs, { animate: animate && fs === 'running', t: at });
+          T.reg(fx, fy, fb.w, fb.h, stepTip(s));
         }
         if (fields.length > 12) {
           art.text(c, '+' + (fields.length - 11), 171, 100, 8, art.COL.ink, 'center', true);
@@ -74,15 +73,15 @@ var Village = (function () {
         var pots = steps.filter(function (s) { return s.worker === 'haiku'; });
         if (pots.length > 3) art.text(c, '+' + (pots.length - 3), 104, 126, 7, art.COL.ink, 'center', true);
         pots.slice(0, 3).forEach(function (s, i) {
-          var px = 6 + i * 34, ps = stateOf(s);
-          art.drawCookpot(c, px + 6, 134, ps, { animate: animate && ps === 'running', t: at });
+          var pb = L.pot(i), px = pb.x - 6, ps = stateOf(s);
+          art.drawCookpot(c, pb.x, pb.y, ps, { animate: animate && ps === 'running', t: at });
           T.reg(px, 116, 32, 20, stepTip(s));
         });
         var ponds = pots.filter(function (s) { return /research|search/i.test(String(s.title || '')); });
         ponds.slice(0, 2).forEach(function (s, k) {
-          var kx = 110 + k * 40, kstate = stateOf(s);
-          art.drawPond(c, kx, 118, 38, 16, kstate, { animate: animate && kstate === 'running', t: at });
-          T.reg(kx, 116, 38, 20, stepTip(s));
+          var pd = L.pond(k), kx = pd.x, kstate = stateOf(s);
+          art.drawPond(c, kx, pd.y, pd.w, pd.h, kstate, { animate: animate && kstate === 'running', t: at });
+          T.reg(kx, 116, pd.w, 20, stepTip(s));
         });
       }
 
@@ -95,9 +94,9 @@ var Village = (function () {
         art.text(c, 'no runs yet', 6, 144, 7, art.COL.muted, 'left');
       } else {
         recent.slice(-12).forEach(function (r, i) {
-          var x = 6 + i * 12, st = r && typeof r.status === 'string' ? r.status : null;
-          art.drawScroll(c, x, 139, st, !!(r && r.pr_url));
-          T.reg(x, 139, 9, 11, recentTip(r));
+          var sb = L.scroll(i), x = sb.x, st = r && typeof r.status === 'string' ? r.status : null;
+          art.drawScroll(c, x, sb.y, st, !!(r && r.pr_url));
+          T.reg(x, sb.y, 9, 11, recentTip(r));
         });
       }
     }
