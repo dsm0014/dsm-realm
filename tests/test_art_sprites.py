@@ -37,6 +37,8 @@ for (const st of ['ok', 'failed', 'capped', 'skipped', null]) art.drawScroll(c, 
 art.drawMill(c, 10, 10, { inUse: 2, cap: 4, angle: 3.2 }); art.drawMill(c, 10, 10, { inUse: null, cap: null, angle: 0 });
 for (const f of [0, 0.5, 1, null]) art.drawGranary(c, 10, 10, 40, 40, f);
 art.drawGate(c, 200, 150);
+for (const m of ['observe', 'merge', 'merge-and-run', 'weird', null]) art.drawEmblem(c, 158, 62, m);
+art.drawCurfew(c, 1000, 700, 'paused');
 for (const st of ['ok', 'failed', 'capped', 'skipped', 'weird', null, undefined]) art.drawBanner(c, 150, 15, 46, 8, 'merge-and-run', '#888', st);
 art.drawBoard(c, 6, 16, 80, 42, { title: 't', nodes: [{ x: 20, y: 40, state: 'queued' }, { x: 40, y: 40, state: 'running' }, { x: 60, y: 40, state: 'passed' }, { x: 70, y: 40, state: null }, { x: 75, y: 45 }], edges: [[0, 1]], animate: true, t: 500 });
 art.drawTavern(c, 92, 16, 58, 40); art.drawHouse(c, 10, 10, 100, 28, 'dsm0014/dsm-shai', true); art.drawHouse(c, 10, 10, 100, 28, 'other', false);
@@ -76,7 +78,7 @@ class ArtSprites(unittest.TestCase):
         want = {"farmer_work", "farmer_idle", "cook_stir", "cook_idle", "fisher_reel", "fisher_sit", "crier_ring", "guard_stand", "rester_sit",
                 "rester_drink", "field_bare", "field_golden", "field_sprout", "cookpot_queued", "cookpot_running", "cookpot_done", "pond", "fish",
                 "scroll_ok", "scroll_failed", "scroll_capped", "scroll_skipped", "sealed_letter", "mill_wheel", "mill_lamps_off", "mill_lamps_on",
-                "granary", "tavern", "house", "gate_closed", "banner_ok", "banner_failed", "banner_capped", "banner_skipped", "note_queued", "note_running", "note_passed"}
+                "granary", "tavern", "house", "gate_closed", "bell", "question_mark", "emblem_observe", "emblem_merge", "emblem_merge_run", "banner_ok", "banner_failed", "banner_capped", "banner_skipped", "note_queued", "note_running", "note_passed"}
         self.assertEqual(want - self.ids(r), set(), "sprites never requested")
         self.assertTrue({c[2] for c in r["calls"] if c[1] == "granary"} >= {0, 2, 4}, "granary frame follows the fraction")
 
@@ -84,6 +86,10 @@ class ArtSprites(unittest.TestCase):
         r = run(DRIVER, "sprites")
         banners = [c[1] for c in r["calls"] if c[1].startswith("banner_")]
         self.assertEqual(banners, ["banner_ok", "banner_failed", "banner_capped", "banner_skipped"])        # 'weird', null and undefined: no sprite
+
+    def test_the_emblem_follows_the_mode_and_an_unknown_mode_draws_none(self):
+        r = run(DRIVER, "sprites")
+        self.assertEqual([c[1] for c in r["calls"] if c[1].startswith("emblem_")], ["emblem_observe", "emblem_merge", "emblem_merge_run"])
 
     def test_board_notes_are_drawn_only_for_a_known_state(self):
         r = run(DRIVER, "sprites")
