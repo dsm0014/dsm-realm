@@ -39,3 +39,5 @@ var Replay = (function () {
 
   return { runningAt: runningAt, ticks: ticks, clamp: clamp };
 })();
+// global for the other modules and tests
+globalThis.Replay = Replay;

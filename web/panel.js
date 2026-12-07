@@ -132,3 +132,5 @@ var Panel = (function () {
 
   return { build: build };
 })();
+// global for the other modules and tests
+globalThis.Panel = Panel;

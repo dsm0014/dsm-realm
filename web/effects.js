@@ -95,3 +95,5 @@ var Effects = (function () {
 
   return { diff: diff, create: create, locate: locate, draw: draw, MAX: MAX, DURATION: DURATION, BELL: BELL };
 })();
+// global for the other modules and tests
+globalThis.Effects = Effects;

@@ -61,3 +61,5 @@ var Health = (function () {
 
   return { block: block, executorOffline: executorOffline, notes: notes, age: age, versionProblem: versionProblem, STALE_SECONDS: STALE_SECONDS };
 })();
+// global for the other modules and tests
+globalThis.Health = Health;

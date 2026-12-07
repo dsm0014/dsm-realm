@@ -61,3 +61,5 @@ var Parts = (function () {
 
   return { stepItem: stepItem, prLink: prLink, recentTable: recentTable, listTable: listTable };
 })();
+// global for the other modules and tests
+globalThis.Parts = Parts;

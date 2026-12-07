@@ -577,3 +577,5 @@ var art = (function () {
     drawHouse: drawHouse
   };
 })();
+// global for the other modules and tests
+globalThis.art = art;
