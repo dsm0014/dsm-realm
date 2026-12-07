@@ -1,17 +1,33 @@
 # Art Assets
 
+The art is hand-made. The owner generates each image with ChatGPT image generation, using the prompts in `art/PROMPTS.md`, then processes it into sprite frames that are committed to the repository.
+
+## Workflow
+
+1. Generate the image with ChatGPT image generation from the prompt in `art/PROMPTS.md`.
+2. Crop the generated image on a regular grid, one cell per frame.
+3. Downscale each cell by 4 using nearest-neighbour resampling.
+4. Key the magenta background (#FF00FF) to transparency.
+5. Save each frame as `<id>_<frame>.png`, where `<id>` is an id listed in `art/manifest.json`.
+
+## Sheets
+
+- **Villagers**
+- **Stations**
+- **Roads and fog**
+- **Farm and pond**
+- **Icons and effects**
+
 ## Folder Layout
 
-- **STYLE.md**: Describes the visual style guidelines for the generated art.
-- **manifest.json**: Lists all generated images with metadata (filenames, dimensions, etc.).
-- **provenance.jsonl**: Tracks the generation parameters and source data for each image (one JSON object per line).
+- **manifest.json**: Lists each id with its sheet, frames and status.
 - **raw_images/**: Contains the original generated images (no subfolders).
-- **contact_sheet.png**: A composite image previewing all generated art in a grid.
 
 ## Rules
 
 - Generated files are committed to the repository and **never regenerated implicitly**. Regeneration requires explicit execution.
 - CI and tests **never call the image API**; they only read committed files.
+- The app falls back to its procedural drawing for any sprite that is missing.
 
 ## Licence
 
