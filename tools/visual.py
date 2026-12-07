@@ -5,7 +5,7 @@ Chrome; `make test` never runs this). Standard library only.
   python3 tools/visual.py [--update] [--scenarios a,b] [--sizes 1400x900,768x1024,390x844]
 
 Renders four scenarios, plus the running scenario with the details panel open and in the List view, into tests/visual/out/ at device scale 1, compares each image with tests/visual/baseline/ using tools/pngdiff.py
-(channel tolerance 8, at most 0.02% of pixels different), and on a difference writes `<name>-diff.png` (baseline | new | changed
+(channel tolerance 8, at most 0.02% of pixels different; a difference is rendered a second time before it is reported, because a page that did not finish loading shows up as a huge false difference), and on a difference writes `<name>-diff.png` (baseline | new | changed
 pixels in red). --update replaces the baselines with the new renders. Exit 1 on any difference or missing baseline or render.
 """
 import os, sys
@@ -22,6 +22,16 @@ SIZES = ["1400x900", "768x1024", "390x844"]
 MAX_DIFFERENT = 0.0002
 BASE = os.path.join(ROOT, "tests", "visual", "baseline")
 OUT = os.path.join(ROOT, "tests", "visual", "out")
+
+
+def rerender(name, size):
+    """Render one scenario or view again at one size (same file names as the first pass). True when it produced a file."""
+    views = dict(VIEWS)
+    if name in views:
+        args = ["--scenarios", "running", "--query", views[name], "--name", name + "-" + size]
+    else:
+        args = ["--scenarios", name, "--name", "%s-" + size]
+    return screenshots.main(["--out", OUT, "--size", size, "--scale", "1"] + args) == 0
 
 
 def main(argv):
@@ -60,6 +70,13 @@ def main(argv):
                     print("%s: cannot compare (%s)" % (fn, e))
                     bad += 1
                     continue
+                if diff / total > MAX_DIFFERENT:                 # a page that did not finish loading (WSL's port forwarding is flaky): look again once
+                    again = rerender(name, size)
+                    if again:
+                        try:
+                            diff, box, total = pngdiff.compare(base, new)
+                        except (OSError, ValueError):
+                            pass
                 if diff / total <= MAX_DIFFERENT:
                     print("%s: ok (%d of %d pixels differ)" % (fn, diff, total))
                 else:

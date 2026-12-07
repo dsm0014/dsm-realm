@@ -1,6 +1,6 @@
 # Spec 09 — Animation and Effects
 
-**Status:** TODO (frame cycling for villagers, the mill wheel, the cauldron and the pond exists; event effects, reduced motion and pausing rules are open)
+**Status:** IN PROGRESS (event effects built 2026-12-06 in `web/effects.js`; frame cycling, reduced motion for the frame loop and the idle rules exist; open: the Motion toggle, the table-driven animation test, the walking villagers, and checks of a hidden tab)
 
 ## Purpose
 
@@ -40,8 +40,8 @@ Say which things move, when, how fast, and what the picture does when the user a
 ## Acceptance Criteria
 
 - [ ] Every animation in the table is driven by `tick` from the frame clock; a test asserts the sprite id and frame for a fixed `t`.
-- [ ] A step turning `passed` between two snapshots plays `sparkle` once; the first snapshot plays nothing; more than 8 effects are capped.
-- [ ] A halted realm draws still frames and plays only the bell.
+- [x] A step turning `passed` between two snapshots plays `sparkle` once; the first snapshot plays nothing; more than 8 effects are capped (`tests/test_effects.py`: at most 3 sparkles per village per snapshot, a step that was not in the previous snapshot plays none, the oldest of more than 8 are dropped, each effect ends after 600 ms; a run ending `failed` or `capped` plays `fail_puff`, ending `ok` a sparkle; `docs/screenshots/effects.png` shows one of each from `?fx=1`; seen live only in that fixed-phase view, not through a real changing snapshot).
+- [x] A halted realm draws still frames and plays only the bell (the bell rings when the realm becomes halted and every other effect is suppressed in that snapshot and while halted: `test_the_bell_rings_once_when_the_realm_becomes_halted_and_nothing_else_plays_then`; the frame loop requests 0 frames while halted, measured with `make perf` tooling).
 - [ ] A hidden tab runs no frames and resumes with one redraw.
-- [ ] With reduced motion on, nothing moves and no effect plays; the toggle overrides it.
+- [ ] With reduced motion on, nothing moves and no effect plays; the toggle overrides it. Done in part: with Chrome forced to reduced motion the animated demo requests 0 frames, and the page adds no effect then (`reduced` in `web/app.js`); not tested: that no effect plays (no test drives the page's snapshot handler with that setting), and the Motion toggle does not exist.
 - [ ] No animation changes a hit region or the layout.
