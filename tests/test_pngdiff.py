@@ -1,4 +1,5 @@
 import os, struct, subprocess, sys, tempfile, unittest, zlib
+from tests.helpers import write, read
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOL = os.path.join(ROOT, "tools", "pngdiff.py")
@@ -17,7 +18,7 @@ def png(path, w, h, pixel, ctype=6, filt=0):
         raw += bytes([filt]) + bytes(line)
     def chunk(k, b):
         return struct.pack(">I", len(b)) + k + b + struct.pack(">I", zlib.crc32(k + b))
-    open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, ctype, 0, 0, 0)) +
+    write(path, mode="wb", data=b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, ctype, 0, 0, 0)) +
                            chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
 
 
@@ -69,7 +70,7 @@ class PngDiffTests(unittest.TestCase):
         png(self.a, 4, 4, lambda x, y: (0, 0, 0, 255))
         png(self.b, 5, 4, lambda x, y: (0, 0, 0, 255))
         self.assertEqual(run(self.a, self.b)[0], 2)
-        open(self.b, "wb").write(b"not a png")
+        write(self.b, mode="wb", data=b"not a png")
         self.assertEqual(run(self.a, self.b)[0], 2)
         self.assertEqual(run(self.a, os.path.join(self.t, "missing.png"))[0], 2)
 

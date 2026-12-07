@@ -1,6 +1,6 @@
 import json, os, threading, time, unittest, urllib.error, urllib.request
 from realm import executor, server
-from tests.helpers import Env
+from tests.helpers import Env, write, read
 
 
 class SubmitTests(unittest.TestCase):
@@ -24,7 +24,7 @@ class SubmitTests(unittest.TestCase):
     def test_writes_spool_file_only(self):
         st, body = self.r.submit({"verb": "plan", "repo": "dsm0014/dsm-shai", "task": "swarm-example"}, "s3cret")
         self.assertEqual(st, 202)
-        c = json.load(open("%s/commands/%s.json" % (self.e.spool, body["id"])))
+        c = json.loads(read("%s/commands/%s.json" % (self.e.spool, body["id"])))
         self.assertEqual((c["verb"], c["task"]), ("plan", "swarm-example"))
         self.assertTrue(abs(c["ts"] - time.time()) < 5)
 
@@ -109,8 +109,8 @@ class HttpTests(unittest.TestCase):
         cls.e = Env()
         web = cls.e.root + "/web"
         os.makedirs(web)
-        open(web + "/index.html", "w").write("<html>hi</html>")
-        open(cls.e.root + "/secret.txt", "w").write("nope")
+        write(web + "/index.html", "<html>hi</html>")
+        write(cls.e.root + "/secret.txt", "nope")
         cls.realm = server.Realm(cls.e.scfg, token="tok", web=web)
         cls.realm.interval = 0.05
         cls.httpd = server.serve("127.0.0.1", 0, cls.realm)
@@ -120,6 +120,7 @@ class HttpTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.httpd.shutdown()
+        cls.httpd.server_close()
         cls.e.close()
 
     def req(self, path, data=None, headers=None):
@@ -128,7 +129,10 @@ class HttpTests(unittest.TestCase):
             with urllib.request.urlopen(r, timeout=5) as resp:
                 return resp.status, resp.read(), resp.headers
         except urllib.error.HTTPError as e:
-            return e.code, e.read(), e.headers
+            try:
+                return e.code, e.read(), e.headers
+            finally:
+                e.close()
 
     def test_static_and_traversal(self):
         self.assertEqual(self.req("/")[0], 200)

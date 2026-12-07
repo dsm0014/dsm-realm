@@ -6,7 +6,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOL = os.path.join(ROOT, "tools", "image_smoke.py")
 sys.path.insert(0, ROOT)
 from realm import server
-from tests.helpers import Env
+from tests.helpers import Env, write, read
 
 FAKE = """#!/bin/sh
 echo "$@" >> "$FAKE_LOG"
@@ -22,7 +22,7 @@ class SmokeTests(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.mkdtemp(prefix="smoke-")
         self.docker = os.path.join(self.t, "docker")
-        open(self.docker, "w").write(FAKE)
+        write(self.docker, FAKE)
         os.chmod(self.docker, os.stat(self.docker).st_mode | stat.S_IEXEC)
         self.log = os.path.join(self.t, "log")
         self.servers = []
@@ -30,6 +30,7 @@ class SmokeTests(unittest.TestCase):
     def tearDown(self):
         for s in self.servers:
             s.shutdown()
+            s.server_close()
 
     def realm(self):
         e = Env()
@@ -42,7 +43,7 @@ class SmokeTests(unittest.TestCase):
     def run_tool(self, port, *extra, **env):
         e = dict(os.environ, DOCKER=self.docker, FAKE_LOG=self.log, **env)
         p = subprocess.run([sys.executable, "-I", TOOL, "--port", str(port), "--wait", "1"] + list(extra), capture_output=True, text=True, env=e, timeout=60)
-        return p.returncode, p.stdout, open(self.log).read() if os.path.exists(self.log) else ""
+        return p.returncode, p.stdout, read(self.log) if os.path.exists(self.log) else ""
 
     def test_passes_against_a_real_server_builds_publishes_locally_and_always_stops(self):
         rc, out, log = self.run_tool(self.realm())

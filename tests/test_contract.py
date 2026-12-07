@@ -1,7 +1,7 @@
 """Contract test: the world snapshot built by realm.state has exactly the fields documented in docs/contract.md."""
 import json, os, re, time, unittest
 from realm import executor, state
-from tests.helpers import Env, cmd
+from tests.helpers import Env, cmd, write, read
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -21,7 +21,7 @@ def paths(value, prefix=""):
 
 
 def documented():
-    text = open(os.path.join(ROOT, "docs", "contract.md"), encoding="utf-8").read()
+    text = read(os.path.join(ROOT, "docs", "contract.md"), encoding="utf-8")
     block = re.search(r"## World snapshot.*?```json\n(.*?)```", text, re.S).group(1)
     return paths(json.loads(block))
 

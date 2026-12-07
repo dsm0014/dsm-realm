@@ -11,7 +11,8 @@ import struct, sys, zlib
 
 
 def read_png(path):
-    data = open(path, "rb").read()
+    with open(path, "rb") as f:
+        data = f.read()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError("%s: not a PNG" % path)
     pos, idat, hdr = 8, [], None

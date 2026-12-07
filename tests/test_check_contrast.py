@@ -4,6 +4,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOL = os.path.join(ROOT, "tools", "check_contrast.py")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import check_contrast as C
+from tests.helpers import write, read
 
 CSS = ":root { --bg: #000000; --panel: #111111; --panel-2: #222222; --ink: #ffffff; --muted: #cccccc; --gold: #ffd700; --line: #333333;\n  --ok: #00ff00; --fail: #ff6666; --capped: #ffcc00; --skip: #bbbbbb; --focus: #ffff00; }\n"
 ART = "var art = (function () {\n  var COL = {\n    bg: '#000000', ink: '#ffffff', muted: '#cccccc', gold: '#ffd700', ground: '#111111'\n  };\n})();\n"
@@ -24,8 +25,8 @@ class ContrastTests(unittest.TestCase):
         shutil.rmtree(self.t, ignore_errors=True)
 
     def put(self, css=CSS, art=ART):
-        open(os.path.join(self.t, "web", "style.css"), "w").write(css)
-        open(os.path.join(self.t, "web", "art.js"), "w").write(art)
+        write(os.path.join(self.t, "web", "style.css"), css)
+        write(os.path.join(self.t, "web", "art.js"), art)
 
     def test_known_ratios(self):
         self.assertAlmostEqual(C.ratio((0, 0, 0), (255, 255, 255)), 21.0, places=3)
