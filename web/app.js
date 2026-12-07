@@ -6,7 +6,7 @@
   'use strict';
 
   var MAP_W = 1000, MAP_H = 700;          // logical map units; the canvas scales to the stage width
-  var VW = 200, VH = 150;                 // one village, in map units
+  var VW = 200, VH = 150, VS_BIG = 1.3;                 // one village, in map units
   var MAX_RING = 8;                       // repos beyond this become hamlet houses
   var MILL = { x: 392, y: 300, w: 56, h: 44 };
   var GRANARY = { x: 552, y: 300, w: 56, h: 44 };
@@ -79,11 +79,12 @@
   // Ring villages for the first MAX_RING repos; hamlet houses for the rest.
   function layoutMap(list) {
     var n = Math.min(list.length, MAX_RING), ring = [], hamlets = [];
+    var vs = n <= 4 ? VS_BIG : 1;               // few villages: draw them larger so the sprites read
     list.forEach(function (rep, i) {
       if (i < MAX_RING) {
         var a = -Math.PI / 2 + (2 * Math.PI * i) / n;
         var cx = 500 + 370 * Math.cos(a), cy = 340 + 215 * Math.sin(a);
-        ring.push({ rep: rep, x: cx - VW / 2, y: cy - VH / 2, cx: cx, cy: cy });
+        ring.push({ rep: rep, x: cx - VW * vs / 2, y: cy - VH * vs / 2, cx: cx, cy: cy, s: vs });
       } else {
         var k = (i - MAX_RING) % 9, hx = 40 + k * 100;
         hamlets.push({ rep: rep, x: hx, y: 646, w: 96, h: 40, cx: hx + 48, cy: 666 });
@@ -223,10 +224,11 @@
       // haiku steps: cooks at cookpots, and fishermen at ponds for research/search steps
       if (run !== undefined) {
         var pots = steps.filter(function (s) { return s.worker === 'haiku'; });
-        pots.slice(0, 4).forEach(function (s, i) {
-          var px = 6 + i * 24, ps = stateOf(s);
+        if (pots.length > 3) art.text(c, '+' + (pots.length - 3), 104, 126, 7, art.COL.ink, 'center', true);
+        pots.slice(0, 3).forEach(function (s, i) {
+          var px = 6 + i * 34, ps = stateOf(s);
           art.drawCookpot(c, px + 6, 134, ps, { animate: animate && ps === 'running', t: at });
-          T.reg(px, 116, 22, 20, stepTip(s));
+          T.reg(px, 116, 32, 20, stepTip(s));
         });
         var ponds = pots.filter(function (s) { return /research|search/i.test(String(s.title || '')); });
         ponds.slice(0, 2).forEach(function (s, k) {
@@ -299,7 +301,7 @@
       txt(hUsed) + ' of ' + txt(hCap) + (haikuLeft() === null ? '' : ', ' + haikuLeft() + ' left'));
 
     lay.ring.forEach(function (v) {
-      var T = makeT(v.x, v.y, 1, function () { select(v.rep.repo); });
+      var T = makeT(v.x, v.y, v.s, function () { select(v.rep.repo); });
       drawVillage(ctx, T, v.rep, t, isHalt, state.selected === v.rep.repo);
     });
 

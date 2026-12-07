@@ -79,35 +79,83 @@ var art = (function () {
     text(c, label || '?', x + w / 2, y + h / 2, Math.max(4, Math.min(h * 0.6, 11)), '#f2f2f2', 'center', true);
   }
 
+  // Deterministic pseudo-random numbers so the grass never shimmers between frames.
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Grass tufts and flecks scattered over a rectangle (cached per size by the caller's canvas use).
+  function tufts(c, x, y, w, h, seed, count, tones) {
+    var r = rng(seed);
+    for (var i = 0; i < count; i++) {
+      var px = x + r() * w, py = y + r() * h, k = r();
+      c.fillStyle = tones[Math.floor(r() * tones.length)];
+      if (k < 0.6) {
+        c.fillRect(px, py, 1, 2.2);
+        c.fillRect(px + 1.6, py + 0.8, 1, 1.6);
+      } else {
+        c.fillRect(px, py, 1.6, 1.2);
+      }
+    }
+  }
+
+  var GRASS = ['#3d4a22', '#4a5a2b', '#2f3b1a', '#566a30'];
+  var SOIL_TUFT = ['#4a3a24', '#2e2214', '#57442a'];
+
   function background(c, w, h) {
-    c.fillStyle = COL.bg;
+    var g0 = c.createLinearGradient(0, 0, 0, h);
+    g0.addColorStop(0, '#26301a');
+    g0.addColorStop(1, '#1b2314');
+    c.fillStyle = g0;
     c.fillRect(0, 0, w, h);
-    var g = c.createRadialGradient(w / 2, h / 2, 80, w / 2, h / 2, w * 0.7);
-    g.addColorStop(0, 'rgba(90,70,40,0.25)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
+    tufts(c, 0, 0, w, h, 1234, 900, GRASS);
+    var g = c.createRadialGradient(w / 2, h / 2, 120, w / 2, h / 2, w * 0.75);
+    g.addColorStop(0, 'rgba(255,225,150,0.10)');
+    g.addColorStop(1, 'rgba(0,0,0,0.45)');
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
   }
 
   function ground(c, x, y, w, h, selected) {
+    c.save();
+    c.fillStyle = 'rgba(0,0,0,0.35)';             // soft shadow under the plot
+    rr(c, x + 3, y + 4, w, h, 8);
+    c.fill();
     c.fillStyle = COL.ground;
     rr(c, x, y, w, h, 8);
     c.fill();
+    c.clip();
+    c.beginPath();
+    rr(c, x, y, w, h, 8);
+    c.clip();
+    tufts(c, x, y, w, h, 77 + Math.round(w * 3 + h), Math.round(w * h / 90), SOIL_TUFT);
+    c.restore();
     c.strokeStyle = selected ? COL.gold : COL.groundEdge;
-    c.lineWidth = selected ? 2 : 1;
+    c.lineWidth = selected ? 2 : 1.2;
     rr(c, x, y, w, h, 8);
     c.stroke();
   }
 
+  // A packed-earth road with a darker edge and a lighter centre.
   function road(c, x1, y1, x2, y2) {
     c.save();
-    c.strokeStyle = COL.road;
+    c.lineCap = 'round';
+    c.strokeStyle = '#3a2c1a';
+    c.lineWidth = 9;
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+    c.strokeStyle = '#8a6e45';
+    c.lineWidth = 6.2;
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+    c.strokeStyle = 'rgba(214,184,130,0.55)';
     c.lineWidth = 1.4;
-    c.setLineDash([4, 4]);
-    c.beginPath();
-    c.moveTo(x1, y1);
-    c.lineTo(x2, y2);
-    c.stroke();
+    c.setLineDash([3, 6]);
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
     c.restore();
   }
 
