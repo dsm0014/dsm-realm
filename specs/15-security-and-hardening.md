@@ -1,6 +1,6 @@
 # Spec 15 — Security and Hardening
 
-**Status:** IN PROGRESS (built and tested 2026-12-06: response headers, the wrong-token lock, the SSE cap and command log lines; open: the token rotation text in `docs/operations.md`, which a swarm task owns)
+**Status:** IN PROGRESS (built and tested 2026-12-06: response headers, the wrong-token lock, the SSE cap and command log lines; open: nothing)
 
 ## Purpose
 
@@ -37,4 +37,4 @@ Record the threat model of a small operator console that can start paid work, an
 - [x] Five wrong tokens in a minute lock commands for a minute, and a correct token is also refused during the lock (`HardeningTests`; wrong tokens spread over more than a minute do not lock).
 - [x] More than the SSE cap of connections get 503 (`test_event_streams_beyond_the_cap_get_503`; a closed stream now frees its slot at once, found by that test: before, an idle stream was only noticed on its next write, up to 15 s later).
 - [x] A command's log line carries verb, repo, task and outcome and never the token or body (`test_command_log_record_has_verb_repo_task_outcome_and_never_the_token_or_body`; text that does not look like a verb, repo or task name is logged as `?`).
-- [ ] `docs/operations.md` describes token rotation.
+- [x] `docs/operations.md` describes token rotation.
