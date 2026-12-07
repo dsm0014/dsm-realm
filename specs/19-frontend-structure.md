@@ -44,3 +44,4 @@ web/
 - [ ] The pure modules import under Node and have tests (layout, board layout, replay, tooltips, list view, key handlers).
 - [ ] The visual baselines are identical before and after the split.
 - [ ] The CSP is unchanged and the page works served by `realm` (not from `file://`).
+- [ ] `tests/test_art_sprites.py` and every check that reads `web/art.js` (the sprite id check, spec 07) read the new module files, and the sprite id check covers `web/js/art/*.js`.

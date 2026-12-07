@@ -13,7 +13,7 @@ Describe how the realm gets from this repository into the dsm-shai cluster and h
 - The base image is pinned by digest when built for the cluster. The image has no registry: it is built with `make image` (`realm:dev`) and loaded into k3s the way the Hermes image is. The digest is recorded in dsm-shai `deploy/realm/realm.yaml`.
 
 **What this repository gives dsm-shai** (`integration/dsm-shai/`)
-- The deployment files, the Flux stage, the spec copy and the executor patch notes. The executor is copied into dsm-shai `deploy/hermes/jobs/realm/executor.py` by a reviewed pull request there; a test fails when the copy and this repository's `realm/executor.py` differ.
+- The deployment files, the Flux stage, the spec copy and the executor patch notes. The executor exists in three places that must stay identical: `realm/executor.py`, the integration copy `integration/dsm-shai/deploy/hermes/jobs/realm/executor.py` (a test fails when they differ), and dsm-shai's `deploy/hermes/jobs/realm/executor.py`, which a reviewed pull request in dsm-shai updates after each executor change. Any spec that changes the executor says so in its criteria.
 
 **Release**
 - A release is a tagged commit on `main` with a note listing the specs and criteria it completes. The image tag is `realm:<version>`; the pinned digest in dsm-shai changes only in a reviewed pull request that names the tag.

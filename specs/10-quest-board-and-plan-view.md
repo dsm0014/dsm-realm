@@ -29,5 +29,6 @@ Make the quest board the place where the owner sees what a village is doing: the
 - [ ] Unknown `running` draws fog and "?"; `null` draws "no quest".
 - [ ] Tooltips carry title, tag, worker, state and "inferred".
 - [ ] The executor's `plan` result carries `plan.steps` within the limits (executor test), and the snapshot passes it through (state test).
+- [ ] The executor change is re-copied into `integration/dsm-shai/deploy/hermes/jobs/realm/executor.py` (enforced by `test_dsm_shai_copy_matches_source`), and a pull request in dsm-shai updates its own copy (spec 17).
 - [ ] The ghosted plan shows after a `plan` command, clears on run start, dismissal and after 10 minutes, and never shows a state.
 - [ ] A title containing markup or control characters is drawn as plain text.

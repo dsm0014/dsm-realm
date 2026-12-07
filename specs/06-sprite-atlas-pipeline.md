@@ -9,7 +9,7 @@ Turn the owner's hand-made sprite sheets into one small atlas the browser can dr
 ## Behavior
 
 **Inputs and outputs**
-- Input: a folder holding `villagers.png`, `stations.png`, `terrain.png`, `farm.png`, `icons.png` and, after spec 08, `scenery.png`. Sprites sit on flat magenta `#FF00FF`. The folder is kept outside the repository; only the outputs are committed.
+- Input: a folder holding `villagers.png`, `stations.png`, `terrain.png`, `farm.png`, `icons.png` and, after spec 08, `scenery.png`. Sprites sit on flat magenta `#FF00FF`. The folder is kept outside the repository (the owner's copy is `C:\Users\danth\Code\realm-art-sheets`, in WSL `/mnt/c/Users/danth/Code/realm-art-sheets`, holding the six sheet PNGs); only the outputs are committed.
 - `python3 tools/pack_atlas.py --sheets DIR [--scale 0.5] [--colors 255]` writes `art/sprites/<id>_<frame>.png` (frames from 1), `art/manifest.json` (`{"assets": [{id, sheet, frames, status}]}`), `web/assets/atlas.png` and `web/assets/atlas.json` (`{id: {x, y, w, h, frames}}`; frames run left to right, each `w` wide).
 - Pillow is needed to run the packer and nowhere else.
 

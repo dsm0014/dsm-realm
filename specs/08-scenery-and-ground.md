@@ -9,7 +9,7 @@ Use the owner's first tileset sheet (grass, dirt, stone and water tiles, cliffs,
 ## Behavior
 
 **Packing**
-- The sheet is packed as `scenery` by `tools/pack_atlas.py` using a layout file listing the ids in reading order (`art/layouts/scenery.json`), because its contents are irregular. Ids are short and stable: `tile_grass_*`, `tile_dirt_*`, `tile_stone_*`, `tile_water_*`, `cliff_*`, `tree_*`, `bush_*`, `flower_*`, `rock_*`, `fence_*`, `well`, `lamp_post`, `signpost`, `crate`, `barrel`, `bench`, `campfire`, `chest`, `crystal`, `statue`, `ruins_*`, `rune_circle`, `market_stall`, `tower_wizard`, `castle`, `banner_blue`.
+- The sheet is the owner's first tileset, saved as `scenery.png` in the sheets folder (spec 06). It is packed as `scenery` by `tools/pack_atlas.py` using a layout file listing the ids in reading order (`art/layouts/scenery.json`), because its contents are irregular. Ids are short and stable: `tile_grass_*`, `tile_dirt_*`, `tile_stone_*`, `tile_water_*`, `cliff_*`, `tree_*`, `bush_*`, `flower_*`, `rock_*`, `fence_*`, `well`, `lamp_post`, `signpost`, `crate`, `barrel`, `bench`, `campfire`, `chest`, `crystal`, `statue`, `ruins_*`, `rune_circle`, `market_stall`, `tower_wizard`, `castle`, `banner_blue`.
 
 **Ground**
 - Each village panel is floored with grass tiles chosen from the `tile_grass_*` set, seeded by the repository name so a village never changes between visits. Paths between stations use `tile_dirt_*`. The map outside the villages stays the dark procedural background, with the river from spec 07.
