@@ -12,7 +12,7 @@ const calls = [];
 const box = { Math, String, Array, Object, Number, isFinite, Infinity };
 box.atlas = { ready: true, drawH: (c, id, f, x, y, h) => { calls.push(['sprite', id, f, Math.round(x), Math.round(y), h]); return true; } };
 vm.createContext(box);
-for (const f of ['format.js', 'layout.js', 'effects.js']) vm.runInContext(fs.readFileSync(WEB + '/' + f, 'utf8'), box);
+for (const f of ['format.js', 'layout.js', 'metrics.js', 'effects.js']) vm.runInContext(fs.readFileSync(WEB + '/' + f, 'utf8'), box);
 const E = vm.runInContext('Effects', box);
 const run = (steps) => ({ task: 't', steps });
 const st = (id, state) => ({ id, state, deps: [] });
