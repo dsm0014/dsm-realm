@@ -8,7 +8,7 @@ deterministic). Chrome comes from --chrome, $CHROME, google-chrome / chromium on
 running under WSL. Every render uses a fresh temporary profile that is deleted afterwards. The page keeps an event stream
 open, so there is no virtual-time budget: a plain --timeout is used. Prints one line per file; exit 1 if any render failed.
 """
-import argparse, http.server, os, shutil, subprocess, sys, tempfile, threading
+import argparse, html, http.server, os, shutil, subprocess, sys, tempfile, threading, time, urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT = ["unknown", "halted", "many", "fleet"]
@@ -51,9 +51,30 @@ def chrome_args(chrome, url, out_png, profile, size, scale):
             "--window-size=%d,%d" % size, "--force-device-scale-factor=%s" % scale, "--timeout=5000", "--screenshot=" + shot, url]
 
 
+FRAME = """<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><iframe src="%s" width="%d" height="%d" style="border:0;display:block"></iframe>"""
+MIN_WINDOW = 500                                  # Chrome's minimum window width: narrower pages are shown in an iframe of that width
+
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
+
+    def do_GET(self):
+        if self.path.startswith("/_frame?"):          # /_frame?w=390&h=844&u=<path>: the page at its true narrow width
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            try:
+                w, h = int(q["w"][0]), int(q["h"][0])
+            except (KeyError, ValueError):
+                self.send_error(400)
+                return
+            body = (FRAME % (html.escape(q.get("u", ["/"])[0], quote=True), w, h)).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
 
 
 def serve():
@@ -69,6 +90,8 @@ def main(argv):
     ap.add_argument("--scenarios", default=",".join(DEFAULT))
     ap.add_argument("--size", help="WxH (default 1400x900; taller for many and fleet)")
     ap.add_argument("--scale", default="2")
+    ap.add_argument("--query", default="", help="extra query string for every page, e.g. 'zoom=2.5&zx=500&zy=150&select=demo/alpha'")
+    ap.add_argument("--name", default="scenario-%s", help="output file name pattern with one %%s for the scenario")
     ap.add_argument("--chrome")
     a = ap.parse_args(argv)
     chrome = find_chrome(a.chrome)
@@ -85,15 +108,23 @@ def main(argv):
     bad = 0
     try:
         for name in [s for s in a.scenarios.split(",") if s]:
-            out = os.path.abspath(os.path.join(a.out, "scenario-%s.png" % name))
-            url = "http://127.0.0.1:%d/?demo=1&scenario=%s" % (srv.server_address[1], name)
+            out = os.path.abspath(os.path.join(a.out, ((a.name if "%s" in a.name else a.name + "-%s") % name) + ".png"))
+            hh = h if a.size else TALL.get(name, h)
+            extra = ("&" + a.query) if a.query else ""
+            url = "http://127.0.0.1:%d/?demo=1&scenario=%s%s" % (srv.server_address[1], name, extra)
+            win = (w, hh)
+            if w < MIN_WINDOW:
+                url = "http://127.0.0.1:%d/_frame?w=%d&h=%d&u=%s" % (srv.server_address[1], w, hh, urllib.parse.quote("/?demo=1&scenario=" + name + extra))
+                win = (MIN_WINDOW, hh)
             if os.path.exists(out):
                 os.remove(out)                            # never report a stale file from an earlier run as this render
             failed = None
-            for attempt in range(2):                      # the first start of Chrome is sometimes too slow: one retry
+            for attempt in range(4):                      # WSL forwards a new port to Windows after a moment: retry with a pause
+                if attempt:
+                    time.sleep(float(os.environ.get("SCREENSHOT_RETRY_PAUSE", "1.5")))
                 profile = tempfile.mkdtemp(prefix="realm-chrome-", dir=windows_temp() if is_windows_exe(chrome) else None)
                 try:
-                    subprocess.run(chrome_args(chrome, url, out, profile, (w, h if a.size else TALL.get(name, h)), a.scale), capture_output=True, timeout=60)
+                    subprocess.run(chrome_args(chrome, url, out, profile, win, a.scale), capture_output=True, timeout=60)
                 except (OSError, subprocess.TimeoutExpired) as e:
                     failed = e
                 finally:
