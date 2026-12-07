@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Draw-time benchmark in real Chrome (spec 20). Local only (needs Chrome); `make test` never runs this. Standard library only.
 
-  python3 tools/perf_check.py [--scenarios many,running] [--runs 300] [--median 8] [--p95 16]
+  python3 tools/perf_check.py [--scenarios many,running] [--runs 300] [--median 8] [--p95 16] [--frames] [--reduced-motion]
+
+--frames counts the animation frames a page requests in 3 seconds instead of timing draws; use `sample` for the animated sample world.
 
 Loads each demo scenario at 1400 x 900, draws the map --runs times through the page's own paint function (each draw is followed by a pixel read-back, because canvas drawing is buffered and would otherwise not be timed), and prints the median
 and 95th percentile draw time in milliseconds against the budgets (spec 20: 8 ms median, 16 ms 95th percentile for 8 villages).
@@ -14,12 +16,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import screenshots as S
 
-WRAP = """<!doctype html><meta charset=utf-8><body style="margin:0"><iframe id=f src="/?demo=1&scenario=%(s)s" width=1400 height=900 style="border:0"></iframe><img src="/_slow" width=1 height=1><script>
+WRAP = """<!doctype html><meta charset=utf-8><body style="margin:0"><iframe id=f src="/?demo=1%(sc)s" width=1400 height=900 style="border:0"></iframe><img src="/_slow" width=1 height=1><script>
 document.getElementById('f').onload = function () { setTimeout(function () {
   var w = document.getElementById('f').contentWindow, r = w.__realm, t = [], g = w.document.getElementById('map').getContext('2d');
   function flush() { g.getImageData(0, 0, 1, 1); }                // canvas drawing is buffered: reading a pixel forces the work to finish
   for (var i = 0; i < 20; i++) { r.paint(0); flush(); }          // warm up (the bitmaps are built on the first draws)
   for (i = 0; i < %(runs)d; i++) { var t0 = performance.now(); r.paint(i * 16); flush(); t.push(performance.now() - t0); }
+  if (%(frames)d) {                                              // count animation frames requested over 3 seconds
+    var n = 0, raf = w.requestAnimationFrame;
+    w.requestAnimationFrame = function (f) { n++; return raf.call(w, f); };
+    r.render();                                                  // a change: one draw, then the loop must stop unless something moves
+    setTimeout(function () { fetch('/_result', { method: 'POST', body: JSON.stringify({ times: [0], frames: n }) }); }, 3000);
+    return;
+  }
   fetch('/_result', { method: 'POST', body: JSON.stringify({ times: t }) });
 }, 500); };
 </script>"""
@@ -44,7 +53,8 @@ def main(argv):
         def do_GET(self):
             if self.path.startswith("/_bench?"):
                 q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-                body = (WRAP % {"s": urllib.parse.quote(q["s"][0]), "runs": runs}).encode()
+                name = q["s"][0]
+                body = (WRAP % {"sc": "" if name == "sample" else "&scenario=" + urllib.parse.quote(name), "runs": runs, "frames": 1 if "--frames" in argv else 0}).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
@@ -83,7 +93,8 @@ def main(argv):
                 profile = tempfile.mkdtemp(prefix="realm-chrome-", dir=S.windows_temp() if S.is_windows_exe(chrome) else None)
                 try:
                     args = S.chrome_args(chrome, "http://127.0.0.1:%d/_bench?s=%s" % (srv.server_address[1], name), shot, profile, (1400, 900), "1")
-                    subprocess.run(args[:-1] + ["--timeout=30000", args[-1]], capture_output=True, timeout=120)
+                    extra = ["--force-prefers-reduced-motion"] if "--reduced-motion" in argv else []
+                    subprocess.run(args[:-1] + extra + ["--timeout=30000", args[-1]], capture_output=True, timeout=120)
                 except (OSError, subprocess.TimeoutExpired):
                     pass
                 finally:
@@ -93,6 +104,12 @@ def main(argv):
             if "times" not in result:
                 print("%s: could not measure" % name)
                 bad += 1
+                continue
+            if "frames" in result:                          # --frames: animation frames requested in 3 s (the animated sample moves; others must not)
+                want_still = name != "sample" or "--reduced-motion" in argv
+                ok = result["frames"] <= (3 if want_still else 10 ** 9) and (want_still or result["frames"] > 30)
+                print("%s: %d animation frames in 3 s (%s): %s" % (name, result["frames"], "must be about zero" if want_still else "must keep animating", "ok" if ok else "WRONG"))
+                bad += 0 if ok else 1
                 continue
             med, p95 = stats(result["times"])
             ok = med <= med_budget and p95 <= p95_budget

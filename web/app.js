@@ -26,7 +26,8 @@
   var taskPick = {};      // repo -> task chosen in the panel (kept across re-renders)
   var regions = [];      // hit regions from the last paint, in paint order (later = on top)
   var lastSig = '';
-  var rafId = null;
+  var rafId = null, animating = false;
+  var reduced = Input.reducedMotion(function (v) { reduced = v; schedule(); });   // the reduced-motion preference
   var canvas, ctx, stage, tipEl, dpr = 1, scale = 1, still = false;
 
   function $(id) { return document.getElementById(id); }
@@ -73,6 +74,7 @@
 
   function paint(t) {
     if (!ctx) return;
+    if (reduced) t = 0;                              // reduced motion: working poses, no movement
     Input.view(ctx, dpr, scale);
     regions = [];
     art.background(ctx, MAP_W, MAP_H);
@@ -80,7 +82,8 @@
       art.text(ctx, 'Waiting for the realm...', MAP_W / 2, MAP_H / 2, 22, art.COL.muted, 'center');
       return;
     }
-    var g = glob(), list = repos(), lay = layoutMap(list), isHalt = halted(g), animate = !isHalt;
+    var g = glob(), list = repos(), lay = layoutMap(list), isHalt = halted(g), animate = !isHalt;       // animate = working poses (a halted village sits); motion is separate
+    animating = animate && !reduced && !still && list.some(function (r) { return r.running && typeof r.running === 'object'; });   // spec 20: frames only while something moves
     var root = makeT(0, 0, 1, null);
     var mx = MILL.x + MILL.w / 2, my = MILL.y + MILL.h / 2, gx = GRANARY.x + GRANARY.w / 2;
 
@@ -166,7 +169,7 @@
     rafId = null;
     if (document.hidden) return;
     paint(still ? 0 : t);
-    schedule();
+    if (animating) schedule();
   }
   function schedule() {
     if (rafId === null && !document.hidden) rafId = requestAnimationFrame(frame);
@@ -408,7 +411,7 @@
     renderPanel();
     renderLog();
     paint(still ? 0 : performance.now());
-    schedule();
+    if (animating) schedule();
   }
 
   // Accepts a snapshot. Identical snapshots are ignored, so polling does not rebuild the page.
@@ -458,7 +461,7 @@
   /* ---------- start-up ---------- */
 
   function start() {
-    if (window.atlas) atlas.load('assets/atlas.png', 'assets/atlas.json');  // sprites; every draw falls back to the procedural art until it loads
+    if (window.atlas) atlas.load('assets/atlas.png', 'assets/atlas.json').then(render);  // sprites; every draw falls back to the procedural art until it loads
     canvas = $('map');
     ctx = canvas.getContext('2d');
     stage = $('stage');
