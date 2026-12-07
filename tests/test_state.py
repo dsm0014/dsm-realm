@@ -44,6 +44,21 @@ class WorldTests(unittest.TestCase):
         for bad in ("x", ["a"], {"steps": "no"}, None, {}):
             self.assertNotIn("plan", self.command_rows("plan", "done", bad)[-1], bad)
 
+    def test_repo_work_entries_land_in_their_village_not_in_unassigned(self):
+        import json as _json
+        from tests.helpers import write
+        self.e.publish_catalog()
+        entries = [{"ts": 10, "kind": "repo_work", "task": "repo-work-dsm0014-dsm-realm", "run_id": "r1", "status": "ok"},
+                   {"ts": 11, "kind": "repo_work", "task": "repo-work-dsm0014-dsm-shai", "run_id": "r2", "status": "failed", "reason": "tests"},
+                   {"ts": 12, "kind": "repo_work", "task": "repo-work-nobody-listed", "run_id": "r3", "status": "ok"}]
+        write(self.e.state_dir + "/audit.jsonl", "".join(_json.dumps(x) + "\n" for x in entries))
+        w = self.world()
+        by = {r["repo"]: r for r in w["repos"]}
+        self.assertEqual([x["run_id"] for x in by["dsm0014/dsm-realm"]["recent"] if x["run_id"] in ("r1", "r2", "r3")], ["r1"])
+        self.assertEqual([x["run_id"] for x in by["dsm0014/dsm-shai"]["recent"] if x["run_id"] in ("r1", "r2", "r3")], ["r2"])
+        self.assertIn("r3", [x["run_id"] for x in by["unassigned"]["recent"]])         # a repo-work task for a repo that is not allowed stays unassigned
+        self.assertEqual(state.task_repo_map({"swarm_repos": ["a-b/c-d"], "tasks": []}), {"repo-work-a-b-c-d": "a-b/c-d"})   # hyphens in both names
+
     def test_snapshot_carries_its_contract_version(self):
         self.assertEqual(self.world()["version"], state.SNAPSHOT_VERSION)
         self.assertEqual(state.SNAPSHOT_VERSION, 1)

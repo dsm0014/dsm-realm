@@ -16,7 +16,7 @@ source is `null` / `"unknown"` and the UI draws it as unknown (a covered well, a
 
 A run is **running** only if its dir has `plan.json`, no audit entry carries its `run_id`, and the dir was touched within
 `$REALM_RUN_FRESH_SECONDS` (default 3600). Otherwise it is not shown as running.
-A task's repo comes from the catalog (`repo:` in `task.yaml`); audit lines without a repo and an unknown task map to the
+A task's repo comes from the catalog (`repo:` in `task.yaml`); a task named `repo-work-<owner>-<repo>` belongs to that repository when it is one of the allowed (`swarm_repos`) ones; audit lines without a repo and an unknown task map to the
 pseudo-repo `unassigned`.
 
 ## World snapshot (`GET /api/world`, and SSE event `world`, same JSON)
@@ -68,7 +68,7 @@ dependencies passed, up to the slot caps per worker (2 local, `SWARM_HAIKU_PARAL
 - `GET /api/world` snapshot; `GET /api/events` SSE (`event: world`, sends on change, keep-alive comment every 15 s; at most `$REALM_SSE_MAX` streams, default 20, then 503 and the page polls)
 - `GET /api/health` (always `{"ok": true}`); `GET /api/health?deep=1` adds `checks` (`spool`, `state`, `haiku_state`, `catalog`: `ok` or a reason) and still answers 200
 - `GET /api/runs?repo=<owner/name>` (read-only, no token): the repository's recent runs from the audit, newest first, at most 50, each with `run_id`, `task`, `status`, `reason`, `ts`, `seconds`, `chat_calls`, `haiku_calls`, `dry_run`, `pr_url` and `has_detail` (the run directory still exists); 400 for a malformed repo.
-- `GET /api/runs/<run_id>` (read-only, no token): the run's plan (`steps` with `id`, `title`, `tag`, `worker`, `deps`, `finished_ts` = the modification time of `steps/<id>.out` or `null`), `start`, `end` and the audit entry; with `has_detail: false` and the audit entry alone when the directory was pruned. A run id must match `^[A-Za-z0-9._-]{1,100}$` (else 400) and resolve inside the runs directory (a link that leaves it is not followed, 404); step output is never returned, only its time.
+- `GET /api/runs/<run_id>` (read-only, no token): the run's plan (`steps` with `id`, `title`, `tag`, `worker`, `deps`, `finished_ts` = the modification time of `steps/<id>.out` or `null`), `start`, `end` and the audit entry; with `has_detail: false` and the audit entry alone when the directory was pruned. A run with no `plan.json` (a `repo-work` run, which keeps only `steps/<id>.out`) has detail when at least one `.out` exists: `plan_known: false`, steps from the output files (oldest first, `title` = `id`, `tag`, `worker` null, no `deps`), `start` = the audit time minus its `seconds`. A run id must match `^[A-Za-z0-9._-]{1,100}$` (else 400) and resolve inside the runs directory (a link that leaves it is not followed, 404); step output is never returned, only its time.
 - `GET /api/metrics` Prometheus text, no token, no repository names: `realm_up`, `realm_world_build_seconds`, `realm_sse_clients`, `realm_executor_alive`, `realm_source_errors`, `realm_commands_total{verb,outcome}`
 - `POST /api/command` body `{"verb","repo","task"?,"confirm"?}` header `X-Realm-Token: <token>`; returns `{"id","state"}` (202)
   or `{"error"}` (400/403/409/429; 429 also while commands are locked for a minute after 5 wrong tokens). Every call logs one JSON record on standard output (`ts`, `event`, `verb`, `repo`, `task`, `status`, `outcome`, `duration_ms`; never the token or body); rejected bodies log an `error` record. Writes one JSON file into the spool; the **server never executes anything**.

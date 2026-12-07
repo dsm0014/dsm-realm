@@ -84,6 +84,50 @@ class HistoryTests(unittest.TestCase):
         body = history.run_detail(self.e.scfg, "live")[1]
         self.assertEqual((body["start"], body["end"], body["audit"]), (1000, 1200, None))
 
+    def repo_work_entry(self, run_id, ts, repo_dashed, **kw):
+        """An audit entry as the swarm's repo-work writes it (seen in the real pod): no repo field, task repo-work-<owner>-<repo>, steps [] ."""
+        e = {"ts": ts, "kind": "repo_work", "task": "repo-work-" + repo_dashed, "run_id": run_id, "status": "ok", "reason": "", "seconds": 36,
+             "chat_calls": 0, "haiku_calls": 3, "dry_run": False, "pr_url": "", "files": ["a.md"], "steps": []}
+        e.update(kw)
+        with open(self.audit, "a") as f:
+            f.write(json.dumps(e) + "\n")
+
+    def outputs_only_run(self, run_id, finished):
+        """A repo-work run directory as it is on disk: steps/<id>.out files and no plan.json."""
+        d = "%s/runs/%s/steps" % (self.e.state_dir, run_id)
+        os.makedirs(d, exist_ok=True)
+        for sid, t in finished.items():
+            write(d + "/%s.out" % sid, "OUTPUT")
+            os.utime(d + "/%s.out" % sid, (t, t))
+
+    def test_repo_work_runs_belong_to_their_repo_even_though_the_task_is_not_in_the_catalog(self):
+        self.repo_work_entry("20261207T010000", 300, "dsm0014-dsm-shai")
+        self.repo_work_entry("20261207T020000", 400, "dsm0014-dsm-realm")
+        self.repo_work_entry("20261207T030000", 500, "someone-else-unlisted")                 # not an allowed repository
+        st, body = history.list_runs(self.e.scfg, "dsm0014/dsm-realm")
+        self.assertEqual([r["run_id"] for r in body["runs"]], ["20261207T020000"])
+        self.assertEqual([r["run_id"] for r in history.list_runs(self.e.scfg, "dsm0014/dsm-shai")[1]["runs"]], ["20261207T010000"])
+        self.assertEqual(history.list_runs(self.e.scfg, "someone/else-unlisted")[1]["runs"], [])
+
+    def test_a_run_without_a_plan_has_detail_from_its_output_files_and_says_the_plan_is_not_kept(self):
+        self.repo_work_entry("20261207T020000", 2000, "dsm0014-dsm-realm", seconds=36)
+        self.outputs_only_run("20261207T020000", {"s2": 1990, "s1": 1985})
+        self.assertTrue(history.list_runs(self.e.scfg, "dsm0014/dsm-realm")[1]["runs"][0]["has_detail"])
+        st, body = history.run_detail(self.e.scfg, "20261207T020000")
+        self.assertEqual((st, body["has_detail"], body["plan_known"]), (200, True, False))
+        self.assertEqual((body["start"], body["end"]), (2000 - 36, 2000))                  # start = the audit time minus its seconds
+        self.assertEqual([(s["id"], s["finished_ts"]) for s in body["steps"]], [("s1", 1985), ("s2", 1990)])    # oldest first
+        s = body["steps"][0]
+        self.assertEqual((s["worker"], s["tag"], s["deps"], s["title"]), (None, None, [], "s1"))               # nothing invented
+        self.assertNotIn("OUTPUT", json.dumps(body))
+
+    def test_a_run_directory_with_no_plan_and_no_outputs_has_no_detail(self):
+        self.repo_work_entry("20261207T020000", 2000, "dsm0014-dsm-realm")
+        os.makedirs(self.e.state_dir + "/runs/20261207T020000/steps", exist_ok=True)
+        self.assertFalse(history.list_runs(self.e.scfg, "dsm0014/dsm-realm")[1]["runs"][0]["has_detail"])
+        body = history.run_detail(self.e.scfg, "20261207T020000")[1]
+        self.assertEqual((body["has_detail"], body["steps"]), (False, []))
+
     def test_traversal_and_malformed_ids_are_refused_and_read_nothing_outside_the_runs_directory(self):
         outside = tempfile.mkdtemp(prefix="outside-")
         write(outside + "/plan.json", json.dumps({"steps": STEPS}))

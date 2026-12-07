@@ -75,6 +75,16 @@ def prom_query(cfg, q):
 
 
 # ---- derived pieces ------------------------------------------------------------------------------------------------
+def task_repo_map(catalog):
+    """Task name -> repository: the catalog's tasks, plus the swarm's repo-work tasks, which are named repo-work-<owner>-<repo> and are not
+    in the catalog. The allowed repositories are the key: owner and repo names can both contain hyphens, so the name alone cannot be split."""
+    m = {t["name"]: t["repo"] for t in catalog.get("tasks", []) if "name" in t and "repo" in t}
+    for r in catalog.get("swarm_repos") or []:
+        if isinstance(r, str):
+            m.setdefault("repo-work-" + r.replace("/", "-"), r)
+    return m
+
+
 def repo_for_entry(e, task_repo):
     if isinstance(e.get("repo"), str):
         return e["repo"]
@@ -233,7 +243,7 @@ def build_world(cfg=None, now=None):
         errors.append("catalog: executor has not published one")
     except (OSError, ValueError):
         errors.append("catalog: unreadable")
-    task_repo = {t["name"]: t["repo"] for t in catalog.get("tasks", []) if "name" in t and "repo" in t}
+    task_repo = task_repo_map(catalog)
 
     audit = []
     try:

@@ -115,10 +115,15 @@ var Demo = (function () {
     runs: function (repo) {
       var rows = repo !== 'demo/alpha' ? [] : [
         { run_id: 'demo-hist-2', task: 'swarm-example', status: 'ok', reason: '', ts: T0 + 3000, seconds: 240, chat_calls: 7, haiku_calls: 2, dry_run: false, pr_url: 'https://example.com/pull/1', has_detail: true },
+        { run_id: 'demo-hist-3', task: 'repo-work-demo-alpha', status: 'failed', reason: 'tests failed', ts: T0 + 2000, seconds: 36, chat_calls: 0, haiku_calls: 3, dry_run: false, pr_url: null, has_detail: true },
         { run_id: 'demo-hist-1', task: 'nightly-lint', status: 'failed', reason: 'tests red', ts: T0 + 1000, seconds: 44, chat_calls: 3, haiku_calls: 0, dry_run: false, pr_url: null, has_detail: false }];
       return Promise.resolve({ repo: repo, runs: rows });
     },
     detail: function (id) {
+      if (id === 'demo-hist-3') {                           // a repo-work run: no plan kept, the steps are its output files
+        return Promise.resolve({ run_id: id, has_detail: true, plan_known: false, start: T0 + 1964, end: T0 + 2000, audit: { task: 'repo-work-demo-alpha', status: 'failed', dry_run: false },
+          steps: [{ id: 's1', title: 's1', tag: null, worker: null, deps: [], finished_ts: T0 + 1993 }, { id: 's2', title: 's2', tag: null, worker: null, deps: [], finished_ts: T0 + 1994 }] });
+      }
       if (id !== 'demo-hist-2') return Promise.reject(new Error('no such run'));
       return Promise.resolve({ run_id: id, has_detail: true, start: T0 + 2760, end: T0 + 3000, audit: { task: 'swarm-example', status: 'ok', dry_run: false },
         steps: HIST_STEPS.map(function (s) { return { id: s[0], title: s[1], tag: s[4] === 'haiku' ? 'hard' : 'normal', worker: s[4], deps: s[2], finished_ts: T0 + 2760 + s[3] }; }) });
