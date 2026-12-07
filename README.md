@@ -20,6 +20,7 @@ make check         # syntax, repo rules, sprite ids, contrast
 make screenshots   # render demo scenarios to docs/screenshots (needs Chrome)
 make visual        # compare scenarios at three sizes with tests/visual/baseline (needs Chrome)
 make layout        # no horizontal scroll, 44 px touch targets, measured in real Chrome
+make a11y          # axe-style accessibility audit of four page states, in real Chrome
 make perf          # draw time against the budget, and idle animation frames (--frames); needs Chrome
 make smoke         # build the image, start it, check health and the page (needs Docker; not yet run for real)
 ```
