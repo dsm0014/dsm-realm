@@ -13,7 +13,7 @@ Each step is a task in dsm-shai's task list, marked for you because it needs a p
 3. **Add the Prometheus allow rule** for the `realm` ServiceAccount to port 9090, in dsm-shai `deploy/istio/policies/policies.yaml`.
 4. **Apply the executor patch** (the `realm-exec` container in the Hermes pod, dsm-shai `deploy/hermes/realm-exec.patch.md`). Hermes restarts: roll this out when `make swarm-status` says `not running`. The executor must be the same file as `realm/executor.py` here (see the three copies in [`specs/17-deployment-and-release.md`](../specs/17-deployment-and-release.md)).
 5. **Wire the Flux stage** (`realm.yaml` in `clusters/dsm-shai/kustomization.yaml` in dsm-shai).
-6. **Run the live checks** from dsm-shai spec 17: *dsm-shai* `make realm-status`, `make realm-test` (health answers 200, a command without the token is refused with 403) and `make realm-logs`.
+6. **Run the live checks** from dsm-shai spec 17 (and one more of ours, which only the cluster can answer: while a repo-work run is in progress, the realm must show that repository as running; it reads the swarm's lock through `/proc/locks`, which depends on the realm pod seeing the same node's kernel locks and the same device for the shared volume. If the village stays idle during a run, that is the cause to look at): *dsm-shai* `make realm-status`, `make realm-test` (health answers 200, a command without the token is refused with 403) and `make realm-logs`.
 
 ## Rollback
 

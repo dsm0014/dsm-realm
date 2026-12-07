@@ -25,6 +25,7 @@ def config(overrides=None):
         "prom_url": e("REALM_PROM_URL", ""),
         "prom_timeout": 2.0,
         "maint_cronjob": e("REALM_MAINT_CRONJOB", "repo-maintainer"),
+        "proc_locks": "/proc/locks",                  # where the kernel lists held locks (a test points it at a fixture)
     }
     c.update(overrides or {})
     return c
@@ -108,6 +109,72 @@ def entry_to_recent(e):
     return {"ts": e.get("ts"), "task": task, "run_id": e.get("run_id"), "status": status, "reason": str(reason)[:160],
             "chat_calls": e.get("chat_calls"), "haiku_calls": e.get("haiku_calls"), "seconds": e.get("seconds"),
             "dry_run": bool(e.get("dry_run")), "pr_url": e.get("pr_url")}
+
+
+def held_locks(cfg):
+    """Names of the tasks whose lock file under $SWARM_STATE/locks is held exclusively (flock) by a running swarm process.
+
+    A repo-work run keeps no plan.json while it works, but the swarm holds locks/<task>.lock for the whole run. The kernel lists held
+    locks in /proc/locks; matching their inode (and device) against the lock files shows which are held WITHOUT taking any lock, so the
+    swarm's own non-blocking attempt can never be refused because the realm looked. Unreadable means "not provably running": an empty set."""
+    d = os.path.join(cfg["state"], "locks")
+    inodes = {}
+    try:
+        for n in os.listdir(d):
+            if n.endswith(".lock"):
+                try:
+                    st = os.stat(os.path.join(d, n))
+                    inodes[(os.major(st.st_dev), os.minor(st.st_dev), st.st_ino)] = n[:-5]
+                except OSError:
+                    pass
+        with open(cfg["proc_locks"], encoding="utf-8") as f:
+            text = f.read()
+    except OSError:
+        return set()
+    held = set()
+    for line in text.splitlines():
+        p = line.split()                              # "8: FLOCK  ADVISORY  WRITE 1609200 08:30:544608 0 EOF"
+        if len(p) >= 6 and p[1] == "FLOCK" and p[3] == "WRITE":
+            try:
+                maj, mnr, ino = p[5].split(":")
+                key = (int(maj, 16), int(mnr, 16), int(ino))
+            except ValueError:
+                continue
+            if key in inodes:
+                held.add(inodes[key])
+    return held
+
+
+def lock_runs(cfg, audit, task_repo):
+    """Runs that are provably in progress through their held lock (repo-work tasks, which write no plan.json): {repo: running object}.
+    Steps are the output files of the newest run directory that has no audit entry yet (what has finished, nothing more: the plan is
+    unknown, so tags, workers and dependencies are not claimed). The start is when the swarm took the lock."""
+    out = {}
+    done = {e.get("run_id") for e in audit if e.get("run_id")}
+    for name in sorted(held_locks(cfg)):
+        repo = task_repo.get(name)
+        if repo is None or not name.startswith("repo-work-"):
+            continue
+        try:
+            started = int(os.stat(os.path.join(cfg["state"], "locks", name + ".lock")).st_mtime)     # the swarm opens it for writing at each start
+        except OSError:
+            continue
+        steps, run_id, runs_dir = [], None, os.path.join(cfg["state"], "runs")
+        try:
+            fresh = [(os.stat(os.path.join(runs_dir, r)).st_mtime, r) for r in os.listdir(runs_dir) if r not in done]
+            fresh = [x for x in sorted(fresh, reverse=True) if x[0] >= started - 5]
+        except OSError:
+            fresh = []
+        if fresh:
+            run_id = fresh[0][1]
+            sd = os.path.join(runs_dir, run_id, "steps")
+            try:
+                outs = sorted((int(os.stat(os.path.join(sd, f)).st_mtime), f[:-4]) for f in os.listdir(sd) if f.endswith(".out"))
+            except OSError:
+                outs = []
+            steps = [{"id": sid, "title": sid, "tag": None, "worker": None, "state": "passed", "deps": []} for _, sid in outs[:12]]
+        out[repo] = {"task": name, "run_id": run_id, "started_ts": started, "steps": steps, "dry_run": False}
+    return out
 
 
 def find_runs(cfg, audit, catalog, now):
@@ -255,6 +322,7 @@ def build_world(cfg=None, now=None):
 
     runs, rerr = find_runs(cfg, audit, catalog, now)
     errors += rerr
+    by_lock = lock_runs(cfg, audit, task_repo)
 
     allowed = set(catalog.get("swarm_repos") or [])
     repos = {}
@@ -293,6 +361,10 @@ def build_world(cfg=None, now=None):
         local_in, haiku_in = local_in + li, haiku_in + hi
         target = repo_obj(repo)
         if target["running"] is None:  # one swarm at a time is the rule; a second fresh run dir is shown only as the newest
+            target["running"] = run
+    for repo, run in by_lock.items():            # a repo-work run is in progress when its lock is held (no plan.json to find it by)
+        target = repo_obj(repo)
+        if target["running"] is None:
             target["running"] = run
 
     gpu = {"vram_used_mb": None, "vram_total_mb": None}
