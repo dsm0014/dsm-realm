@@ -22,7 +22,6 @@ The realm has 21 specs. Specs 01 to 03 are DONE (built and tested); the others a
 
 Small single-file tasks drawn from the specs, for the swarm:
 
-- [ ] [swarm] **Operations guide (S, offline; spec 17, spec 15):** create the new file `docs/operations.md`, one page for the owner: the rollout order (build and load the image with `make image`, create the realm-token secret with sops, add the Prometheus allow rule for the realm ServiceAccount, apply the executor patch, wire the Flux stage, run the live checks of dsm-shai spec 17); rollback (flux suspend kustomization realm, then scale the realm Deployment in namespace hermes to 0 replicas; the swarm is unaffected); the kill switch; token rotation (generate a value with openssl rand -hex 32, write it into the sops-encrypted secret, commit only ciphertext, let Flux apply it, restart the realm Deployment, enter the new token in the browser); where the logs are (the realm and realm-exec containers, standard output); how to refresh the screenshots with `make screenshots` once it exists. Relative links only, to files that exist. Do not invent commands that are not named here.
 
 Build order (each is one `/do-spec` run; sizes are guesses):
 
