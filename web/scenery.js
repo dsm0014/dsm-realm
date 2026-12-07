@@ -34,10 +34,27 @@
     }
   }
 
+  // A drawing that never changes is drawn once into an offscreen bitmap at the current pixel scale and copied afterwards (spec 20).
+  // Returns the bitmap's canvas, or null when there is no document or no getTransform (Node tests): the caller then draws directly.
+  var bitmaps = {};
+  function bitmap(key, w, h, c, drawFn) {
+    if (typeof document === 'undefined' || typeof c.getTransform !== 'function') return null;
+    var m = c.getTransform(), k = Math.max(1, Math.round(Math.hypot(m.a, m.b) * 2) / 2);     // device pixels per map unit, in half steps
+    var e = bitmaps[key];
+    if (!e || e.k !== k) {
+      var cv = document.createElement('canvas'), g = cv.getContext('2d');
+      cv.width = Math.ceil(w * k); cv.height = Math.ceil(h * k);
+      g.scale(cv.width / w, cv.height / h);
+      drawFn(g);
+      e = bitmaps[key] = { k: k, cv: cv };
+    }
+    return e.cv;
+  }
+
   var GRASS = ['#3d4a22', '#4a5a2b', '#2f3b1a', '#566a30'];
   var SOIL_TUFT = ['#4a3a24', '#2e2214', '#57442a'];
 
-  function background(c, w, h) {
+  function paintBackground(c, w, h) {
     var g0 = c.createLinearGradient(0, 0, 0, h);
     g0.addColorStop(0, '#26301a');
     g0.addColorStop(1, '#1b2314');
@@ -49,6 +66,10 @@
     g.addColorStop(1, 'rgba(0,0,0,0.45)');
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
+  }
+  function background(c, w, h) {
+    var cv = bitmap('bg' + w + 'x' + h, w, h, c, function (g) { paintBackground(g, w, h); });
+    if (cv) c.drawImage(cv, 0, 0, w, h); else paintBackground(c, w, h);
   }
 
   function ground(c, x, y, w, h, selected) {
@@ -63,7 +84,9 @@
     c.beginPath();
     rr(c, x, y, w, h, 8);
     c.clip();
-    tufts(c, x, y, w, h, 77 + Math.round(w * 3 + h), Math.round(w * h / 90), SOIL_TUFT);
+    var seed = 77 + Math.round(w * 3 + h), n = Math.round(w * h / 90);
+    var cv = bitmap('soil' + w + 'x' + h, w, h, c, function (g) { tufts(g, 0, 0, w, h, seed, n, SOIL_TUFT); });
+    if (cv) c.drawImage(cv, x, y, w, h); else tufts(c, x, y, w, h, seed, n, SOIL_TUFT);
     c.restore();
     c.strokeStyle = selected ? COL.gold : COL.groundEdge;
     c.lineWidth = selected ? 2 : 1.2;

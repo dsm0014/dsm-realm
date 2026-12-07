@@ -1,4 +1,4 @@
-.PHONY: help test demo check image art-check screenshots visual visual-update layout
+.PHONY: help test demo check image art-check screenshots visual visual-update layout perf
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
 
@@ -32,3 +32,6 @@ visual-update: ## Replace the visual baselines with fresh renders (look at them 
 
 layout: ## Check no horizontal scroll and 44 px touch targets in real Chrome (needs Chrome)
 	python3 tools/layout_check.py
+
+perf: ## Draw-time benchmark in real Chrome against the spec 20 budgets (needs Chrome)
+	python3 tools/perf_check.py

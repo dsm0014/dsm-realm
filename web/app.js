@@ -494,6 +494,6 @@
     render();
   }
 
-  window.__realm = { render: render, setWorld: setWorld, state: state };
+  window.__realm = { render: render, paint: paint, setWorld: setWorld, state: state };
   start();
 })();
