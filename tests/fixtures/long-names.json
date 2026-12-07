@@ -16,6 +16,49 @@
     "state": "refused",
     "task": "catalog-refresh",
     "verb": "run"
+   },
+   {
+    "id": "demo-3",
+    "message": "finished ok",
+    "plan": {
+     "steps": [
+      {
+       "deps": [],
+       "id": "f1",
+       "tag": "normal",
+       "title": "fetch the catalog"
+      },
+      {
+       "deps": [
+        "f1"
+       ],
+       "id": "f2",
+       "tag": "normal",
+       "title": "diff against last run"
+      },
+      {
+       "deps": [
+        "f2"
+       ],
+       "id": "f3",
+       "tag": "hard",
+       "title": "write the digest"
+      },
+      {
+       "deps": [
+        "f2"
+       ],
+       "id": "f4",
+       "tag": "normal",
+       "title": "update the index"
+      }
+     ],
+     "task": "catalog-refresh"
+    },
+    "repo": "demo/beta",
+    "state": "done",
+    "task": "catalog-refresh",
+    "verb": "plan"
    }
   ]
  },

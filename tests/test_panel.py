@@ -54,6 +54,16 @@ body = build({ repo: 'demo/x', running: undefined, recent: undefined, maintainer
 out.unknown = texts(body).filter(t => /unknown|Unknown/i.test(t));
 // a notice is shown
 out.notice = texts(build(rep, { notice: 'Queued plan (id c1).' })).includes('Queued plan (id c1).');
+// the dry-run plan button (spec 10)
+const plan = (o) => Object.assign({ cmd: { id: 'c1', plan: { steps: [{ id: 'a' }] } }, shown: false, idle: true, toggle: () => { out.toggled = (out.toggled || 0) + 1; } }, o || {});
+const pbtn = (b) => find(b, 'btn-show-plan');
+out.plan = {
+  none: !pbtn(build(rep, {})) && !pbtn(build(rep, { plan: { cmd: null, shown: false, idle: true } })),            // no finished plan: no button
+  offer: [pbtn(build(rep, { plan: plan() })).attrs.id, texts(build(rep, { plan: plan() })).includes('Show plan on the board'), dis(pbtn(build(rep, { plan: plan() })))],
+  shown: [texts(build(rep, { plan: plan({ shown: true }) })).includes('Hide the plan'), dis(pbtn(build(rep, { plan: plan({ shown: true, idle: false }) })))],
+  running: [dis(pbtn(build(rep, { plan: plan({ idle: false }) }))), pbtn(build(rep, { plan: plan({ idle: false }) })).attrs.title]
+};
+pbtn(build(rep, { plan: plan() })).handlers.click(); out.planToggled = out.toggled;
 // history and replay (spec 11)
 const runs = [{ run_id: 'r2', task: 'swarm-example', status: 'ok', ts: 2000, has_detail: true }, { run_id: 'r1', task: 'nightly', status: 'failed', ts: 1000, has_detail: false }];
 const hcalls = []; const hist = (o) => Object.assign({ runs, replay: null, open: (r) => hcalls.push(['open', r.run_id]), close: () => hcalls.push(['close']), scrub: (t, rel) => hcalls.push(['scrub', t, rel]) }, o || {});
@@ -116,6 +126,14 @@ class PanelTests(unittest.TestCase):
         self.assertTrue(n["run"])
         self.assertEqual(n["why"], "No task selected.")
         self.assertTrue(n["list"])
+
+    def test_the_plan_button_appears_only_with_a_finished_plan_and_cannot_hide_a_running_boards_run(self):
+        p = self.o["plan"]
+        self.assertTrue(p["none"])
+        self.assertEqual(p["offer"], ["btn-show-plan", True, False])
+        self.assertEqual(p["shown"], [True, False])                                   # a shown plan can always be hidden
+        self.assertEqual(p["running"], [True, "A run is in progress: the board shows it."])
+        self.assertEqual(self.o["planToggled"], 1)
 
     def test_past_runs_offer_replay_only_where_detail_was_kept_and_say_when_there_is_no_history(self):
         o = self.o

@@ -162,6 +162,31 @@ def cap_slots(steps, local_cap, haiku_cap):
     return used["chat"], used["haiku"]
 
 
+PLAN_MAX_STEPS = 12
+_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]+")
+
+
+def _text(v, limit):
+    return _CONTROL.sub(" ", str(v)).strip()[:limit]
+
+
+def plan_view(plan):
+    """A dry-run plan from a result file, cut again to what the page may draw (the spool is not trusted): at most PLAN_MAX_STEPS
+    steps with an id, a title of at most 80 characters, a tag and dependency ids, plain text. None when it is not a plan."""
+    if not isinstance(plan, dict) or not isinstance(plan.get("steps"), list):
+        return None
+    steps = []
+    for st in plan["steps"]:
+        if not isinstance(st, dict) or not isinstance(st.get("id"), str) or not st["id"]:
+            continue
+        steps.append({"id": _text(st["id"], 40), "title": _text(st.get("title", st["id"]), 80), "tag": _text(st.get("tag", "normal"), 20),
+                      "deps": [_text(d, 40) for d in (st.get("deps") or []) if isinstance(d, str)][:PLAN_MAX_STEPS]})
+        if len(steps) == PLAN_MAX_STEPS:
+            break
+    task = plan.get("task")
+    return {"task": _text(task, 64) if isinstance(task, str) else None, "steps": steps}
+
+
 def command_log(cfg, now, limit=12):
     cmds, results = {}, {}
     for sub, bucket in (("commands", cmds), ("results", results)):
@@ -178,8 +203,12 @@ def command_log(cfg, now, limit=12):
     rows = []
     for cid, c in cmds.items():
         r = results.get(cid) or {}
-        rows.append({"id": cid, "verb": c.get("verb"), "repo": c.get("repo"), "task": c.get("task"), "ts": c.get("ts"),
-                     "state": r.get("state", "queued"), "message": r.get("message", "")})
+        row = {"id": cid, "verb": c.get("verb"), "repo": c.get("repo"), "task": c.get("task"), "ts": c.get("ts"),
+               "state": r.get("state", "queued"), "message": r.get("message", "")}
+        plan = plan_view(r.get("plan")) if c.get("verb") == "plan" and r.get("state") == "done" else None
+        if plan is not None:
+            row["plan"] = plan                                      # only a finished dry run carries its plan (spec 10)
+        rows.append(row)
     rows.sort(key=lambda x: x.get("ts") or 0)
     return rows[-limit:]  # oldest first, newest last
 

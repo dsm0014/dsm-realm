@@ -13,6 +13,9 @@ var Tips = (function () {
   function step(s) {
     return clean(s.id, 40) + ' · ' + clean(s.title, 80) + ' · tag ' + clean(s.tag, 20) + ' · worker ' + clean(s.worker, 20) + ' · state ' + txt(stateOf(s)) + ' (inferred from the run directory)';
   }
+  function planStep(s) {
+    return clean(s.id, 40) + ' · ' + clean(s.title, 80) + ' · tag ' + clean(s.tag, 20) + ' · planned only, nothing has run';
+  }
   function board(run) {
     if (run === undefined) return 'Quest board: run state unknown';
     if (run === null) return 'Quest board: no quest, villagers are idle';
@@ -29,5 +32,5 @@ var Tips = (function () {
   }
 
 
-  return { village: village, step: step, board: board, maintainer: maintainer, recent: recent };
+  return { village: village, planStep: planStep, step: step, board: board, maintainer: maintainer, recent: recent };
 })();
