@@ -22,27 +22,25 @@ The realm has 21 specs. Specs 01 to 03 are DONE (built and tested); the others a
 
 Small single-file tasks drawn from the specs, for the swarm:
 
-- [ ] [needs-owner] **Sprite id check (S, offline; spec 07, spec 18):** create the new file `tools/check_sprite_ids.py`, standard library only: read art/manifest.json (an object with an "assets" array of objects with an "id") and the JavaScript files that draw sprites (web/art.js, and every .js file under web/js/art/ if that folder exists); every quoted string literal in those files that contains an underscore and only lowercase letters, digits and underscores must be an id in the manifest; print `path: message` for each literal that is not, and `OK sprite ids` and exit 0 when none; exit 1 otherwise. Optional arguments `--art PATH` (a file or a folder of .js files) and `--manifest PATH` replace the defaults. It must exit 0 on the repository as it is and the pull request must show that run. Report an unreadable file as a problem, never crash.
-- [ ] [swarm] **Sprite id check test (S, offline, after the sprite id check):** create the new file `tests/test_check_sprite_ids.py` using unittest: run the script with the interpreter in isolated mode (`-I`) on the repository and assert exit 0 and the line `OK sprite ids`; then run it with `--art` and `--manifest` pointing at a temporary art file containing the literal 'no_such_sprite' and a temporary manifest without it, and assert exit 1 and that the output names the literal. Standard library only; clean up temporary files.
 - [ ] [swarm] **Operations guide (S, offline; spec 17, spec 15):** create the new file `docs/operations.md`, one page for the owner: the rollout order (build and load the image with `make image`, create the realm-token secret with sops, add the Prometheus allow rule for the realm ServiceAccount, apply the executor patch, wire the Flux stage, run the live checks of dsm-shai spec 17); rollback (flux suspend kustomization realm, then scale the realm Deployment in namespace hermes to 0 replicas; the swarm is unaffected); the kill switch; token rotation (generate a value with openssl rand -hex 32, write it into the sops-encrypted secret, commit only ciphertext, let Flux apply it, restart the realm Deployment, enter the new token in the browser); where the logs are (the realm and realm-exec containers, standard output); how to refresh the screenshots with `make screenshots` once it exists. Relative links only, to files that exist. Do not invent commands that are not named here.
 
 Build order (each is one `/do-spec` run; sizes are guesses):
 
-- [ ] [needs-owner] **Spec 18, testing and CI (M):** contract test, consistency checks in `make check`, visual tests and `make screenshots`.
-- [ ] [needs-owner] **Spec 19, frontend structure (M):** split `web/app.js` and `web/art.js` into ES modules of at most 24000 characters, with identical screenshots before and after.
-- [ ] [needs-owner] **Spec 21, demo scenarios and fixtures (M):** the ten named scenarios and their JSON fixtures; the visual tests and screenshots use them.
+- [ ] [needs-owner] **Spec 18, testing and CI (S left):** `make visual` (baselines in `tests/visual/` compared with `tools/pngdiff.py`) and the spec-consistency check inside `make check`. Contract test, repo checks, sprite-id check and `make screenshots` are done.
+- [ ] [needs-owner] **Spec 19, frontend structure (M left):** `app.js` is under 24000 characters (plain scripts); convert to ES modules under `web/js/` as the spec lays out, with `tools/screenshots.py` and `tools/pngdiff.py` as the before and after check. `app.js` has about 600 characters of room: move code out before adding any.
+- [ ] [needs-owner] **Spec 21, demo scenarios and fixtures (S left):** JSON fixtures under `tests/fixtures/` built through the real state builder, and the server demo reproducing `running`, `halted` and `kill-switch`. The ten scenarios and `?scenario=` exist.
 - [ ] [needs-owner] **Spec 07, sprite integration (L):** the rest of the sprites, the metrics table, the spacing pass.
 - [ ] [needs-owner] **Spec 08, scenery and ground (L):** pack the first tileset sheet (the owner's reference sheet, saved under the Claude uploads folder) and draw grass, paths and decoration.
 - [ ] [needs-owner] **Spec 10, quest board and plan view (M):** layered board layout and the ghosted dry-run plan (the executor's `plan` result carries the plan).
 - [ ] [needs-owner] **Spec 09, animation and effects (M):** event effects, reduced motion, hidden-tab rules.
 - [ ] [needs-owner] **Spec 14, accessibility (M):** the List view, keyboard map navigation, announcements, contrast checks.
-- [ ] [needs-owner] **Spec 13, responsive layout and browsers (M):** phone layout, pinch-zoom, 44 px targets, Firefox and Safari checks (the browser checks are yours).
-- [ ] [needs-owner] **Spec 15, security hardening (S):** response headers, the wrong-token lock, the SSE cap, command log lines.
-- [ ] [needs-owner] **Spec 16, observability (M):** the executor-offline badge, `source_errors` in words, `/api/metrics`, JSON logs, the deep health check.
+- [ ] [needs-owner] **Spec 13 leftovers (M):** 44 px targets and padded hit regions, the `EventSource` and `ResizeObserver` fallbacks, isolating scenery errors, and the owner's phone, Firefox and Safari checks. Zoom, pan, pinch and Fit are built.
+- [ ] [needs-owner] **Spec 15 leftovers (S):** the token rotation text in `docs/operations.md` (the swarm task above).
+- [ ] [needs-owner] **Spec 16 leftovers (S):** the panel and List view wording for fogged elements; dsm-shai's scrape and mesh rule.
 - [ ] [needs-owner] **Spec 11, history and replay (M):** `/api/runs`, `/api/runs/<id>`, the scrubber.
 - [ ] [needs-owner] **Spec 20, performance budgets (M):** static-layer caching, the frame loop, the benchmark.
 - [ ] [needs-owner] **Spec 17, deployment and release (M):** the snapshot version field, the image smoke script and the rollout tasks in dsm-shai's task list.
-- [ ] [needs-owner] **Spec 12, maintainer state read-only (S):** decided 2026-12-06 (option C): the executor refuses `maint-suspend` and `maint-resume` with a message naming the make commands, and the panel shows the maintainer's state read-only.
+- [ ] [needs-owner] **Spec 12 leftovers (S):** the List view wording (needs spec 14) and the dsm-shai copy PR (dsm-shai #264, open).
 - [ ] [needs-owner] **Spec 06 leftovers (S):** make the packer deterministic, remove the magenta fringe, add the packer test (the check script and make target are in section A).
 
 ## B. App
