@@ -1,4 +1,4 @@
-.PHONY: help test demo check image
+.PHONY: help test demo check image art-check
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
 
@@ -14,3 +14,6 @@ check: ## Syntax check python and js
 
 image: ## Build the container image (tag realm:dev)
 	docker build -t realm:dev .
+
+art-check: ## Check committed sprites against art/manifest.json
+	python3 tools/check_art.py
