@@ -6,8 +6,7 @@
   'use strict';
 
   var MAP_W = 1000, MAP_H = 700;          // logical map units; the canvas scales to the stage width
-  var VW = 200, VH = 150, VS_BIG = 1.3;                 // one village, in map units
-  var MAX_RING = 8;                       // repos beyond this become hamlet houses
+  var VW = Layout.VW, VH = Layout.VH;      // one village, in map units
   var MILL = { x: 392, y: 300, w: 56, h: 44 };
   var GRANARY = { x: 552, y: 300, w: 56, h: 44 };
   var RIVER = { x0: 240, x1: 760, y: 372, h: 26 };
@@ -29,7 +28,7 @@
   var regions = [];      // hit regions from the last paint, in paint order (later = on top)
   var lastSig = '';
   var rafId = null, pollTimer = null;
-  var canvas, ctx, stage, tipEl, dpr = 1, scale = 1;
+  var canvas, ctx, stage, tipEl, dpr = 1, scale = 1, still = false;
 
   function $(id) { return document.getElementById(id); }
   function txt(v) { return v === null || v === undefined || v === '' ? 'unknown' : String(v); }
@@ -76,22 +75,7 @@
 
   /* ---------- layout ---------- */
 
-  // Ring villages for the first MAX_RING repos; hamlet houses for the rest.
-  function layoutMap(list) {
-    var n = Math.min(list.length, MAX_RING), ring = [], hamlets = [];
-    var vs = n <= 3 ? 1.45 : n <= 4 ? VS_BIG : 1;               // few villages: draw them larger so the sprites read
-    list.forEach(function (rep, i) {
-      if (i < MAX_RING) {
-        var a = -Math.PI / 2 + (2 * Math.PI * i) / n;
-        var cx = 500 + 370 * Math.cos(a), cy = 340 + 215 * Math.sin(a);
-        ring.push({ rep: rep, x: cx - VW * vs / 2, y: cy - VH * vs / 2, cx: cx, cy: cy, s: vs });
-      } else {
-        var k = (i - MAX_RING) % 9, hx = 40 + k * 100;
-        hamlets.push({ rep: rep, x: hx, y: 646, w: 96, h: 40, cx: hx + 48, cy: 666 });
-      }
-    });
-    return { ring: ring, hamlets: hamlets };
-  }
+  var layoutMap = Layout.layoutMap;
 
   // A transform for drawing one village-sized block at (ox, oy) with scale s. T.reg registers a
   // hit region in local units; sub-regions default to the block's click handler.
@@ -276,10 +260,15 @@
     var mx = MILL.x + MILL.w / 2, my = MILL.y + MILL.h / 2, gx = GRANARY.x + GRANARY.w / 2;
 
     // roads first, so the villages sit on top of them
-    lay.ring.concat(lay.hamlets).forEach(function (v) {
+    lay.ring.forEach(function (v) {
       art.road(ctx, v.cx, v.cy, mx, my);
       art.road(ctx, v.cx, v.cy, gx, my);
     });
+    if (lay.laneY !== null) {                    // hamlets share one lane with a single trunk to the mill and granary
+      art.road(ctx, 40, lay.laneY, 960, lay.laneY);
+      art.road(ctx, 500, lay.laneY, mx, my);
+      art.road(ctx, 500, lay.laneY, gx, my);
+    }
 
     // river: water level is VRAM used / total; fogged when either is unknown
     var gpu = g.gpu || {}, vUsed = num(gpu.vram_used_mb), vTotal = num(gpu.vram_total_mb);
@@ -376,14 +365,14 @@
     canvas.style.height = h + 'px';
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    paint(performance.now());
+    paint(still ? 0 : performance.now());
   }
 
   // Animation loop: runs only while the tab is visible.
   function frame(t) {
     rafId = null;
     if (document.hidden) return;
-    paint(t);
+    paint(still ? 0 : t);
     schedule();
   }
   function schedule() {
@@ -469,7 +458,7 @@
 
     $('auth').hidden = !(state.commandsEnabled && !state.demo && !state.token);
     $('btn-lock').hidden = !state.token;
-    var note = state.demo ? 'Demo mode: the map is sample data and commands are off.'
+    var note = state.demo ? 'Demo mode: the map is sample data and commands are off.' + (state.badScenario ? ' ' + state.badScenario : '')
       : !state.sessionKnown ? 'Checking the command session...'
       : !state.commandsEnabled ? 'Commands are disabled on this server, so the command buttons are off.'
       : state.token ? '' : 'Enter the command token to enable the command buttons.';
@@ -642,7 +631,7 @@
     renderRoster();
     renderPanel();
     renderLog();
-    paint(performance.now());
+    paint(still ? 0 : performance.now());
     schedule();
   }
 
@@ -705,8 +694,14 @@
     state.sessionKnown = true;
     state.commandsEnabled = false;
     setConn('demo');
-    setWorld(Demo.sample());
-    setInterval(function () { setWorld(Demo.step(state.world)); }, 3500);
+    var q = new URLSearchParams(window.location.search), name = q.get('scenario');
+    var world = name ? Demo.scenario(name) : null;
+    if (name && !world) {
+      state.badScenario = 'Unknown scenario "' + name + '". Known: ' + Demo.scenarios.join(', ') + '.';
+    }
+    still = q.get('still') === '1' || !!world;     // a named scenario is fixed: no stepping, still poses
+    setWorld(world || Demo.sample());
+    if (!still) setInterval(function () { setWorld(Demo.step(state.world)); }, 3500);
   }
 
   /* ---------- start-up ---------- */

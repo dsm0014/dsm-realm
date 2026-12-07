@@ -38,7 +38,7 @@ Make the realm showable and testable without a cluster: a fake swarm for the ser
 ## Acceptance Criteria
 
 - [x] `make demo` starts and serves the page, and the client demo renders a running scenario (screenshots 2026-12-06).
-- [ ] The ten named scenarios exist and render; `?scenario=` selects one.
+- [x] The ten named scenarios exist and render; `?scenario=` selects one (`web/scenarios.js`; `tests/test_scenarios.py`; screenshots 2026-12-06 of unknown, halted, many and fleet in `docs/screenshots/scenario-*.png`; the other six were rendered and looked at but are not committed; `?still=1` freezes animation, and a named scenario is still by default).
 - [ ] Two renders of any scenario are pixel-identical (visual test).
 - [ ] Every scenario has a JSON fixture under `tests/fixtures/` that builds through the real state builder (state test).
 - [ ] The server demo can reproduce `running`, `halted` and `kill-switch`.
