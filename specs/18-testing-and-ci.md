@@ -1,6 +1,6 @@
 # Spec 18 — Testing and CI
 
-**Status:** IN PROGRESS (48 offline tests run by `make test` and by the maintainer on every pull request head; visual tests, contract and consistency checks are open)
+**Status:** IN PROGRESS (62 offline tests run by `make test` and by the maintainer on every pull request head; visual tests, contract and consistency checks are open)
 
 ## Purpose
 
@@ -27,8 +27,8 @@ Keep the realm changeable by an autonomous swarm and by the owner with confidenc
 
 - [x] `make test` runs the offline suite and passes (48 tests, 2026-12-06), and the maintainer runs it on each pull request head.
 - [x] Node tests cover the sprite requests, fallbacks and loader (`tests/test_art_sprites.py`).
-- [ ] A contract test fails when a field documented in `docs/contract.md` is missing from a built snapshot, or the reverse.
-- [ ] `make check` includes the no-third-party, file-size, sprite-id, spec-consistency and executor-copy checks.
+- [x] A contract test fails when a field documented in `docs/contract.md` is missing from a built snapshot, or the reverse (`tests/test_contract.py`; it found five undocumented fields, now documented).
+- [ ] `make check` includes the no-third-party, file-size, sprite-id, spec-consistency and executor-copy checks (done: no-third-party, file-size with `web/app.js` as a known oversize file that may not grow until spec 19, executor copy, in `tools/check_repo.py`; open: sprite-id, and spec consistency still runs only from `make test`).
 - [ ] `make visual` renders the demo scenarios at three sizes and fails on a difference above tolerance, writing a side-by-side image.
 - [ ] `make screenshots` refreshes `docs/screenshots/` from the demo scenarios.
 - [ ] The full offline suite runs in under 60 seconds in the Hermes pod.

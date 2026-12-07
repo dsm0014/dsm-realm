@@ -79,86 +79,6 @@ var art = (function () {
     text(c, label || '?', x + w / 2, y + h / 2, Math.max(4, Math.min(h * 0.6, 11)), '#f2f2f2', 'center', true);
   }
 
-  // Deterministic pseudo-random numbers so the grass never shimmers between frames.
-  function rng(seed) {
-    var a = seed >>> 0;
-    return function () {
-      a = (a + 0x6D2B79F5) >>> 0;
-      var t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  // Grass tufts and flecks scattered over a rectangle (cached per size by the caller's canvas use).
-  function tufts(c, x, y, w, h, seed, count, tones) {
-    var r = rng(seed);
-    for (var i = 0; i < count; i++) {
-      var px = x + r() * w, py = y + r() * h, k = r();
-      c.fillStyle = tones[Math.floor(r() * tones.length)];
-      if (k < 0.6) {
-        c.fillRect(px, py, 1, 2.2);
-        c.fillRect(px + 1.6, py + 0.8, 1, 1.6);
-      } else {
-        c.fillRect(px, py, 1.6, 1.2);
-      }
-    }
-  }
-
-  var GRASS = ['#3d4a22', '#4a5a2b', '#2f3b1a', '#566a30'];
-  var SOIL_TUFT = ['#4a3a24', '#2e2214', '#57442a'];
-
-  function background(c, w, h) {
-    var g0 = c.createLinearGradient(0, 0, 0, h);
-    g0.addColorStop(0, '#26301a');
-    g0.addColorStop(1, '#1b2314');
-    c.fillStyle = g0;
-    c.fillRect(0, 0, w, h);
-    tufts(c, 0, 0, w, h, 1234, 900, GRASS);
-    var g = c.createRadialGradient(w / 2, h / 2, 120, w / 2, h / 2, w * 0.75);
-    g.addColorStop(0, 'rgba(255,225,150,0.10)');
-    g.addColorStop(1, 'rgba(0,0,0,0.45)');
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
-  }
-
-  function ground(c, x, y, w, h, selected) {
-    c.save();
-    c.fillStyle = 'rgba(0,0,0,0.35)';             // soft shadow under the plot
-    rr(c, x + 3, y + 4, w, h, 8);
-    c.fill();
-    c.fillStyle = COL.ground;
-    rr(c, x, y, w, h, 8);
-    c.fill();
-    c.clip();
-    c.beginPath();
-    rr(c, x, y, w, h, 8);
-    c.clip();
-    tufts(c, x, y, w, h, 77 + Math.round(w * 3 + h), Math.round(w * h / 90), SOIL_TUFT);
-    c.restore();
-    c.strokeStyle = selected ? COL.gold : COL.groundEdge;
-    c.lineWidth = selected ? 2 : 1.2;
-    rr(c, x, y, w, h, 8);
-    c.stroke();
-  }
-
-  // A packed-earth road with a darker edge and a lighter centre.
-  function road(c, x1, y1, x2, y2) {
-    c.save();
-    c.lineCap = 'round';
-    c.strokeStyle = '#3a2c1a';
-    c.lineWidth = 9;
-    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-    c.strokeStyle = '#8a6e45';
-    c.lineWidth = 6.2;
-    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-    c.strokeStyle = 'rgba(214,184,130,0.55)';
-    c.lineWidth = 1.4;
-    c.setLineDash([3, 6]);
-    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-    c.restore();
-  }
-
   // Stick person with a tunic. (x, y) are the feet. pose: stand | sit | work | stir | fish | bell | guard.
   // Pass t = 0 for a still pose. Returns the hand position, used to attach tools.
   function drawVillager(c, kind, x, y, t, pose) {
@@ -501,59 +421,6 @@ var art = (function () {
   }
 
   // River band. level 0..1 of water (VRAM used / total); null = fogged river.
-  function drawRiver(c, x0, x1, y, h, level) {
-    var w = x1 - x0, known = typeof level === 'number';
-    c.save();
-    c.fillStyle = '#5b4a2e';                      // bank
-    rr(c, x0 - 3, y - 3, w + 6, h + 6, 8);
-    c.fill();
-    c.beginPath();
-    rr(c, x0, y, w, h, 6);
-    c.clip();
-    var bed = c.createLinearGradient(0, y, 0, y + h);
-    bed.addColorStop(0, '#1d2a33');
-    bed.addColorStop(1, '#141c22');
-    c.fillStyle = bed;
-    c.fillRect(x0, y, w, h);
-    if (known) {
-      var wh = h * Math.max(0, Math.min(1, level)), top = y + h - wh;
-      var wg = c.createLinearGradient(0, top, 0, y + h);
-      wg.addColorStop(0, '#5fb4e6');
-      wg.addColorStop(1, '#2a6fa8');
-      c.fillStyle = wg;
-      c.fillRect(x0, top, w, wh);
-    } else {
-      c.fillStyle = 'rgba(150,175,195,0.38)';      // mist: the level is not known
-      c.fillRect(x0, y, w, h);
-    }
-    c.strokeStyle = known ? 'rgba(235,248,255,0.55)' : 'rgba(235,240,245,0.25)';
-    c.lineWidth = 1;
-    var r = rng(4242);
-    for (var i = 0; i < Math.floor(w / 26); i++) {  // ripples, fixed positions
-      var rx = x0 + r() * (w - 18), ry = y + 4 + r() * (h - 8);
-      c.beginPath();
-      c.moveTo(rx, ry); c.quadraticCurveTo(rx + 4, ry - 2, rx + 8, ry); c.quadraticCurveTo(rx + 12, ry + 2, rx + 16, ry);
-      c.stroke();
-    }
-    c.restore();
-    if (!known) {
-      var cx = x0 + w / 2, cy = y + h / 2;
-      c.fillStyle = 'rgba(40,34,26,0.85)';
-      c.beginPath(); c.arc(cx, cy, 9, 0, TAU); c.fill();
-      text(c, '?', cx, cy, 11, '#f2f2f2', 'center', true);
-    }
-  }
-
-  // Decorative props for a village with nothing to show in its lower area. They carry no state.
-  function drawProps(c, x, y, w, h) {
-    if (!A()) return;
-    var base = y + h - 6;
-    atlas.drawH(c, 'scarecrow', 1, x + w * 0.22, base, 26);
-    atlas.drawH(c, 'sheaf', 1, x + w * 0.50, base + 2, 12);
-    atlas.drawH(c, 'sheaf', 1, x + w * 0.58, base - 2, 12);
-    atlas.drawH(c, 'watering_can', 1, x + w * 0.78, base + 1, 10);
-  }
-
   // A closed village: darkened box, iron gate and two guards.
   function drawGate(c, w, h) {
     c.fillStyle = 'rgba(12,9,6,0.72)';
@@ -635,9 +502,8 @@ var art = (function () {
 
   return {
     COL: COL,
-    background: background,
-    ground: ground,
-    road: road,
+    rr: rr,
+    tick: tick,
     text: text,
     clip: clip,
     fog: fog,
@@ -651,8 +517,6 @@ var art = (function () {
     drawScroll: drawScroll,
     drawMill: drawMill,
     drawGranary: drawGranary,
-    drawRiver: drawRiver,
-    drawProps: drawProps,
     drawGate: drawGate,
     drawCurfew: drawCurfew,
     drawBanner: drawBanner,

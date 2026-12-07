@@ -31,20 +31,21 @@ pseudo-repo `unassigned`.
     "local_slots": {"in_use": 1, "cap": 2},
     "haiku_slots": {"in_use": 0, "cap": 2},
     "gpu": {"vram_used_mb": null, "vram_total_mb": null},
+    "executor": {"alive": true, "ts": 1790000000},
     "source_errors": ["prometheus: unreachable"]
   },
   "repos": [{
     "repo": "dsm0014/dsm-shai",
     "allowed": true,
     "maintainer": {"mode": "merge-and-run", "suspended": null, "last_ts": 1790000000, "last_status": "ok"},
-    "running": {"task": "swarm-example", "run_id": "...", "started_ts": 1790000000,
+    "running": {"task": "swarm-example", "run_id": "...", "started_ts": 1790000000, "dry_run": false,
                 "steps": [{"id": "s0", "title": "summarise a.md", "tag": "normal", "worker": "chat",
                            "state": "queued|running|passed", "deps": []}]},
     "recent": [{"ts": 1, "task": "swarm-example", "run_id": "...", "status": "ok|failed|capped|skipped",
                 "reason": "", "chat_calls": 7, "haiku_calls": 2, "seconds": 120, "dry_run": false, "pr_url": null}],
     "tasks": [{"name": "swarm-example", "kind": "swarm"}]
   }],
-  "commands": {"recent": [{"id": "...", "verb": "run", "repo": "...", "task": "...", "state": "queued|running|done|refused|failed", "message": ""}]}
+  "commands": {"recent": [{"id": "...", "ts": 1790000000, "verb": "run", "repo": "...", "task": "...", "state": "queued|running|done|refused|failed", "message": ""}]}
 }
 ```
 Step `state` is **inferred** (the swarm does not publish live step state): `passed` if `steps/<id>.out` exists; `running` if all
