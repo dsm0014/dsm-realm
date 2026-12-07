@@ -63,17 +63,44 @@ class HardeningTests(unittest.TestCase):
             self.assertEqual(self.r.submit({"verb": "stop"}, "wrong", now=1000.0 + i * 20)[0], 403)
         self.assertEqual(self.r.submit({"verb": "stop"}, "s3cret", now=1000.0 + 8 * 20)[0], 202)
 
-    def test_command_log_line_has_verb_repo_task_outcome_and_never_the_token_or_body(self):
+    def test_command_log_record_has_verb_repo_task_outcome_and_never_the_token_or_body(self):
         self.r.submit({"verb": "plan", "repo": "dsm0014/dsm-shai", "task": "swarm-example"}, "s3cret", now=1000.0)
         self.r.submit({"verb": "plan", "repo": "dsm0014/dsm-shai", "task": "swarm-example"}, "guess-token-xyz", now=1001.0)
         self.r.submit({"verb": "plan; rm -rf /", "repo": "x" * 500, "task": "t", "extra": "BODY-SECRET"}, "s3cret", now=1002.0)
         self.assertEqual(len(self.lines), 3)
-        self.assertIn("verb=plan repo=dsm0014/dsm-shai task=swarm-example status=202 outcome=accepted", self.lines[0])
-        self.assertIn("status=403 outcome=refused: bad token", self.lines[1])
-        self.assertIn("verb=? repo=? task=t status=400", self.lines[2])           # unsafe text is shown as '?'
-        text = "\n".join(self.lines)
+        first = self.lines[0]
+        self.assertEqual({k: first[k] for k in ("event", "verb", "repo", "task", "status", "outcome")},
+                         {"event": "command", "verb": "plan", "repo": "dsm0014/dsm-shai", "task": "swarm-example", "status": 202, "outcome": "accepted"})
+        self.assertIn("duration_ms", first)
+        self.assertEqual(first["ts"], "1970-01-01T00:16:40Z")
+        self.assertEqual((self.lines[1]["status"], self.lines[1]["outcome"]), (403, "refused: bad token"))
+        self.assertEqual((self.lines[2]["verb"], self.lines[2]["repo"], self.lines[2]["task"], self.lines[2]["status"]), ("?", "?", "t", 400))
+        text = json.dumps(self.lines)
         for secret in ("s3cret", "guess-token-xyz", "BODY-SECRET", "rm -rf"):
             self.assertNotIn(secret, text)
+
+    def test_metrics_text_has_the_series_and_no_repository_names_or_token(self):
+        self.r.submit({"verb": "stop"}, "s3cret", now=1000.0)
+        self.r.submit({"verb": "stop"}, "nope", now=1001.0)
+        self.r.submit({"verb": "evil-verb", "repo": "dsm0014/dsm-shai"}, "s3cret", now=1002.0)
+        text = self.r.metrics()
+        for series in ("realm_up 1", "realm_world_build_seconds ", "realm_sse_clients 0", "realm_executor_alive 0", "realm_source_errors "):
+            self.assertIn(series, text)
+        self.assertIn('realm_commands_total{verb="stop",outcome="accepted"} 1', text)
+        self.assertIn('realm_commands_total{verb="stop",outcome="refused"} 1', text)
+        self.assertIn('realm_commands_total{verb="other",outcome="refused"} 1', text)     # unknown verbs never become a label
+        for forbidden in ("dsm0014", "s3cret", "evil-verb"):
+            self.assertNotIn(forbidden, text)
+
+    def test_deep_health_reports_each_check_and_catalog_freshness(self):
+        d = self.r.deep_health(now=time.time())
+        self.assertTrue(d["ok"])
+        self.assertEqual((d["checks"]["spool"], d["checks"]["state"]), ("ok", "ok"))
+        self.assertEqual(d["checks"]["catalog"], "missing")
+        self.e.publish_catalog()
+        self.assertEqual(self.r.deep_health(now=time.time())["checks"]["catalog"], "ok")
+        self.assertTrue(self.r.deep_health(now=time.time() + 120)["checks"]["catalog"].startswith("stale"))
+        self.assertEqual(os.listdir(self.e.spool).count(".probe-%d" % os.getpid()), 0)          # the probe file is removed
 
 
 class HttpTests(unittest.TestCase):
@@ -120,6 +147,28 @@ class HttpTests(unittest.TestCase):
         for path in ("/api/world", "/api/session", "/api/health"):
             self.assertEqual(self.req(path)[2]["Cache-Control"], "no-store", path)
         self.assertEqual(self.req("/nope.txt")[2]["Cache-Control"], "no-store")
+
+    def test_metrics_and_deep_health_routes(self):
+        st, body, h = self.req("/api/metrics")
+        self.assertEqual(st, 200)
+        self.assertTrue(h["Content-Type"].startswith("text/plain"))
+        self.assertIn("realm_up 1", body.decode())
+        st, body, _ = self.req("/api/health?deep=1")
+        self.assertEqual(st, 200)
+        self.assertIn("checks", json.loads(body))
+        self.assertEqual(json.loads(self.req("/api/health")[1]), {"ok": True})              # the plain route is unchanged
+
+    def test_rejected_posts_are_logged_as_error_records_without_the_body(self):
+        seen = []
+        old, self.realm.log = self.realm.log, seen.append
+        try:
+            self.req("/api/command", b"x" * 5000, {"X-Realm-Token": "tok"})
+            self.req("/api/command", b"{not json BODY-SECRET", {"X-Realm-Token": "tok"})
+            self.req("/api/command", b"{}", {"X-Realm-Token": "tok", "Origin": "http://evil.example"})
+        finally:
+            self.realm.log = old
+        self.assertEqual([(r["event"], r["status"]) for r in seen], [("error", 413), ("error", 400), ("error", 403)])
+        self.assertNotIn("BODY-SECRET", json.dumps(seen))
 
     def test_event_streams_beyond_the_cap_get_503(self):
         old, server.SSE_MAX = server.SSE_MAX, 2

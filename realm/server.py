@@ -1,6 +1,6 @@
 """dsm-realm server: static UI, world snapshot, SSE, and a command endpoint that only WRITES a spool file.
 It never executes anything and mounts only the spool read-write. Standard library only."""
-import hashlib, hmac, json, mimetypes, os, re, secrets, select, socket, sys, threading, time
+import hashlib, hmac, json, mimetypes, os, re, secrets, select, socket, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import state
@@ -60,7 +60,9 @@ class Realm:
         self.bad = []                # times of wrong tokens
         self.locked_until = 0.0
         self.sse = 0                 # open event streams
-        self.log = lambda line: print(line, file=sys.stderr, flush=True)
+        self.log = lambda rec: print(json.dumps(rec, sort_keys=True), flush=True)   # JSON lines on standard output (spec 16)
+        self.counts = {}             # (verb, outcome) -> commands, for /api/metrics
+        self.build_seconds = 0.0     # how long the last snapshot took to build
         self.interval = float(os.environ.get("REALM_REFRESH", "1.0"))
 
     def world(self):
@@ -68,7 +70,9 @@ class Realm:
             t, w = self.cache
             now = time.time()
             if w is None or now - t >= self.interval:
+                t0 = time.time()
                 w = state.build_world(self.cfg, now)
+                self.build_seconds = time.time() - t0
                 self.cache = (now, w)
             return w
 
@@ -85,6 +89,47 @@ class Realm:
             self.hits.append(now)
             return True
 
+    def metrics(self):
+        """Prometheus text (spec 16). No label comes from user input and no repository name appears."""
+        w = self.world()
+        g = w.get("global", {}) if isinstance(w, dict) else {}
+        ex = g.get("executor") if isinstance(g.get("executor"), dict) else {}
+        errs = g.get("source_errors") if isinstance(g.get("source_errors"), list) else []
+        out = ["# TYPE realm_up gauge", "realm_up 1",
+               "# TYPE realm_world_build_seconds gauge", "realm_world_build_seconds %.6f" % self.build_seconds,
+               "# TYPE realm_sse_clients gauge", "realm_sse_clients %d" % self.sse,
+               "# TYPE realm_executor_alive gauge", "realm_executor_alive %d" % (1 if ex.get("alive") is True else 0),
+               "# TYPE realm_source_errors gauge", "realm_source_errors %d" % len(errs),
+               "# TYPE realm_commands_total counter"]
+        with self.lock:
+            counts = sorted(self.counts.items())
+        for (verb, outcome), n in counts:
+            out.append('realm_commands_total{verb="%s",outcome="%s"} %d' % (verb, outcome, n))
+        return "\n".join(out) + "\n"
+
+    def deep_health(self, now=None):
+        """Each check is "ok" or an error string; the plain health route never depends on these."""
+        now = time.time() if now is None else now
+        spool, checks = self.cfg["spool"], {}
+        try:
+            os.makedirs(spool, exist_ok=True)
+            probe = os.path.join(spool, ".probe-%d" % os.getpid())
+            with open(probe, "w") as f:
+                f.write("x")
+            os.remove(probe)
+            checks["spool"] = "ok"
+        except OSError as e:
+            checks["spool"] = "not writable: %s" % type(e).__name__
+        for name, key in (("state", "state"), ("haiku_state", "haiku_state")):
+            d = self.cfg.get(key)
+            checks[name] = "ok" if d and os.path.isdir(d) and os.access(d, os.R_OK) else "not readable"
+        try:
+            age = now - os.path.getmtime(os.path.join(spool, "catalog.json"))
+            checks["catalog"] = "ok" if age < 60 else "stale (%d s old)" % age
+        except OSError:
+            checks["catalog"] = "missing"
+        return {"ok": True, "checks": checks}
+
     def token_locked(self, now):
         with self.lock:
             return now < self.locked_until
@@ -97,14 +142,19 @@ class Realm:
                 self.bad = []
 
     def submit(self, body, token, now=None):
-        """Return (status, json_body). One log line per call: verb, repo, task and outcome; never the token or the body."""
+        """Return (status, json_body). One JSON log record per call: verb, repo, task, outcome, duration; never the token or the body."""
         now = time.time() if now is None else now
+        t0 = time.time()
         status, obj = self._submit(body, token, now)
         b = body if isinstance(body, dict) else {}
+        verb = safe(b.get("verb"), NAME_RE)
         outcome = "accepted" if status == 202 else "refused: %s" % obj.get("error", status)
-        self.log("%s command verb=%s repo=%s task=%s status=%d outcome=%s" % (
-            time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), safe(b.get("verb"), NAME_RE), safe(b.get("repo"), REPO_RE),
-            safe(b.get("task"), NAME_RE), status, outcome))
+        with self.lock:
+            key = (verb if verb in VERBS else "other", "accepted" if status == 202 else "refused")
+            self.counts[key] = self.counts.get(key, 0) + 1
+        self.log({"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), "event": "command", "verb": verb,
+                  "repo": safe(b.get("repo"), REPO_RE), "task": safe(b.get("task"), NAME_RE), "status": status,
+                  "outcome": outcome, "duration_ms": round((time.time() - t0) * 1000, 1)})
         return status, obj
 
     def _submit(self, body, token, now):
@@ -151,7 +201,18 @@ def handler_for(realm):
         def do_GET(self):
             path = self.path.split("?", 1)[0]
             if path == "/api/health":
+                if "deep=1" in self.path.partition("?")[2].split("&"):
+                    return self.send_json(200, realm.deep_health())
                 return self.send_json(200, {"ok": True})
+            if path == "/api/metrics":
+                data = realm.metrics().encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(data)
+                return
             if path == "/api/world":
                 return self.send_json(200, realm.world())
             if path == "/api/session":
@@ -164,16 +225,19 @@ def handler_for(realm):
             if self.path.split("?", 1)[0] != "/api/command":
                 return self.send_json(404, {"error": "not found"})
             if self.headers.get("Origin") and not self.same_origin():
+                realm.log({"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "event": "error", "status": 403, "outcome": "refused: cross-origin"})
                 return self.send_json(403, {"error": "cross-origin command refused"})
             try:
                 n = int(self.headers.get("Content-Length", "0"))
             except ValueError:
                 n = -1
             if n < 0 or n > MAX_BODY:
+                realm.log({"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "event": "error", "status": 413, "outcome": "refused: body too large"})
                 return self.send_json(413, {"error": "body too large"})
             try:
                 body = json.loads(self.rfile.read(n) or b"{}")
             except ValueError:
+                realm.log({"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "event": "error", "status": 400, "outcome": "refused: invalid JSON"})
                 return self.send_json(400, {"error": "invalid JSON"})
             status, obj = realm.submit(body, self.headers.get("X-Realm-Token", ""))
             self.send_json(status, obj)

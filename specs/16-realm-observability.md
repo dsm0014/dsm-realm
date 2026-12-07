@@ -1,6 +1,6 @@
 # Spec 16 — Observability of the Realm Itself
 
-**Status:** IN PROGRESS (the header badge, the disabled buttons, the fog note and the snapshot age are built 2026-12-06 in `web/health.js`; open: the panel and List view wording, `/api/metrics`, JSON logs, `?deep=1`)
+**Status:** IN PROGRESS (built and tested 2026-12-06: the header badge, the fog note, the snapshot age, `/api/metrics`, JSON log records and `?deep=1`; open: the panel and List view wording, and the scrape and mesh rule in dsm-shai)
 
 ## Purpose
 
@@ -25,6 +25,6 @@ The realm shows the swarm's health; it must also show its own, and say plainly w
 - [x] The snapshot carries the executor heartbeat state and `source_errors` (`test_prometheus_down_is_unknown_not_error`).
 - [x] The header badge "executor offline" and the disabled buttons appear when the heartbeat is stale (the decision is `Health.executorOffline`, tested in `tests/test_health.py`; the badge render was checked by screenshot of the `executor-offline` scenario, not by a DOM test; the buttons' reason text comes from `globalBlock`, also not unit-tested).
 - [ ] `source_errors` and the elements they fog are listed in words in the panel and the List view (done: a note under the header, `Health.notes`, tested, and the snapshot age when over 30 s; open: the panel and the List view, which does not exist yet).
-- [ ] `GET /api/metrics` serves the listed series with no repository names and no token (server test).
-- [ ] Command and error log lines carry the listed fields and never the token or body (server test).
-- [ ] `?deep=1` reports the spool, state directories and catalog freshness without changing the plain route.
+- [x] `GET /api/metrics` serves the listed series with no repository names and no token (`test_metrics_text_has_the_series_and_no_repository_names_or_token`, `test_metrics_and_deep_health_routes`; unknown verbs are counted under `verb="other"`, never as a label).
+- [x] Command and error log lines carry the listed fields and never the token or body (JSON records on standard output: `ts`, `event`, `verb`, `repo`, `task`, `status`, `outcome`, `duration_ms`; `test_command_log_record_...` and `test_rejected_posts_are_logged_as_error_records_without_the_body`; static-file access logs are off).
+- [x] `?deep=1` reports the spool, state directories and catalog freshness without changing the plain route (`test_deep_health_reports_each_check_and_catalog_freshness`, `test_metrics_and_deep_health_routes`; the spool check writes and removes a probe file, since the server mounts the spool read-write).
