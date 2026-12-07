@@ -6,8 +6,8 @@ var Demo = (function () {
 
   var ticks = 0;
 
-  function sample() {
-    var now = Math.floor(Date.now() / 1000);
+  function sample(fixedNow) {
+    var now = fixedNow || Math.floor(Date.now() / 1000);
     return {
       ts: now,
       global: {

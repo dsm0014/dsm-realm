@@ -1,0 +1,68 @@
+/* scenarios.js - named, deterministic demo worlds for ?demo=1&scenario=<name> (spec 21). Loaded after demo.js.
+ * Fixed timestamps and no random numbers, so two renders of a scenario are identical. Names are generic placeholders.
+ */
+(function (Demo) {
+  'use strict';
+
+  var NOW = 1790000000;
+  var NAMES = ['idle', 'running', 'halted', 'kill-switch', 'executor-offline', 'unknown', 'many', 'fleet', 'failures', 'long-names'];
+
+  function base() { return Demo.sample(NOW); }
+  function run(status, i, pr) {
+    return { ts: NOW - 3600 * (i + 1), task: 'task-' + (i % 3), run_id: 'r' + i, status: status, reason: status === 'ok' ? '' : status,
+             chat_calls: 3, haiku_calls: 1, seconds: 60, dry_run: false, pr_url: pr ? 'https://example.com/pull/' + i : null };
+  }
+  function village(name, i, mode) {
+    return { repo: 'demo/' + name, allowed: true, maintainer: { mode: mode || 'observe', suspended: null, last_ts: NOW - 600, last_status: 'ok' },
+             running: null, recent: [run('ok', i, true), run('ok', i + 1, false)], tasks: [{ name: 'task-0', kind: 'swarm' }] };
+  }
+  function many(n) {
+    var w = base(), modes = ['observe', 'merge', 'merge-and-run'];
+    w.repos = [];
+    for (var i = 0; i < n; i++) w.repos.push(village('repo-' + (i < 10 ? '0' : '') + i, i, modes[i % 3]));
+    w.repos[0].running = base().repos[0].running;
+    return w;
+  }
+
+  var BUILD = {
+    idle: function () {
+      var w = base();
+      w.repos[0].running = null;
+      w.repos[0].recent = [run('ok', 0, true), run('failed', 1, false), run('ok', 2, true), run('skipped', 3, false)];
+      w.global.local_slots.in_use = 0; w.global.haiku_slots.in_use = 0;
+      return w;
+    },
+    running: base,
+    halted: function () { var w = base(); w.global.paused = true; return w; },
+    'kill-switch': function () { var w = base(); w.global.kill_switches = ['haiku-disabled']; return w; },
+    'executor-offline': function () { var w = base(); w.global.executor = { alive: false, ts: NOW - 600 }; return w; },
+    unknown: function () {
+      var w = base();
+      w.global = { paused: null, kill_switches: [], haiku: { used_today: null, daily_cap: null }, local_slots: { in_use: null, cap: null },
+                   haiku_slots: { in_use: null, cap: null }, gpu: { vram_used_mb: null, vram_total_mb: null },
+                   source_errors: ['catalog: missing', 'executor: no heartbeat', 'prometheus: unreachable'] };
+      w.repos.forEach(function (r) { delete r.running; r.recent = null; r.maintainer = { mode: null, suspended: null, last_ts: null, last_status: null }; });
+      return w;
+    },
+    many: function () { return many(20); },
+    fleet: function () { return many(50); },
+    failures: function () {
+      var w = base();
+      w.repos[0].recent = [run('failed', 0, false), run('capped', 1, false), run('skipped', 2, false), run('failed', 3, false), run('ok', 4, true)];
+      w.repos[1].maintainer.last_status = 'failed';
+      w.commands.recent = [{ id: 'f1', ts: NOW, verb: 'run', repo: 'demo/beta', task: 'catalog-refresh', state: 'refused', message: 'busy' }];
+      return w;
+    },
+    'long-names': function () {
+      var w = base(), long = 'a-very-long-repository-name-that-keeps-going-and-going';
+      w.repos[0].repo = 'demo/' + long;
+      w.repos[0].running.task = 'an-extremely-long-task-name-for-the-quest-board';
+      w.repos[0].running.steps.forEach(function (s) { s.title = 'a very long step title that does not fit: ' + s.title; });
+      return w;
+    }
+  };
+
+  Demo.scenarios = NAMES;
+  // The world for a scenario name, or null when the name is unknown.
+  Demo.scenario = function (name) { return Object.prototype.hasOwnProperty.call(BUILD, name) ? BUILD[name]() : null; };
+})(Demo);

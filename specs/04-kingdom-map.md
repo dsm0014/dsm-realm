@@ -10,7 +10,7 @@ Specify the map screen: where villages and shared stations sit, what can be sele
 
 **Map**
 - One canvas (`#map`) in a stage that scales to its width. Logical size 1000 x 700 map units; a village is 200 x 150 units.
-- One village per repository. The first 8 repositories stand on an ellipse (centre 500, 340; radii 370 and 215), the first at the top, in the order of the snapshot. Further repositories are hamlet houses, 96 x 40 units, in a row at y = 646, nine to a row.
+- One village per repository. The first 8 repositories stand on an ellipse (centre 500, 340; radii 370 and 215), the first at the top, in the order of the snapshot. Further repositories are hamlet houses, 78 x 30 units, twelve to a row, rows stacked upward from y = 664 with a shared lane road above the top row. Each extra row shrinks the ring (and from two rows its villages are drawn at 0.85) so nothing overlaps. The layout is `web/layout.js`.
 - Shared stations sit in the middle: the mill (local model slots and GPU), the granary (Haiku daily cap) and the river across the map (GPU memory). Dashed roads join each village to the mill and granary.
 - A village that is not `allowed` is drawn closed (the portcullis, no fields); unknown data is fogged (spec 05).
 - The animation clock redraws every frame while the page is visible and the realm is not halted; a halted realm draws still frames, and a hidden tab draws nothing (spec 20).
@@ -34,7 +34,7 @@ Specify the map screen: where villages and shared stations sit, what can be sele
 - [x] A running village shows its quest board, fields, cauldrons, pond and scrolls (screenshot 2026-12-06, `docs/screenshots/demo-running-village.png`).
 - [x] A closed village shows the portcullis; an unknown river is a fogged band with a "?" (screenshot 2026-12-06, `docs/screenshots/demo-full.png`).
 - [ ] Sprites and spacing: no sprite overlaps its neighbour (cooks stand clear of the next cauldron, the hoeing farmer clear of the field), and the village area is used, not mostly empty. See spec 07.
-- [ ] More than 8 repositories: the extra repositories appear as hamlet houses, selectable from the map and from the roster, with no overlap at 20 and 50 repositories.
+- [x] More than 8 repositories: the extra repositories appear as hamlet houses, selectable from the map and from the roster, with no overlap at 20 and 50 repositories (`tests/test_layout.py` checks 0 to 60 repositories for overlap and bounds; screenshots `docs/screenshots/scenario-many.png` and `scenario-fleet.png`; selection by click was not re-tested).
 - [ ] Every tooltip names its state in words, says "inferred" for step state and shows the data's age; a test walks the hit regions of a full snapshot.
 - [ ] Selection survives a snapshot refresh and clears when the repo disappears.
 - [ ] Buttons are disabled with a stated reason in each of: commands locked, executor dead, state unknown, swarm busy.

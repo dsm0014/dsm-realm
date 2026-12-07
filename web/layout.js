@@ -1,0 +1,38 @@
+/* layout.js - where villages and hamlets stand on the 1000 x 700 map (spec 04). Pure: no canvas, no DOM. Loaded before app.js. */
+var Layout = (function () {
+  'use strict';
+
+  var MAX_RING = 8;                       // repos beyond this become hamlet houses
+  var VW = 200, VH = 150, VS_BIG = 1.3;   // one village, in map units
+
+  // Ring villages for the first MAX_RING repos; hamlet houses for the rest, HAM_COLS to a row, rows stacked upward from
+  // the bottom edge. Extra rows shrink the ring so nothing overlaps (20 and 50 repositories, spec 04).
+  var HAM_COLS = 12, HAM_W = 78, HAM_H = 30, HAM_STEP = 82, HAM_ROW = 32, HAM_BOTTOM = 664;
+  function layoutMap(list) {
+    var n = Math.min(list.length, MAX_RING), ring = [], hamlets = [];
+    var extra = Math.max(0, list.length - MAX_RING), rows = Math.ceil(extra / HAM_COLS);
+    var vs = n <= 3 ? 1.45 : n <= 4 ? VS_BIG : rows >= 2 ? 0.85 : 1;   // few villages: larger so sprites read; big fleets: smaller
+    var laneY = rows ? HAM_BOTTOM - (rows - 1) * HAM_ROW - 6 : null;
+    var ccy = 340, ry = 215;
+    if (rows) {
+      var bottom = laneY - 4;
+      ccy = Math.min(340, (12 + bottom) / 2);
+      ry = Math.max(110, Math.min(215, (bottom - 12) / 2 - VH * vs / 2));
+    }
+    list.forEach(function (rep, i) {
+      if (i < MAX_RING) {
+        var a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+        var cx = 500 + 370 * Math.cos(a), cy = ccy + ry * Math.sin(a);
+        ring.push({ rep: rep, x: cx - VW * vs / 2, y: cy - VH * vs / 2, cx: cx, cy: cy, s: vs });
+      } else {
+        var k = i - MAX_RING, col = k % HAM_COLS, row = Math.floor(k / HAM_COLS);
+        var left = (1000 - (HAM_COLS * HAM_STEP - (HAM_STEP - HAM_W))) / 2;
+        var hx = left + col * HAM_STEP, hy = HAM_BOTTOM - row * HAM_ROW;
+        hamlets.push({ rep: rep, x: hx, y: hy, w: HAM_W, h: HAM_H, cx: hx + HAM_W / 2, cy: hy + HAM_H / 2 });
+      }
+    });
+    return { ring: ring, hamlets: hamlets, laneY: laneY };
+  }
+
+  return { layoutMap: layoutMap, MAX_RING: MAX_RING, VW: VW, VH: VH, HAM_COLS: HAM_COLS };
+})();

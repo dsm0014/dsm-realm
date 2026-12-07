@@ -13,7 +13,7 @@ import ast, os, sys
 
 LIMIT = 24000
 # Known oversize files (spec 19 not built yet): current ceiling in characters. Remove an entry when split.
-KNOWN_OVERSIZE = {"web/app.js": 34000}
+KNOWN_OVERSIZE = {"web/app.js": 33600}
 OWN = {"realm", "tests", "tools"}
 CODE_DIRS = ("realm", "tests")
 SIZE_DIRS = ("web", "realm")
