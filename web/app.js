@@ -97,15 +97,17 @@
     var mx = MILL.x + MILL.w / 2, my = MILL.y + MILL.h / 2, gx = GRANARY.x + GRANARY.w / 2;
 
     // roads first, so the villages sit on top of them
-    lay.ring.forEach(function (v) {
-      art.road(ctx, v.cx, v.cy, mx, my);
-      art.road(ctx, v.cx, v.cy, gx, my);
+    safely(function () {                         // scenery must never hide the status picture
+      lay.ring.forEach(function (v) {
+        art.road(ctx, v.cx, v.cy, mx, my);
+        art.road(ctx, v.cx, v.cy, gx, my);
+      });
+      if (lay.laneY !== null) {                  // hamlets share one lane with a single trunk to the mill and granary
+        art.road(ctx, 40, lay.laneY, 960, lay.laneY);
+        art.road(ctx, 500, lay.laneY, mx, my);
+        art.road(ctx, 500, lay.laneY, gx, my);
+      }
     });
-    if (lay.laneY !== null) {                    // hamlets share one lane with a single trunk to the mill and granary
-      art.road(ctx, 40, lay.laneY, 960, lay.laneY);
-      art.road(ctx, 500, lay.laneY, mx, my);
-      art.road(ctx, 500, lay.laneY, gx, my);
-    }
 
     // river: water level is VRAM used / total; fogged when either is unknown
     var gpu = g.gpu || {}, vUsed = num(gpu.vram_used_mb), vTotal = num(gpu.vram_total_mb);
@@ -157,8 +159,15 @@
       drawVillage(ctx, OT, ov, t, isHalt, state.selected === ov.repo);
       art.text(ctx, 'Hamlet: ' + ov.repo + ' (click the village, or outside, to close)', 500, 232, 10, art.COL.ink, 'center', true);
     }
-    Effects.draw(ctx, t, lay.ring, live, still);
+    safely(function () { Effects.draw(ctx, t, lay.ring, live, still); });
     Input.drawFocus(ctx);
+  }
+
+  // Run optional drawing; an exception there leaves the canvas state restored and the rest of the picture drawn.
+  function safely(fn) {
+    ctx.save();
+    try { fn(); } catch (e) { if (window.console) console.error('realm: decoration failed', e); }
+    ctx.restore();
   }
 
   // Size the canvas to the stage (devicePixelRatio aware), keeping the map's aspect ratio.
