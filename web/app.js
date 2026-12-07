@@ -20,6 +20,8 @@
     commandsEnabled: false,
     conn: 'connecting',   // connecting | live | polling | disconnected | demo
     demo: false,
+    runs: {},             // repo -> its past runs (array), 'error', or absent while loading
+    replay: null,         // { repo, run_id, detail, t }: a past run shown instead of the live one (spec 11)
     view: 'map',          // map | list (the List view is the text equivalent, spec 14)
     notice: ''            // result of the last command request, shown in the panel
   };
@@ -37,9 +39,11 @@
   function halted(g) { return !!g && (g.paused === true || (Array.isArray(g.kill_switches) && g.kill_switches.length > 0)); }
   function glob() { return (state.world && state.world.global) || {}; }
   function repos() {
-    return state.world && Array.isArray(state.world.repos)
+    var list = state.world && Array.isArray(state.world.repos)
       ? state.world.repos.filter(function (r) { return r && typeof r.repo === 'string'; })
       : [];
+    var rp = state.replay;                                  // a replayed village shows the past run; the others stay live
+    return rp ? list.map(function (r) { return r.repo === rp.repo ? Object.assign({}, r, { running: Replay.runningAt(rp.detail, rp.t) }) : r; }) : list;
   }
   function findRepo(name) {
     var list = repos();
@@ -181,6 +185,7 @@
 
   function globalBlock() {
     if (state.demo) return 'Demo mode: commands are off.';
+    if (state.replay) return 'Replay is not live: close it to send commands.';
     if (Health.executorOffline(state.world)) return 'The executor is offline, so commands would not run.';
     if (!state.sessionKnown) return 'Command session status unknown.';
     if (!state.commandsEnabled) return 'Commands are disabled on this server.';
@@ -222,7 +227,27 @@
 
   function select(name) {
     state.selected = name;
+    loadRuns(name);
     render();
+  }
+
+  /* ---------- history and replay (spec 11) ---------- */
+
+  function hist() { return state.demo ? Demo.history : Net.history; }
+  function loadRuns(repo) {
+    hist().runs(repo).then(function (j) { state.runs[repo] = Array.isArray(j.runs) ? j.runs : 'error'; }, function () { state.runs[repo] = 'error'; }).then(render);
+  }
+  function openReplay(repo, run) {
+    hist().detail(run.run_id).then(function (d) {
+      state.replay = { repo: repo, run_id: run.run_id, detail: d, t: d.start };
+      render();
+    }, function (err) { state.notice = 'Replay failed: ' + err.message; render(); });
+  }
+  function closeReplay() { state.replay = null; render(); }
+  function scrub(t, released) {
+    if (!state.replay) return;
+    state.replay.t = t;
+    if (released) render(); else paint(still ? 0 : performance.now());
   }
 
   function statusWord(rep) {
@@ -238,6 +263,9 @@
     var old = state.demo ? '' : Health.age(state.world, Date.now() / 1000), hn = Health.notes(state.world);
     $('asof').textContent = (state.world && num(state.world.ts) !== null ? 'as of ' + when(state.world.ts) : '') + (old ? ' · ' + old : '');
     $('exec-badge').hidden = !Health.executorOffline(state.world);
+    var rp = state.replay;
+    $('replay-note').textContent = rp ? 'Replay, not live: ' + rp.repo + ', run ' + Fmt.clean(rp.run_id, 60) + ', at ' + when(rp.t) + '. The other villages are live.' : '';
+    $('replay-note').hidden = !rp;
     $('health-note').textContent = state.problem || 'Unknown or fogged: ' + hn.join(' · ');
     $('health-note').hidden = !(state.problem || hn.length);
 
@@ -276,7 +304,8 @@
   }
 
   function buildPanel(body, rep) {
-    Panel.build(body, rep, { haiku: glob().haiku, left: haikuLeft(), taskPick: taskPick, block: repoBlock(rep), busy: anyBusy(), send: send, notice: state.notice });
+    Panel.build(body, rep, { haiku: glob().haiku, left: haikuLeft(), taskPick: taskPick, block: repoBlock(rep), busy: anyBusy(), send: send, notice: state.notice,
+      history: { runs: state.runs[rep.repo], replay: state.replay, open: function (r) { openReplay(rep.repo, r); }, close: closeReplay, scrub: scrub } });
   }
 
   // Rebuilds the panel, keeping its scroll position and keyboard focus.
@@ -382,7 +411,11 @@
     if (q.get('fx')) fx.add([{ kind: 'sparkle', repo: 'demo/alpha', step: 's2' }, { kind: 'fail_puff', repo: 'demo/beta', step: null }, { kind: 'bell', repo: null, step: null }], 0);   // ?fx=1 shows one of each effect (screenshots)
     if (q.get('focus')) Input.showFocus();           // ?focus=1 shows the keyboard focus ring (screenshots)
     if (q.get('view') === 'list') state.view = 'list';   // ?view=list opens the List view (screenshots)
-    if (q.get('select')) state.selected = q.get('select');   // ?select=NAME opens that village's panel (screenshots)
+    if (q.get('select')) select(q.get('select'));
+    if (q.get('replay')) {                           // ?select=demo/alpha&replay=demo-hist-2&at=0.5 opens a replay at that fraction (screenshots)
+      var f = +(q.get('at') || 0.5);
+      Demo.history.detail(q.get('replay')).then(function (d) { state.replay = { repo: q.get('select') || 'demo/alpha', run_id: d.run_id, detail: d, t: d.start + f * (d.end - d.start) }; render(); });
+    }   // ?select=NAME opens that village's panel (screenshots)
     if (!still) setInterval(function () { setWorld(Demo.step(state.world)); }, 3500);
   }
 

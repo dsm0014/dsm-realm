@@ -17,7 +17,7 @@ class Node_ {
 }
 const box = { String, Array, Object, Number, Date, isFinite, document: { createElement: (t) => new Node_(t), createTextNode: (t) => ({ textContent: String(t) }) } };
 vm.createContext(box);
-for (const f of ['format.js', 'parts.js', 'panel.js']) vm.runInContext(fs.readFileSync(WEB + '/' + f, 'utf8'), box);
+for (const f of ['format.js', 'replay.js', 'parts.js', 'panel.js']) vm.runInContext(fs.readFileSync(WEB + '/' + f, 'utf8'), box);
 const P = vm.runInContext('Panel', box);
 function all(n, out = []) { out.push(n); (n.children || []).forEach(c => all(c, out)); return out; }
 function build(rep, env) { const body = new Node_('div'); P.build(body, rep, Object.assign({ haiku: { used_today: 137, daily_cap: 200 }, left: 63, taskPick: {}, block: '', busy: false, send: () => {}, notice: '' }, env)); return body; }
@@ -54,6 +54,23 @@ body = build({ repo: 'demo/x', running: undefined, recent: undefined, maintainer
 out.unknown = texts(body).filter(t => /unknown|Unknown/i.test(t));
 // a notice is shown
 out.notice = texts(build(rep, { notice: 'Queued plan (id c1).' })).includes('Queued plan (id c1).');
+// history and replay (spec 11)
+const runs = [{ run_id: 'r2', task: 'swarm-example', status: 'ok', ts: 2000, has_detail: true }, { run_id: 'r1', task: 'nightly', status: 'failed', ts: 1000, has_detail: false }];
+const hcalls = []; const hist = (o) => Object.assign({ runs, replay: null, open: (r) => hcalls.push(['open', r.run_id]), close: () => hcalls.push(['close']), scrub: (t, rel) => hcalls.push(['scrub', t, rel]) }, o || {});
+body = build(rep, { history: hist() });
+out.pastRuns = { buttons: all(body).filter(n => n.tag === 'button' && n.attrs && n.attrs['aria-label'] && n.attrs['aria-label'].indexOf('Replay run') === 0).map(n => n.attrs['aria-label']), noDetail: texts(body).includes('no detail kept') };
+all(body).find(n => n.attrs && n.attrs['aria-label'] === 'Replay run r2').handlers.click(); out.opened = hcalls.slice();
+out.states = [undefined, 'error', []].map(r => texts(build(rep, { history: hist({ runs: r }) })).filter(t => ['Loading...', 'History is not available.', 'No past runs.'].includes(t)));
+const detail = { run_id: 'r2', start: 100, end: 400, steps: [{ id: 'a', deps: [], finished_ts: 150 }, { id: 'b', deps: ['a'], finished_ts: 300 }] };
+hcalls.length = 0;
+body = build(rep, { history: hist({ replay: { repo: 'demo/alpha', detail, t: 250 } }) });
+const sl = find(body, 'scrub'); const lab = find(body, 'scrub-when');
+out.scrubber = { min: sl.attrs.min, max: sl.attrs.max, value: sl.attrs.value, ticks: find(body, 'scrub-ticks').children.map(n => +n.attrs.value), label: lab._text, close: !!find(body, 'btn-close-replay') };
+sl.value = '300'; sl.handlers.input.call(sl); out.dragged = { calls: hcalls.slice(), label: lab._text };
+hcalls.length = 0; sl.handlers.change.call(sl); out.released = hcalls.slice();
+find(body, 'btn-close-replay').handlers.click(); out.closed = hcalls.slice(-1);
+body = build(rep, { history: hist({ replay: { repo: 'other/repo', detail, t: 250 } }) });   // a replay of another village does not show here
+out.otherRepo = !find(body, 'scrub');
 console.log(JSON.stringify(out));
 """
 
@@ -99,6 +116,25 @@ class PanelTests(unittest.TestCase):
         self.assertTrue(n["run"])
         self.assertEqual(n["why"], "No task selected.")
         self.assertTrue(n["list"])
+
+    def test_past_runs_offer_replay_only_where_detail_was_kept_and_say_when_there_is_no_history(self):
+        o = self.o
+        self.assertEqual(o["pastRuns"]["buttons"], ["Replay run r2"])
+        self.assertTrue(o["pastRuns"]["noDetail"])
+        self.assertEqual(o["opened"], [["open", "r2"]])
+        self.assertEqual(o["states"], [["Loading..."], ["History is not available."], ["No past runs."]])
+
+    def test_the_scrubber_spans_the_run_and_only_redraws_while_dragging(self):
+        s = self.o["scrubber"]
+        self.assertEqual((s["min"], s["max"], s["value"]), ("100", "400", "250"))                # attributes are strings
+        self.assertEqual(s["ticks"], [150, 300])
+        self.assertTrue(s["label"].endswith("150 s into the run"))
+        self.assertTrue(s["close"])
+        self.assertEqual(self.o["dragged"]["calls"], [["scrub", 300, False]])             # no full render while dragging
+        self.assertTrue(self.o["dragged"]["label"].endswith("200 s into the run"))
+        self.assertEqual(self.o["released"], [["scrub", 300, True]])                       # one on release
+        self.assertEqual(self.o["closed"], [["close"]])
+        self.assertTrue(self.o["otherRepo"])
 
     def test_unknown_values_are_spelled_out_and_the_notice_is_shown(self):
         self.assertTrue(any("run state is not in the snapshot" in t for t in self.o["unknown"]))

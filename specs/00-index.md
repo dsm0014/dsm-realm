@@ -14,7 +14,7 @@ All feature specs for `dsm-realm`. Statuses: `TODO` | `IN PROGRESS` | `DONE` | `
 | 08 | [Scenery and Ground](./08-scenery-and-ground.md) | TODO |
 | 09 | [Animation and Effects](./09-animation-and-effects.md) | IN PROGRESS |
 | 10 | [Quest Board and Plan View](./10-quest-board-and-plan-view.md) | IN PROGRESS |
-| 11 | [History and Replay](./11-history-and-replay.md) | TODO |
+| 11 | [History and Replay](./11-history-and-replay.md) | IN PROGRESS |
 | 12 | [Maintainer Controls (suspend and resume)](./12-maintainer-controls.md) | IN PROGRESS |
 | 13 | [Responsive Layout and Browser Support](./13-responsive-and-browsers.md) | IN PROGRESS |
 | 14 | [Accessibility](./14-accessibility.md) | IN PROGRESS |

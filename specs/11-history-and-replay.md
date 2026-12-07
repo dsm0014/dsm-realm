@@ -1,6 +1,6 @@
 # Spec 11 — History and Replay
 
-**Status:** TODO
+**Status:** IN PROGRESS (built and tested 2026-12-06: the two endpoints, the replay function, the Past runs list, the scrubber and the banner; open: replay against a real swarm's run directories, which has not been tried, and a test that a replay sends no command)
 
 ## Purpose
 
@@ -20,8 +20,8 @@ Let the owner look back: pick a past run and watch its village as it was, step b
 
 ## Acceptance Criteria
 
-- [ ] `/api/runs` lists at most 50 runs for the repo, newest first, with `has_detail` (server test with a fixture spool).
-- [ ] `/api/runs/<id>` returns the plan and step times, and the audit entry alone when the directory is gone.
-- [ ] A traversal, an overlong or a malformed id is refused with 400 and reads nothing outside the runs directory (test with `../` and absolute paths).
-- [ ] The scrubber reproduces the step states at a time from the step times (pure function, unit tested under Node).
-- [ ] Replay shows the "replay, not live" banner, never sends a command and leaves other villages live.
+- [x] `/api/runs` lists at most 50 runs for the repo, newest first, with `has_detail` (server test with a fixture spool: `tests/test_history.py`; maintainer events and runs of other repositories are not listed).
+- [x] `/api/runs/<id>` returns the plan and step times, and the audit entry alone when the directory is gone (`tests/test_history.py`; output files are never read: the test plants a secret in one and checks it is absent).
+- [x] A traversal, an overlong or a malformed id is refused with 400 and reads nothing outside the runs directory (test with `..`, `../x`, `a/b`, `/etc/passwd`, 101 characters, spaces, NUL, an encoded `%2e%2e` over HTTP; a symlink out of the runs directory is not followed).
+- [x] The scrubber reproduces the step states at a time from the step times (`Replay.runningAt`, `tests/test_replay.py`: states at the moments around each finish, clamping before the start and after the end, a step with no finish time, junk input).
+- [ ] Replay shows the "replay, not live" banner, never sends a command and leaves other villages live. Done in part: the banner and the other villages staying live are visible in `docs/screenshots/replay.png` and the visual baselines; while a replay is open every command is blocked with a reason (`globalBlock`); not tested: that block, and the whole flow against a real run directory.

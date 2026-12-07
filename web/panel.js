@@ -5,7 +5,7 @@ var Panel = (function () {
 
   var txt = Fmt.txt, when = Fmt.when, el = Fmt.el, stepItem = Parts.stepItem, recentTable = Parts.recentTable;
 
-  // env: { haiku, left, taskPick, block, busy, send, notice } from the page: the snapshot's Haiku figures, the remaining calls, the task
+  // env: { haiku, left, taskPick, block, busy, send, notice, history } from the page: the snapshot's Haiku figures, the remaining calls, the task
   // chosen per repo, why commands are blocked ('' when they are not), whether a swarm is busy, the send function and the last notice.
   function build(body, rep, env) {
     var run = rep.running, mt = rep.maintainer || {}, h = env.haiku || {}, tasks = Array.isArray(rep.tasks) ? rep.tasks : [];
@@ -83,10 +83,45 @@ var Panel = (function () {
     else if (!recent.length) body.appendChild(el('p', { className: 'muted', text: 'No runs yet.' }));
     else body.appendChild(recentTable(recent.slice(-10).reverse()));
 
+    historySection(body, rep, env.history || {});
+
     body.appendChild(el('h3', { text: 'Available tasks' }));
     body.appendChild(tasks.length
       ? el('ul', null, tasks.map(function (t) { return el('li', { text: txt(t.name) + ' (' + txt(t.kind) + ')' }); }))
       : el('p', { className: 'muted', text: 'None listed.' }));
+  }
+
+  // Past runs and the replay scrubber (spec 11). h: { runs: array | 'error' | undefined (loading), replay: { repo, detail, t } | null,
+  // open(run), close(), scrub(t, released) }. Dragging the slider only updates the label and redraws the map (the panel is not rebuilt
+  // mid-drag); releasing it asks for a full render.
+  function historySection(body, rep, h) {
+    body.appendChild(el('h3', { text: 'Past runs' }));
+    var rp = h.replay && h.replay.repo === rep.repo ? h.replay : null;
+    if (rp) {
+      var d = rp.detail, t = Replay.clamp(d, rp.t);
+      var label = el('span', { id: 'scrub-when', className: 'when', text: when(t) + ' · ' + (t - d.start) + ' s into the run' });
+      body.appendChild(el('div', { className: 'scrub' }, [
+        el('label', { for: 'scrub', text: 'Replay of ' + Fmt.clean(d.run_id, 60) + ' (not live)' }),
+        el('input', { type: 'range', id: 'scrub', min: d.start, max: d.end, step: 1, value: t, list: 'scrub-ticks',
+                      oninput: function () { label.textContent = when(+this.value) + ' · ' + (+this.value - d.start) + ' s into the run'; h.scrub(+this.value, false); },
+                      onchange: function () { h.scrub(+this.value, true); } }),
+        el('datalist', { id: 'scrub-ticks' }, Replay.ticks(d).map(function (x) { return el('option', { value: x }); })),
+        label,
+        el('button', { type: 'button', id: 'btn-close-replay', text: 'Close replay', onclick: h.close })
+      ]));
+    }
+    if (h.runs === undefined) body.appendChild(el('p', { className: 'muted', text: 'Loading...' }));
+    else if (h.runs === 'error') body.appendChild(el('p', { className: 'muted', text: 'History is not available.' }));
+    else if (!h.runs.length) body.appendChild(el('p', { className: 'muted', text: 'No past runs.' }));
+    else {
+      body.appendChild(el('ul', { className: 'pastruns' }, h.runs.slice(0, 10).map(function (r) {
+        return el('li', null, [
+          when(r.ts) + ' · ' + Fmt.clean(r.task, 40) + ' · ' + Fmt.clean(r.status, 12),
+          r.has_detail ? el('button', { type: 'button', text: 'Replay', 'aria-label': 'Replay run ' + Fmt.clean(r.run_id, 60), onclick: function () { h.open(r); } })
+                       : el('span', { className: 'muted', text: 'no detail kept' })
+        ]);
+      })));
+    }
   }
 
   return { build: build };

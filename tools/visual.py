@@ -4,7 +4,7 @@ Chrome; `make test` never runs this). Standard library only.
 
   python3 tools/visual.py [--update] [--scenarios a,b] [--sizes 1400x900,768x1024,390x844]
 
-Renders four scenarios, plus the running scenario with the details panel open and in the List view, into tests/visual/out/ at device scale 1, compares each image with tests/visual/baseline/ using tools/pngdiff.py
+Renders four scenarios, plus the running scenario with the details panel open, in the List view and in a replay, into tests/visual/out/ at device scale 1, compares each image with tests/visual/baseline/ using tools/pngdiff.py
 (channel tolerance 8, at most 0.02% of pixels different; a difference is rendered a second time before it is reported, because a page that did not finish loading shows up as a huge false difference), and on a difference writes `<name>-diff.png` (baseline | new | changed
 pixels in red). --update replaces the baselines with the new renders. Exit 1 on any difference or missing baseline or render.
 """
@@ -17,7 +17,7 @@ import pngdiff, screenshots
 
 SCENARIOS = ["running", "halted", "unknown", "many"]
 # Extra views of the running scenario: (file prefix, query string). They cover the details panel and the List view.
-VIEWS = [("panel", "select=demo/alpha"), ("list", "view=list")]
+VIEWS = [("panel", "select=demo/alpha"), ("list", "view=list"), ("replay", "select=demo/alpha&replay=demo-hist-2&at=0.45")]
 SIZES = ["1400x900", "768x1024", "390x844"]
 MAX_DIFFERENT = 0.0002
 BASE = os.path.join(ROOT, "tests", "visual", "baseline")

@@ -246,3 +246,11 @@ a { color: var(--gold); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 canvas:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Replay (spec 11): the banner and the scrubber. */
+.note.replay { background: #3a2a10; color: var(--gold); border-left: 4px solid var(--gold); }
+.scrub { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.scrub input[type=range] { width: 100%; padding: 0; }
+.scrub .when { color: var(--muted); font-size: 12px; }
+.pastruns { list-style: none; margin: 0; padding: 0; }
+.pastruns li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; flex-wrap: wrap; }
