@@ -38,7 +38,8 @@ class ValidateTests(unittest.TestCase):
             "run confirm string": cmd(verb="run", confirm="true"),
             "maint repo not allowed": cmd(verb="maint-run", repo="dsm0014/fishdex", task=None, confirm=True),
             "maint without confirm": cmd(verb="maint-run", repo="dsm0014/dsm-shai", task=None),
-            "cron switch off by default": cmd(verb="maint-suspend", repo=None, task=None),
+            "maint-suspend is always refused": cmd(verb="maint-suspend", repo=None, task=None),
+            "maint-resume is always refused": cmd(verb="maint-resume", repo=None, task=None),
         }
         for label, c in bad.items():
             with self.subTest(label):
@@ -85,6 +86,15 @@ class HandleTests(unittest.TestCase):
         rid = argv[argv.index("--run-id") + 1]
         self.assertTrue(rid.startswith("swarm-example-"))
         self.assertLessEqual(len(rid), 64)
+
+    def test_maintainer_switches_are_always_refused_with_the_make_commands(self):
+        for verb in ("maint-suspend", "maint-resume"):
+            cid = "c-%s-abcdef123456" % verb.split("-")[1]
+            self.x.handle(cmd(id=cid, verb=verb, repo=None, task=None))
+            r = self.result(cid)
+            self.assertEqual(r["state"], "refused", verb)
+            self.assertIn("make maint-suspend or make maint-resume in dsm-shai", r["message"])
+        self.assertEqual(self.started, [])
 
     def test_plan_is_dry_run(self):
         self.x.handle(cmd())

@@ -74,7 +74,7 @@ dependencies passed, up to the slot caps per worker (2 local, `SWARM_HAIKU_PARAL
 | `run` | repo, task, `confirm:true` | yes | `swarm.py <task.yaml>` in the background, one at a time (see below) |
 | `stop` | none | no | SIGTERM `swarm.py` |
 | `maint-run` | repo, `confirm:true` | yes | `maintain.py --manual --repo <repo>` |
-| `maint-suspend` / `maint-resume` | none | no | refused by the executor unless `$REALM_ALLOW_CRON_SWITCH=1` (needs kube API; v2) |
+| `maint-suspend` / `maint-resume` | none | no | **always refused** (spec 12, option C): "the realm does not change the maintainer; run make maint-suspend or make maint-resume in dsm-shai". The realm holds no Kubernetes rights. |
 | `pause` / `resume` | none | no | `hermes pause` / `hermes resume` |
 
 Executor rules (fail closed): verb in the table; `task` must be a catalog task whose `repo` equals the command's repo;
