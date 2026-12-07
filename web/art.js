@@ -163,7 +163,7 @@ var art = (function () {
       var g0 = state === 'passed' ? 1 : (o.animate ? (o.t / 4000) % 1 : 0.5);
       var fid = state === 'queued' ? 'field_bare' : state === 'passed' ? 'field_golden' : (g0 < 0.5 ? 'field_sprout' : 'field_growing');
       if (atlas.rect(c, fid, 0, x, y, w, h)) {
-        if (state === 'running') drawVillager(c, 'farmer', x + w - 3, y + h, o.animate ? o.t : 0, o.animate ? 'work' : 'sit');
+        if (state === 'running') drawVillager(c, 'farmer', x + w - 12, y + h, o.animate ? o.t : 0, o.animate ? 'work' : 'sit');
         return;
       }
     }
@@ -190,7 +190,7 @@ var art = (function () {
       c.fill();
     }
     if (state === 'running') {
-      drawVillager(c, 'farmer', x + w - 3, y + h, o.animate ? o.t : 0, o.animate ? 'work' : 'sit');
+      drawVillager(c, 'farmer', x + w - 12, y + h, o.animate ? o.t : 0, o.animate ? 'work' : 'sit');
     }
   }
 
@@ -201,7 +201,7 @@ var art = (function () {
     var on = state === 'running', live = on && o.animate;
     var potId = A() ? { queued: 'cookpot_queued', running: 'cookpot_running', passed: 'cookpot_done' }[state] : null;
     if (potId && atlas.drawH(c, potId, live ? tick(o.t, 3, 170) : 1, x, y + 1, M.cookpot)) {
-      drawVillager(c, 'cook', x + 15, y, live ? o.t : 0, !o.animate ? 'sit' : (on ? 'stir' : 'stand'));
+      drawVillager(c, 'cook', x + 9, y, live ? o.t : 0, !o.animate ? 'sit' : (on ? 'stir' : 'stand'));
       return;
     }
     if (on) {
@@ -240,7 +240,7 @@ var art = (function () {
     o = o || {};
     if (typeof state !== 'string') { fog(c, x, y, w, h, '?'); return; }
     if (A() && atlas.rect(c, 'pond', tick(o.t, 2, 900), x + w * 0.15, y - h * 0.5, w * 0.85, h * 1.55)) {
-      drawVillager(c, 'fisher', x + 2, y + h, o.animate ? o.t : 0, o.animate ? 'fish' : 'sit');
+      drawVillager(c, 'fisher', x + 12, y + h, o.animate ? o.t : 0, o.animate ? 'fish' : 'sit');
       if (state === 'passed') atlas.drawH(c, 'fish', 0, x + w * 0.62, y + h * 0.75, M.fish);
       return;
     }
