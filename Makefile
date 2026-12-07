@@ -1,4 +1,4 @@
-.PHONY: help test demo check image art-check screenshots
+.PHONY: help test demo check image art-check screenshots visual visual-update
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
 
@@ -23,3 +23,9 @@ art-check: ## Check committed sprites against art/manifest.json
 
 screenshots: ## Render demo scenarios to docs/screenshots (needs Chrome; see tools/screenshots.py)
 	python3 tools/screenshots.py
+
+visual: ## Compare demo scenarios at three sizes with tests/visual/baseline (needs Chrome)
+	python3 tools/visual.py
+
+visual-update: ## Replace the visual baselines with fresh renders (look at them first)
+	python3 tools/visual.py --update

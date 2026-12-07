@@ -55,6 +55,29 @@ def read_png(path):
     return w, h, bpp, rows
 
 
+def write_png(path, w, h, rows):
+    """Write 8-bit RGB rows (bytes of length w*3 each) as a PNG."""
+    def chunk(kind, body):
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+    raw = b"".join(b"\x00" + bytes(r) for r in rows)
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+
+
+def side_by_side(a, b, out, tolerance=8):
+    """Write baseline | new | difference (changed pixels in red over a dimmed copy of the new image) next to each other."""
+    (w, h, bpp, ra), (_, _, bpp2, rb) = read_png(a), read_png(b)
+    rows = []
+    for y in range(h):
+        la, lb, diff = ra[y], rb[y], bytearray()
+        for x in range(w):
+            pa, pb = la[x * bpp:x * bpp + 3], lb[x * bpp2:x * bpp2 + 3]
+            changed = any(abs(pa[i] - pb[i]) > tolerance for i in range(3))
+            diff += bytes((255, 0, 0)) if changed else bytes(v // 3 for v in pb)
+        rows.append(b"".join(bytes(la[x * bpp:x * bpp + 3]) for x in range(w)) + b"".join(bytes(lb[x * bpp2:x * bpp2 + 3]) for x in range(w)) + bytes(diff))
+    write_png(out, w * 3, h, rows)
+
+
 def compare(a, b, tolerance=8):
     """(different pixel count, bounding box or None, total pixels); sizes must match."""
     (w, h, bpp, ra), (w2, h2, bpp2, rb) = read_png(a), read_png(b)

@@ -206,6 +206,13 @@ a { color: var(--gold); }
 }
 .log ol { margin: 0; padding-left: 18px; font-size: 12px; max-height: 120px; overflow: auto; }
 
+/* Tablets and narrow laptops: the panel goes under the map so the map keeps the full width. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .layout { flex-direction: column; align-items: stretch; }
+  .stage { width: 100%; }
+  .panel { flex: none; width: 100%; max-height: none; }
+}
+
 /* Phones: the side panel becomes a bottom sheet that can be collapsed. */
 @media (max-width: 760px) {
   .layout { flex-direction: column; padding: 8px 8px 60px; }
