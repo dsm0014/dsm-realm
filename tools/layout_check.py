@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Layout checks in real Chrome (spec 13). Local only (needs Chrome); `make test` never runs this. Standard library only.
 
-  python3 tools/layout_check.py [--widths 360,390,768,1920] [--scenario running]
+  python3 tools/layout_check.py [--widths 320,360,390,640,768,1920] [--scenario running]
 
 For each width the demo page is loaded in an iframe of exactly that width and measured: the page must not scroll
 horizontally, and below 761 px every visible button, chip, input and select must be at least 44 x 44 CSS pixels (spec 13: the
@@ -53,7 +53,7 @@ def measure(chrome, port, w, scenario):
 
 def main(argv):
     opts = {argv[i]: argv[i + 1] for i in range(len(argv) - 1) if argv[i].startswith("--")}
-    widths = [int(x) for x in opts.get("--widths", "360,390,768,1920").split(",")]
+    widths = [int(x) for x in opts.get("--widths", "320,360,390,640,768,1920").split(",")]
     scenario = opts.get("--scenario", "running")
     chrome = S.find_chrome()
     if not chrome:
