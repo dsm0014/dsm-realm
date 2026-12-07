@@ -14,11 +14,13 @@ Art is placeholder (procedural shapes behind a single `art` object in `web/`), s
 
 ```
 make demo          # fake swarm + the real executor; open http://127.0.0.1:8080/ , token "demo"
-make test          # offline tests (Python and Node; no browser, no network): 135 at the last count
+make test          # offline tests (Python and Node; no browser, no network): 153 at the last count
 make check         # syntax, repo rules, sprite ids, contrast
 make screenshots   # render demo scenarios to docs/screenshots (needs Chrome)
 make visual        # compare scenarios at three sizes with tests/visual/baseline (needs Chrome)
 make layout        # no horizontal scroll, 44 px touch targets, measured in real Chrome
+make perf          # draw time against the budget, and idle animation frames (--frames); needs Chrome
+make smoke         # build the image, start it, check health and the page (needs Docker; not yet run for real)
 ```
 
 Specs: [`specs/00-index.md`](specs/00-index.md) (21 specs; the status of each and what is left). Open work: [`.specter/tasklist.md`](.specter/tasklist.md) .
