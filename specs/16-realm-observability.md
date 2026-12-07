@@ -1,6 +1,6 @@
 # Spec 16 — Observability of the Realm Itself
 
-**Status:** TODO (a health route, the executor heartbeat and `source_errors` exist; the UI does not show them and there is no metrics route)
+**Status:** IN PROGRESS (the header badge, the disabled buttons, the fog note and the snapshot age are built 2026-12-06 in `web/health.js`; open: the panel and List view wording, `/api/metrics`, JSON logs, `?deep=1`)
 
 ## Purpose
 
@@ -23,8 +23,8 @@ The realm shows the swarm's health; it must also show its own, and say plainly w
 
 - [x] `GET /api/health` answers 200 `{"ok": true}` (`test_world_and_session` and the route in `realm/server.py`).
 - [x] The snapshot carries the executor heartbeat state and `source_errors` (`test_prometheus_down_is_unknown_not_error`).
-- [ ] The header badge "executor offline" and the disabled buttons appear when the heartbeat is stale (Node test of the render function with a stale snapshot).
-- [ ] `source_errors` and the elements they fog are listed in words in the panel and the List view.
+- [x] The header badge "executor offline" and the disabled buttons appear when the heartbeat is stale (the decision is `Health.executorOffline`, tested in `tests/test_health.py`; the badge render was checked by screenshot of the `executor-offline` scenario, not by a DOM test; the buttons' reason text comes from `globalBlock`, also not unit-tested).
+- [ ] `source_errors` and the elements they fog are listed in words in the panel and the List view (done: a note under the header, `Health.notes`, tested, and the snapshot age when over 30 s; open: the panel and the List view, which does not exist yet).
 - [ ] `GET /api/metrics` serves the listed series with no repository names and no token (server test).
 - [ ] Command and error log lines carry the listed fields and never the token or body (server test).
 - [ ] `?deep=1` reports the spool, state directories and catalog freshness without changing the plain route.

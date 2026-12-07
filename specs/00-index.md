@@ -19,7 +19,7 @@ All feature specs for `dsm-realm`. Statuses: `TODO` | `IN PROGRESS` | `DONE` | `
 | 13 | [Responsive Layout and Browser Support](./13-responsive-and-browsers.md) | IN PROGRESS |
 | 14 | [Accessibility](./14-accessibility.md) | IN PROGRESS |
 | 15 | [Security and Hardening](./15-security-and-hardening.md) | IN PROGRESS |
-| 16 | [Observability of the Realm Itself](./16-realm-observability.md) | TODO |
+| 16 | [Observability of the Realm Itself](./16-realm-observability.md) | IN PROGRESS |
 | 17 | [Deployment and Release](./17-deployment-and-release.md) | IN PROGRESS |
 | 18 | [Testing and CI](./18-testing-and-ci.md) | IN PROGRESS |
 | 19 | [Frontend Structure](./19-frontend-structure.md) | IN PROGRESS |

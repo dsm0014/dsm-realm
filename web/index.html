@@ -10,6 +10,7 @@
 <header class="topbar">
   <h1>dsm-realm</h1>
   <span id="conn" class="badge connecting" role="status" aria-live="polite">connecting</span>
+  <span id="exec-badge" class="badge disconnected" role="status" hidden>executor offline</span>
   <div class="global-btns" role="group" aria-label="Global controls">
     <button id="btn-pause" type="button" disabled>Pause</button>
     <button id="btn-stop" type="button" disabled aria-label="Stop the running swarm">Stop</button>
@@ -23,6 +24,7 @@
   <span id="asof" class="asof"></span>
 </header>
 <p id="cmd-note" class="note" hidden></p>
+<p id="health-note" class="note" role="status" hidden></p>
 <nav id="roster" class="roster" aria-label="Villages"></nav>
 <main class="layout">
   <section id="stage" class="stage" aria-label="Kingdom map">
@@ -48,6 +50,7 @@
 <script src="parts.js"></script>
 <script src="demo.js"></script>
 <script src="scenarios.js"></script>
+<script src="health.js"></script>
 <script src="input.js"></script>
 <script src="app.js"></script>
 </body>

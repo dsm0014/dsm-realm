@@ -175,6 +175,7 @@
 
   function globalBlock() {
     if (state.demo) return 'Demo mode: commands are off.';
+    if (Health.executorOffline(state.world)) return 'The executor is offline, so commands would not run.';
     if (!state.sessionKnown) return 'Command session status unknown.';
     if (!state.commandsEnabled) return 'Commands are disabled on this server.';
     if (!state.token) return 'Enter the command token first.';
@@ -235,7 +236,11 @@
     var g = glob(), conn = $('conn');
     conn.textContent = state.conn;
     conn.className = 'badge ' + state.conn;
-    $('asof').textContent = state.world && num(state.world.ts) !== null ? 'as of ' + when(state.world.ts) : '';
+    var old = state.demo ? '' : Health.age(state.world, Date.now() / 1000), hn = Health.notes(state.world);
+    $('asof').textContent = (state.world && num(state.world.ts) !== null ? 'as of ' + when(state.world.ts) : '') + (old ? ' · ' + old : '');
+    $('exec-badge').hidden = !Health.executorOffline(state.world);
+    $('health-note').textContent = 'Unknown or fogged: ' + hn.join(' · ');
+    $('health-note').hidden = !hn.length;
 
     var pauseBtn = $('btn-pause'), stopBtn = $('btn-stop'), gb = globalBlock();
     var paused = g.paused;
