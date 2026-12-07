@@ -1,0 +1,35 @@
+# Spec 17 — Deployment and Release
+
+**Status:** IN PROGRESS (image and integration files exist; rollout steps and release discipline are open)
+
+## Purpose
+
+Describe how the realm gets from this repository into the dsm-shai cluster and how it is changed safely afterwards. The cluster side (Deployment, ingress, network policy, Flux stage) is dsm-shai spec 17; this spec covers what this repository owns.
+
+## Behavior
+
+**Image**
+- `Dockerfile`: `python:3.12-slim`, standard library only, no `pip install`, copies `realm/` and `web/`, runs `python3 -I -m realm` on port 8080. The image's default user is 10001; the cluster manifest runs the pod as UID 10000 so it can read the Hermes data volume, which is allowed because every file in the image is world-readable.
+- The base image is pinned by digest when built for the cluster. The image has no registry: it is built with `make image` (`realm:dev`) and loaded into k3s the way the Hermes image is. The digest is recorded in dsm-shai `deploy/realm/realm.yaml`.
+
+**What this repository gives dsm-shai** (`integration/dsm-shai/`)
+- The deployment files, the Flux stage, the spec copy and the executor patch notes. The executor is copied into dsm-shai `deploy/hermes/jobs/realm/executor.py` by a reviewed pull request there; a test fails when the copy and this repository's `realm/executor.py` differ.
+
+**Release**
+- A release is a tagged commit on `main` with a note listing the specs and criteria it completes. The image tag is `realm:<version>`; the pinned digest in dsm-shai changes only in a reviewed pull request that names the tag.
+- Rollout order (the owner's terminal where noted): build and load the image (`sudo` for the load), create the `realm-token` secret with `sops`, add the Prometheus allow rule, apply the executor patch, wire the Flux stage, run the live checks of dsm-shai spec 17. Each step is a task in dsm-shai's task list.
+- Rollback: `flux suspend kustomization realm` and scale the Deployment to 0; the swarm is unaffected because the realm only reads and writes the spool.
+- `docs/operations.md` (new): the rollout and rollback steps, token rotation, the kill switch, how to read the logs and metrics (spec 16), and how to refresh the screenshots (spec 18).
+
+**Compatibility**
+- The snapshot contract (`docs/contract.md`) is versioned by a `version` field in the snapshot. A change that removes or renames a field raises the version; the executor and the server must agree on it, and the UI shows "version mismatch" instead of drawing a snapshot it does not understand.
+
+## Acceptance Criteria
+
+- [x] The executor copy in dsm-shai matches this repository's executor (`test_dsm_shai_copy_matches_source`).
+- [x] The image installs nothing and runs a non-root user (`Dockerfile`).
+- [ ] `make image` builds and the container starts, answers `/api/health` and serves `/` (a script run before each release).
+- [ ] The snapshot carries `version`, and the UI refuses an unknown version with a visible message (state and Node tests).
+- [ ] `docs/operations.md` exists with rollout, rollback, token rotation, kill switch and screenshot refresh.
+- [ ] The rollout tasks in dsm-shai's task list are done and dsm-shai spec 17's live checks pass.
+- [ ] A release note lists the specs completed since the last tag.
