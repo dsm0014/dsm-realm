@@ -111,7 +111,7 @@ canvas {
   border-radius: 8px;
   touch-action: pan-y;
 }
-.zoombar { position: absolute; right: 8px; top: 8px; display: flex; gap: 6px; }
+.zoombar { position: absolute; left: 8px; top: 8px; display: flex; gap: 6px; }
 .zoombar button { min-width: 44px; min-height: 44px; background: rgba(42, 33, 22, 0.88); }
 
 .tip {

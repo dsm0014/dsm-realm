@@ -33,7 +33,7 @@
   function $(id) { return document.getElementById(id); }
   var txt = Fmt.txt, num = Fmt.num, shortName = Fmt.shortName, when = Fmt.when, stateOf = Fmt.stateOf, el = Fmt.el, STEP_STATES = Fmt.STEP_STATES;
   var villageTip = Tips.village, stepTip = Tips.step, boardTip = Tips.board, maintainerTip = Tips.maintainer, recentTip = Tips.recent;
-  var drawVillage = Village.draw;
+  var drawVillage = Village.draw, fx = Effects.create();
   function halted(g) { return !!g && (g.paused === true || (Array.isArray(g.kill_switches) && g.kill_switches.length > 0)); }
   function glob() { return (state.world && state.world.global) || {}; }
   function repos() {
@@ -83,7 +83,8 @@
       return;
     }
     var g = glob(), list = repos(), lay = layoutMap(list), isHalt = halted(g), animate = !isHalt;       // animate = working poses (a halted village sits); motion is separate
-    animating = animate && !reduced && !still && list.some(function (r) { return r.running && typeof r.running === 'object'; });   // spec 20: frames only while something moves
+    var live = reduced ? [] : fx.active(t);          // event effects (spec 09)
+    animating = !reduced && !still && (live.length > 0 || animate && list.some(function (r) { return r.running && typeof r.running === 'object'; }));   // spec 20: frames only while something moves
     var root = makeT(0, 0, 1, null);
     var mx = MILL.x + MILL.w / 2, my = MILL.y + MILL.h / 2, gx = GRANARY.x + GRANARY.w / 2;
 
@@ -148,6 +149,7 @@
       drawVillage(ctx, OT, ov, t, isHalt, state.selected === ov.repo);
       art.text(ctx, 'Hamlet: ' + ov.repo + ' (click the village, or outside, to close)', 500, 232, 10, art.COL.ink, 'center', true);
     }
+    Effects.draw(ctx, t, lay.ring, live, still);
     Input.drawFocus(ctx);
   }
 
@@ -347,6 +349,7 @@
     var prev = state.world;
     state.world = w;
     if (prev) ann.push(Announce.diff(prev, w));
+    if (prev && !reduced && !still) fx.add(Effects.diff(prev, w), performance.now());
     if (state.selected && !findRepo(state.selected)) state.selected = null;
     if (state.openHamlet && !findRepo(state.openHamlet)) state.openHamlet = null;
     render();
@@ -376,6 +379,7 @@
     still = d.still;                                 // a named scenario is fixed: no stepping, still poses
     setWorld(d.world);
     if (q.get('zoom')) Input.zoomAt(+q.get('zoom'), +(q.get('zx') || 500), +(q.get('zy') || 150));   // ?zoom=2.5&zx=500&zy=150 (screenshots)
+    if (q.get('fx')) fx.add([{ kind: 'sparkle', repo: 'demo/alpha', step: 's2' }, { kind: 'fail_puff', repo: 'demo/beta', step: null }, { kind: 'bell', repo: null, step: null }], 0);   // ?fx=1 shows one of each effect (screenshots)
     if (q.get('focus')) Input.showFocus();           // ?focus=1 shows the keyboard focus ring (screenshots)
     if (q.get('view') === 'list') state.view = 'list';   // ?view=list opens the List view (screenshots)
     if (q.get('select')) state.selected = q.get('select');   // ?select=NAME opens that village's panel (screenshots)
