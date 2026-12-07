@@ -39,7 +39,7 @@ Make the realm showable and testable without a cluster: a fake swarm for the ser
 
 - [x] `make demo` starts and serves the page, and the client demo renders a running scenario (screenshots 2026-12-06).
 - [x] The ten named scenarios exist and render; `?scenario=` selects one (`web/scenarios.js`; `tests/test_scenarios.py`; screenshots 2026-12-06 of unknown, halted, many and fleet in `docs/screenshots/scenario-*.png`; the other six were rendered and looked at but are not committed; `?still=1` freezes animation, and a named scenario is still by default).
-- [ ] Two renders of any scenario are pixel-identical (visual test).
-- [ ] Every scenario has a JSON fixture under `tests/fixtures/` that builds through the real state builder (state test).
+- [ ] Two renders of any scenario are pixel-identical (visual test). Done in part: `make visual` renders running, halted, unknown and many at three sizes, and a second run matched all 12 exactly; an earlier comparison of `failures` and `long-names` at 2x differed in one pixel row, not investigated.
+- [ ] Every scenario has a JSON fixture under `tests/fixtures/` that builds through the real state builder (state test). Done in part: all ten scenarios are exported by `tools/export_fixtures.py` to `tests/fixtures/*.json`, `tests/test_fixtures.py` fails when a fixture is stale, orphaned or uses a field not documented in `docs/contract.md`, and checks for real names and tokens; open: the fixtures are not yet fed through `realm.state` (they are snapshots, and the state builder builds snapshots from files, so this needs spool fixtures too).
 - [ ] The server demo can reproduce `running`, `halted` and `kill-switch`.
-- [ ] The README names the scenarios and `make screenshots` renders them.
+- [x] The README names the scenarios and `make screenshots` renders them (README, section Demo scenarios; `make screenshots` renders four by default, `tools/screenshots.py --scenarios` any).

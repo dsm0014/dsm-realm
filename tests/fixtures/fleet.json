@@ -1,0 +1,2259 @@
+{
+ "commands": {
+  "recent": [
+   {
+    "id": "demo-1",
+    "message": "dry run wrote a plan",
+    "repo": "demo/alpha",
+    "state": "done",
+    "task": "swarm-example",
+    "verb": "plan"
+   },
+   {
+    "id": "demo-2",
+    "message": "busy",
+    "repo": "demo/beta",
+    "state": "refused",
+    "task": "catalog-refresh",
+    "verb": "run"
+   }
+  ]
+ },
+ "global": {
+  "gpu": {
+   "vram_total_mb": null,
+   "vram_used_mb": null
+  },
+  "haiku": {
+   "daily_cap": 200,
+   "used_today": 137
+  },
+  "haiku_slots": {
+   "cap": 2,
+   "in_use": 1
+  },
+  "kill_switches": [],
+  "local_slots": {
+   "cap": 2,
+   "in_use": 1
+  },
+  "paused": false,
+  "source_errors": [
+   "prometheus: unreachable"
+  ]
+ },
+ "repos": [
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/0",
+     "reason": "",
+     "run_id": "r0",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789996400
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r1",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789992800
+    }
+   ],
+   "repo": "demo/repo-00",
+   "running": {
+    "run_id": "demo-run-2",
+    "started_ts": 1789999700,
+    "steps": [
+     {
+      "deps": [],
+      "id": "s0",
+      "state": "passed",
+      "tag": "normal",
+      "title": "summarise a.md",
+      "worker": "chat"
+     },
+     {
+      "deps": [],
+      "id": "s1",
+      "state": "passed",
+      "tag": "normal",
+      "title": "summarise b.md",
+      "worker": "chat"
+     },
+     {
+      "deps": [
+       "s0"
+      ],
+      "id": "s2",
+      "state": "running",
+      "tag": "normal",
+      "title": "index the docs",
+      "worker": "chat"
+     },
+     {
+      "deps": [
+       "s1"
+      ],
+      "id": "s3",
+      "state": null,
+      "tag": "normal",
+      "title": "draft changelog",
+      "worker": "chat"
+     },
+     {
+      "deps": [],
+      "id": "s4",
+      "state": "running",
+      "tag": "hard",
+      "title": "search prior art for parsers",
+      "worker": "haiku"
+     },
+     {
+      "deps": [
+       "s2",
+       "s4"
+      ],
+      "id": "s5",
+      "state": "queued",
+      "tag": "hard",
+      "title": "resolve merge conflicts",
+      "worker": "haiku"
+     }
+    ],
+    "task": "swarm-example"
+   },
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/1",
+     "reason": "",
+     "run_id": "r1",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789992800
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r2",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789989200
+    }
+   ],
+   "repo": "demo/repo-01",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/2",
+     "reason": "",
+     "run_id": "r2",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789989200
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r3",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789985600
+    }
+   ],
+   "repo": "demo/repo-02",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/3",
+     "reason": "",
+     "run_id": "r3",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789985600
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r4",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789982000
+    }
+   ],
+   "repo": "demo/repo-03",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/4",
+     "reason": "",
+     "run_id": "r4",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789982000
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r5",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789978400
+    }
+   ],
+   "repo": "demo/repo-04",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/5",
+     "reason": "",
+     "run_id": "r5",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789978400
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r6",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789974800
+    }
+   ],
+   "repo": "demo/repo-05",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/6",
+     "reason": "",
+     "run_id": "r6",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789974800
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r7",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789971200
+    }
+   ],
+   "repo": "demo/repo-06",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/7",
+     "reason": "",
+     "run_id": "r7",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789971200
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r8",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789967600
+    }
+   ],
+   "repo": "demo/repo-07",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/8",
+     "reason": "",
+     "run_id": "r8",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789967600
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r9",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789964000
+    }
+   ],
+   "repo": "demo/repo-08",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/9",
+     "reason": "",
+     "run_id": "r9",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789964000
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r10",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789960400
+    }
+   ],
+   "repo": "demo/repo-09",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/10",
+     "reason": "",
+     "run_id": "r10",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789960400
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r11",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789956800
+    }
+   ],
+   "repo": "demo/repo-10",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/11",
+     "reason": "",
+     "run_id": "r11",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789956800
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r12",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789953200
+    }
+   ],
+   "repo": "demo/repo-11",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/12",
+     "reason": "",
+     "run_id": "r12",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789953200
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r13",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789949600
+    }
+   ],
+   "repo": "demo/repo-12",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/13",
+     "reason": "",
+     "run_id": "r13",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789949600
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r14",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789946000
+    }
+   ],
+   "repo": "demo/repo-13",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/14",
+     "reason": "",
+     "run_id": "r14",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789946000
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r15",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789942400
+    }
+   ],
+   "repo": "demo/repo-14",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/15",
+     "reason": "",
+     "run_id": "r15",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789942400
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r16",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789938800
+    }
+   ],
+   "repo": "demo/repo-15",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/16",
+     "reason": "",
+     "run_id": "r16",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789938800
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r17",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789935200
+    }
+   ],
+   "repo": "demo/repo-16",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/17",
+     "reason": "",
+     "run_id": "r17",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789935200
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r18",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789931600
+    }
+   ],
+   "repo": "demo/repo-17",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/18",
+     "reason": "",
+     "run_id": "r18",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789931600
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r19",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789928000
+    }
+   ],
+   "repo": "demo/repo-18",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/19",
+     "reason": "",
+     "run_id": "r19",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789928000
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r20",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789924400
+    }
+   ],
+   "repo": "demo/repo-19",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/20",
+     "reason": "",
+     "run_id": "r20",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789924400
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r21",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789920800
+    }
+   ],
+   "repo": "demo/repo-20",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/21",
+     "reason": "",
+     "run_id": "r21",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789920800
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r22",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789917200
+    }
+   ],
+   "repo": "demo/repo-21",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/22",
+     "reason": "",
+     "run_id": "r22",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789917200
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r23",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789913600
+    }
+   ],
+   "repo": "demo/repo-22",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/23",
+     "reason": "",
+     "run_id": "r23",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789913600
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r24",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789910000
+    }
+   ],
+   "repo": "demo/repo-23",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/24",
+     "reason": "",
+     "run_id": "r24",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789910000
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r25",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789906400
+    }
+   ],
+   "repo": "demo/repo-24",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/25",
+     "reason": "",
+     "run_id": "r25",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789906400
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r26",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789902800
+    }
+   ],
+   "repo": "demo/repo-25",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/26",
+     "reason": "",
+     "run_id": "r26",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789902800
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r27",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789899200
+    }
+   ],
+   "repo": "demo/repo-26",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/27",
+     "reason": "",
+     "run_id": "r27",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789899200
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r28",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789895600
+    }
+   ],
+   "repo": "demo/repo-27",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/28",
+     "reason": "",
+     "run_id": "r28",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789895600
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r29",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789892000
+    }
+   ],
+   "repo": "demo/repo-28",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/29",
+     "reason": "",
+     "run_id": "r29",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789892000
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r30",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789888400
+    }
+   ],
+   "repo": "demo/repo-29",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/30",
+     "reason": "",
+     "run_id": "r30",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789888400
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r31",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789884800
+    }
+   ],
+   "repo": "demo/repo-30",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/31",
+     "reason": "",
+     "run_id": "r31",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789884800
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r32",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789881200
+    }
+   ],
+   "repo": "demo/repo-31",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/32",
+     "reason": "",
+     "run_id": "r32",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789881200
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r33",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789877600
+    }
+   ],
+   "repo": "demo/repo-32",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/33",
+     "reason": "",
+     "run_id": "r33",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789877600
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r34",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789874000
+    }
+   ],
+   "repo": "demo/repo-33",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/34",
+     "reason": "",
+     "run_id": "r34",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789874000
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r35",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789870400
+    }
+   ],
+   "repo": "demo/repo-34",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/35",
+     "reason": "",
+     "run_id": "r35",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789870400
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r36",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789866800
+    }
+   ],
+   "repo": "demo/repo-35",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/36",
+     "reason": "",
+     "run_id": "r36",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789866800
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r37",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789863200
+    }
+   ],
+   "repo": "demo/repo-36",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/37",
+     "reason": "",
+     "run_id": "r37",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789863200
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r38",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789859600
+    }
+   ],
+   "repo": "demo/repo-37",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/38",
+     "reason": "",
+     "run_id": "r38",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789859600
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r39",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789856000
+    }
+   ],
+   "repo": "demo/repo-38",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/39",
+     "reason": "",
+     "run_id": "r39",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789856000
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r40",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789852400
+    }
+   ],
+   "repo": "demo/repo-39",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/40",
+     "reason": "",
+     "run_id": "r40",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789852400
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r41",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789848800
+    }
+   ],
+   "repo": "demo/repo-40",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/41",
+     "reason": "",
+     "run_id": "r41",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789848800
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r42",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789845200
+    }
+   ],
+   "repo": "demo/repo-41",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/42",
+     "reason": "",
+     "run_id": "r42",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789845200
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r43",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789841600
+    }
+   ],
+   "repo": "demo/repo-42",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/43",
+     "reason": "",
+     "run_id": "r43",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789841600
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r44",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789838000
+    }
+   ],
+   "repo": "demo/repo-43",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/44",
+     "reason": "",
+     "run_id": "r44",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789838000
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r45",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789834400
+    }
+   ],
+   "repo": "demo/repo-44",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/45",
+     "reason": "",
+     "run_id": "r45",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789834400
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r46",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789830800
+    }
+   ],
+   "repo": "demo/repo-45",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/46",
+     "reason": "",
+     "run_id": "r46",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789830800
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r47",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789827200
+    }
+   ],
+   "repo": "demo/repo-46",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/47",
+     "reason": "",
+     "run_id": "r47",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789827200
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r48",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789823600
+    }
+   ],
+   "repo": "demo/repo-47",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/48",
+     "reason": "",
+     "run_id": "r48",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-0",
+     "ts": 1789823600
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r49",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789820000
+    }
+   ],
+   "repo": "demo/repo-48",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": "https://example.com/pull/49",
+     "reason": "",
+     "run_id": "r49",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-1",
+     "ts": 1789820000
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r50",
+     "seconds": 60,
+     "status": "ok",
+     "task": "task-2",
+     "ts": 1789816400
+    }
+   ],
+   "repo": "demo/repo-49",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "task-0"
+    }
+   ]
+  }
+ ],
+ "ts": 1790000000
+}

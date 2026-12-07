@@ -28,7 +28,7 @@ Build order (each is one `/do-spec` run; sizes are guesses):
 
 - [ ] [needs-owner] **Spec 18, testing and CI (XS left):** the spec-consistency check inside `make check` (it runs from `make test` today). Everything else, including `make visual`, is done.
 - [ ] [needs-owner] **Spec 19, frontend structure (M left):** `app.js` is under 24000 characters (plain scripts); convert to ES modules under `web/js/` as the spec lays out, with `tools/screenshots.py` and `tools/pngdiff.py` as the before and after check. `app.js` is 22.3 KB: net access is in `web/net.js`.
-- [ ] [needs-owner] **Spec 21, demo scenarios and fixtures (S left):** JSON fixtures under `tests/fixtures/` built through the real state builder, and the server demo reproducing `running`, `halted` and `kill-switch`. The ten scenarios and `?scenario=` exist.
+- [ ] [needs-owner] **Spec 21, demo scenarios and fixtures (S left):** spool fixtures that build through the real state builder, the server demo reproducing `running`, `halted` and `kill-switch`, and the one-pixel-row difference in `failures` and `long-names`. The ten scenarios, `?scenario=`, JSON snapshot fixtures and their contract test exist.
 - [ ] [needs-owner] **Spec 07, sprite integration (L):** the rest of the sprites, the metrics table, the spacing pass.
 - [ ] [needs-owner] **Spec 08, scenery and ground (L):** pack the first tileset sheet (the owner's reference sheet, saved under the Claude uploads folder) and draw grass, paths and decoration.
 - [ ] [needs-owner] **Spec 10, quest board and plan view (M):** layered board layout and the ghosted dry-run plan (the executor's `plan` result carries the plan).

@@ -1,0 +1,100 @@
+{
+ "commands": {
+  "recent": [
+   {
+    "id": "demo-1",
+    "message": "dry run wrote a plan",
+    "repo": "demo/alpha",
+    "state": "done",
+    "task": "swarm-example",
+    "verb": "plan"
+   },
+   {
+    "id": "demo-2",
+    "message": "busy",
+    "repo": "demo/beta",
+    "state": "refused",
+    "task": "catalog-refresh",
+    "verb": "run"
+   }
+  ]
+ },
+ "global": {
+  "gpu": {
+   "vram_total_mb": null,
+   "vram_used_mb": null
+  },
+  "haiku": {
+   "daily_cap": null,
+   "used_today": null
+  },
+  "haiku_slots": {
+   "cap": null,
+   "in_use": null
+  },
+  "kill_switches": [],
+  "local_slots": {
+   "cap": null,
+   "in_use": null
+  },
+  "paused": null,
+  "source_errors": [
+   "catalog: missing",
+   "executor: no heartbeat",
+   "prometheus: unreachable"
+  ]
+ },
+ "repos": [
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": null,
+    "last_ts": null,
+    "mode": null,
+    "suspended": null
+   },
+   "recent": null,
+   "repo": "demo/alpha",
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "swarm-example"
+    },
+    {
+     "kind": "swarm",
+     "name": "nightly-lint"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": null,
+    "last_ts": null,
+    "mode": null,
+    "suspended": null
+   },
+   "recent": null,
+   "repo": "demo/beta",
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "catalog-refresh"
+    }
+   ]
+  },
+  {
+   "allowed": false,
+   "maintainer": {
+    "last_status": null,
+    "last_ts": null,
+    "mode": null,
+    "suspended": null
+   },
+   "recent": null,
+   "repo": "demo/locked",
+   "tasks": []
+  }
+ ],
+ "ts": 1790000000
+}

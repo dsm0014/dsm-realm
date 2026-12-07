@@ -1,0 +1,224 @@
+{
+ "commands": {
+  "recent": [
+   {
+    "id": "demo-1",
+    "message": "dry run wrote a plan",
+    "repo": "demo/alpha",
+    "state": "done",
+    "task": "swarm-example",
+    "verb": "plan"
+   },
+   {
+    "id": "demo-2",
+    "message": "busy",
+    "repo": "demo/beta",
+    "state": "refused",
+    "task": "catalog-refresh",
+    "verb": "run"
+   }
+  ]
+ },
+ "global": {
+  "gpu": {
+   "vram_total_mb": null,
+   "vram_used_mb": null
+  },
+  "haiku": {
+   "daily_cap": 200,
+   "used_today": 137
+  },
+  "haiku_slots": {
+   "cap": 2,
+   "in_use": 1
+  },
+  "kill_switches": [],
+  "local_slots": {
+   "cap": 2,
+   "in_use": 1
+  },
+  "paused": true,
+  "source_errors": [
+   "prometheus: unreachable"
+  ]
+ },
+ "repos": [
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "ok",
+    "last_ts": 1789999400,
+    "mode": "merge-and-run",
+    "suspended": null
+   },
+   "recent": [
+    {
+     "chat_calls": 7,
+     "dry_run": false,
+     "haiku_calls": 2,
+     "pr_url": "https://example.com/pull/1",
+     "reason": "",
+     "run_id": "demo-run-1",
+     "seconds": 120,
+     "status": "ok",
+     "task": "swarm-example",
+     "ts": 1789996400
+    },
+    {
+     "chat_calls": 3,
+     "dry_run": false,
+     "haiku_calls": 0,
+     "pr_url": null,
+     "reason": "tests red",
+     "run_id": "demo-run-0",
+     "seconds": 44,
+     "status": "failed",
+     "task": "nightly-lint",
+     "ts": 1789992800
+    },
+    {
+     "chat_calls": 0,
+     "dry_run": true,
+     "haiku_calls": 0,
+     "pr_url": null,
+     "reason": "daily cap",
+     "run_id": "demo-run-x",
+     "seconds": 1,
+     "status": "capped",
+     "task": "swarm-example",
+     "ts": 1789991000
+    }
+   ],
+   "repo": "demo/alpha",
+   "running": {
+    "run_id": "demo-run-2",
+    "started_ts": 1789999700,
+    "steps": [
+     {
+      "deps": [],
+      "id": "s0",
+      "state": "passed",
+      "tag": "normal",
+      "title": "summarise a.md",
+      "worker": "chat"
+     },
+     {
+      "deps": [],
+      "id": "s1",
+      "state": "passed",
+      "tag": "normal",
+      "title": "summarise b.md",
+      "worker": "chat"
+     },
+     {
+      "deps": [
+       "s0"
+      ],
+      "id": "s2",
+      "state": "running",
+      "tag": "normal",
+      "title": "index the docs",
+      "worker": "chat"
+     },
+     {
+      "deps": [
+       "s1"
+      ],
+      "id": "s3",
+      "state": null,
+      "tag": "normal",
+      "title": "draft changelog",
+      "worker": "chat"
+     },
+     {
+      "deps": [],
+      "id": "s4",
+      "state": "running",
+      "tag": "hard",
+      "title": "search prior art for parsers",
+      "worker": "haiku"
+     },
+     {
+      "deps": [
+       "s2",
+       "s4"
+      ],
+      "id": "s5",
+      "state": "queued",
+      "tag": "hard",
+      "title": "resolve merge conflicts",
+      "worker": "haiku"
+     }
+    ],
+    "task": "swarm-example"
+   },
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "swarm-example"
+    },
+    {
+     "kind": "swarm",
+     "name": "nightly-lint"
+    }
+   ]
+  },
+  {
+   "allowed": true,
+   "maintainer": {
+    "last_status": "capped",
+    "last_ts": 1789995000,
+    "mode": "observe",
+    "suspended": true
+   },
+   "recent": [
+    {
+     "chat_calls": 0,
+     "dry_run": false,
+     "haiku_calls": 0,
+     "pr_url": null,
+     "reason": "no changes",
+     "run_id": "r9",
+     "seconds": 2,
+     "status": "skipped",
+     "task": "catalog-refresh",
+     "ts": 1789980000
+    },
+    {
+     "chat_calls": 4,
+     "dry_run": false,
+     "haiku_calls": 1,
+     "pr_url": null,
+     "reason": "",
+     "run_id": "r8",
+     "seconds": 61,
+     "status": "ok",
+     "task": "catalog-refresh",
+     "ts": 1789960000
+    }
+   ],
+   "repo": "demo/beta",
+   "running": null,
+   "tasks": [
+    {
+     "kind": "swarm",
+     "name": "catalog-refresh"
+    }
+   ]
+  },
+  {
+   "allowed": false,
+   "maintainer": {
+    "last_status": null,
+    "last_ts": null,
+    "mode": "observe",
+    "suspended": null
+   },
+   "recent": null,
+   "repo": "demo/locked",
+   "running": null,
+   "tasks": []
+  }
+ ],
+ "ts": 1790000000
+}
