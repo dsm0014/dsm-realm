@@ -51,6 +51,20 @@ class PngDiffTests(unittest.TestCase):
         self.assertEqual(run(self.a, self.b, "--tolerance", "2")[0], 1)
         self.assertEqual(run(self.a, self.b, "--tolerance", "2", "--max-different", "1")[0], 0)
 
+    def test_side_by_side_is_three_times_as_wide_and_marks_changed_pixels_red(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import pngdiff
+        png(self.a, 6, 4, lambda x, y: (10, 10, 10, 255))
+        png(self.b, 6, 4, lambda x, y: (200, 10, 10, 255) if (x, y) == (2, 1) else (10, 10, 10, 255))
+        out = os.path.join(self.t, "diff.png")
+        pngdiff.side_by_side(self.a, self.b, out)
+        w, h, bpp, rows = pngdiff.read_png(out)
+        self.assertEqual((w, h), (18, 4))
+        self.assertEqual(tuple(rows[1][(12 + 2) * bpp:(12 + 2) * bpp + 3]), (255, 0, 0))          # the changed pixel, in the third panel
+        self.assertEqual(tuple(rows[0][(12 + 0) * bpp:(12 + 0) * bpp + 3]), (3, 3, 3))            # unchanged pixels are dimmed
+        self.assertEqual(tuple(rows[1][2 * bpp:2 * bpp + 3]), (10, 10, 10))                       # panel 1 is the baseline as it was
+        self.assertEqual(tuple(rows[1][(6 + 2) * bpp:(6 + 2) * bpp + 3]), (200, 10, 10))          # panel 2 is the new image
+
     def test_size_mismatch_and_bad_files_exit_2(self):
         png(self.a, 4, 4, lambda x, y: (0, 0, 0, 255))
         png(self.b, 5, 4, lambda x, y: (0, 0, 0, 255))
