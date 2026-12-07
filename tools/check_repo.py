@@ -25,6 +25,8 @@ EXECUTOR = ("realm/executor.py", "integration/dsm-shai/deploy/hermes/jobs/realm/
 def problems(root):
     out = []
     stdlib = set(sys.stdlib_module_names)
+    tools_dir = os.path.join(root, "tools")
+    own = OWN | {f[:-3] for f in (os.listdir(tools_dir) if os.path.isdir(tools_dir) else []) if f.endswith(".py")}   # our own tools may be imported by tests
     for d in CODE_DIRS:
         for dp, _, files in os.walk(os.path.join(root, d)):
             for f in sorted(files):
@@ -45,7 +47,7 @@ def problems(root):
                         names = [node.module or ""]
                     for n in names:
                         top = n.split(".")[0]
-                        if top not in stdlib and top not in OWN:
+                        if top not in stdlib and top not in own:
                             out.append("%s: third-party import '%s' (spec 01)" % (rel, n))
     for d in SIZE_DIRS:
         for dp, _, files in os.walk(os.path.join(root, d)):
