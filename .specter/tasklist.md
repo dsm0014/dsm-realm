@@ -37,7 +37,7 @@ Build order (each is one `/do-spec` run; sizes are guesses):
 - [ ] [needs-owner] **Spec 15 leftovers (S):** the token rotation text in `docs/operations.md` (the swarm task above).
 - [ ] [needs-owner] **Spec 16 leftovers (S):** dsm-shai's scrape and mesh rule.
 - [ ] [needs-owner] **Spec 11, history and replay (S left):** try it against a real swarm's run directories once the realm runs in the cluster, and a test that replay blocks commands. The endpoints, `Replay`, the list, the scrubber and the banner are built.
-- [ ] [needs-owner] **Spec 20 leftovers (S):** the ten-clients-one-build server test and a run of the benchmark on the owner's laptop. The draw benchmark `make perf`, texture caching, the frame loop, the page-weight check and the 50-repository snapshot test are done.
+- [ ] [needs-owner] **Spec 20 leftovers (S):** a run of the benchmark on the owner's laptop. The draw benchmark `make perf`, texture caching, the frame loop, the page-weight check and the 50-repository snapshot test and the ten-clients test are done.
 - [ ] [needs-owner] **Spec 17, deployment and release (M):** the snapshot version field, the image smoke script and the rollout tasks in dsm-shai's task list.
 - [ ] [needs-owner] **Spec 12 leftovers (S):** the List view wording (needs spec 14) and the dsm-shai copy PR (dsm-shai #264, open).
 - [ ] [needs-owner] **Spec 06 leftovers (S):** make the packer deterministic, remove the magenta fringe, add the packer test (the check script and make target are in section A).

@@ -11,6 +11,23 @@ class SubmitTests(unittest.TestCase):
     def tearDown(self):
         self.e.close()
 
+    def test_ten_clients_cause_one_snapshot_build_a_second(self):
+        builds = []
+        real = server.state.build_world
+        server.state.build_world = lambda cfg, now: (builds.append(now), real(cfg, now))[1]
+        try:
+            ts = [threading.Thread(target=self.r.world) for _ in range(10)]
+            [t.start() for t in ts]
+            [t.join() for t in ts]
+            self.assertEqual(len(builds), 1)
+            self.r.world()
+            self.assertEqual(len(builds), 1)                               # still inside the one-second window
+            self.r.cache = (self.r.cache[0] - 2, self.r.cache[1])           # the window has passed
+            self.r.world()
+            self.assertEqual(len(builds), 2)
+        finally:
+            server.state.build_world = real
+
     def test_verbs_match_executor(self):
         self.assertEqual({k: tuple(map(bool, v)) for k, v in server.VERBS.items()}, executor.VERBS)
 
