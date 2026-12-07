@@ -22,6 +22,16 @@ Open work: [`.specter/tasklist.md`](.specter/tasklist.md) (artwork generation fi
 Layout: `realm/` (server, state builder, executor, demo) · `web/` (UI) · `tests/` · `integration/dsm-shai/` (spec 17, manifests and the
 executor patch for the dsm-shai repo) · `docs/contract.md`.
 
+## Screenshots
+
+With the hand-made sprites (2026-12-06; `make demo`, then open `http://127.0.0.1:8080/?demo=1` for the scenario with running quests):
+
+![The map in demo mode: a village with running quests, the mill and the granary in the middle](docs/screenshots/demo-full.png)
+
+![A running village: fields, cauldrons with cooks, a pond with a fisherman, the town crier and the status scrolls](docs/screenshots/demo-running-village.png)
+
+![The live view with nothing running: taverns with resting villagers](docs/screenshots/live-idle.png)
+
 ## Honest limits
 
 - Step "running" is **inferred** from the run dir (plan exists, no `.out` yet, dependencies passed, capped at the slot limits);
