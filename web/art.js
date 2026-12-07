@@ -266,6 +266,11 @@ var art = (function () {
   // Quest board. o: title (string, or null when unknown), idle, nodes [{x,y,state}], edges [[i,j]], animate, t.
   function drawBoard(c, x, y, w, h, o) {
     o = o || {};
+    if (o.idle && typeof o.title === 'string' && A() && atlas.has('board')) {   // nothing posted: the empty notice board stands alone
+      atlas.drawH(c, 'board', 1, x + h * 0.5, y + h, h);
+      text(c, clip(o.title, 15), x + h + 4, y + h / 2, 7, COL.muted, 'left', true);
+      return;
+    }
     c.fillStyle = COL.wood;
     rr(c, x, y, w, h, 2);
     c.fill();
@@ -331,8 +336,10 @@ var art = (function () {
     o = o || {};
     var w = 56, h = 44, cap = typeof o.cap === 'number' ? Math.min(4, o.cap) : 0;
     var wx = x + 28, wy = y + h + 16;
-    if (A() && typeof o.cap === 'number' && typeof o.inUse === 'number' && atlas.drawH(c, 'mill_wheel', Math.floor((o.angle || 0) / TAU * 4), x + 30, y + 66, 62)) {
-      var lh = 10, lamp = atlas.size('mill_lamps_off'), lw = lh * lamp.w / lamp.h, lit0 = Math.min(4, Math.max(0, o.inUse));
+    var known = typeof o.cap === 'number' && typeof o.inUse === 'number';
+    if (A() && atlas.drawH(c, 'mill_wheel', known ? Math.floor((o.angle || 0) / TAU * 4) : 0, x + 30, y + 66, 62)) {
+      var lh = 10, lamp = atlas.size('mill_lamps_off'), lw = lh * lamp.w / lamp.h, lit0 = known ? Math.min(4, Math.max(0, o.inUse)) : 0;
+      if (!known) fog(c, x + 8, y + 22, 40, 14, '?');             // the slot count is not known: still wheel, lamps off
       atlas.drawH(c, 'mill_lamps_off', 0, x + 28, y + 3, lh);
       if (lit0 > 0) {  // the lit row, clipped to as many lanterns as there are slots in use
         c.save();
