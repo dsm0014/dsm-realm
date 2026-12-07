@@ -76,7 +76,15 @@ var art = (function () {
     c.fillStyle = COL.fog;
     rr(c, x, y, w, h, 2);
     c.fill();
+    var qh = Math.max(7, Math.min(h * 0.85, 20));
+    if ((label || '?') === '?' && A() && atlas.drawH(c, 'question_mark', 0, x + w / 2, y + h / 2 + qh / 2, qh)) return;    // the stone question mark
     text(c, label || '?', x + w / 2, y + h / 2, Math.max(4, Math.min(h * 0.6, 11)), '#f2f2f2', 'center', true);
+  }
+
+  var EMBLEM = { observe: 'emblem_observe', merge: 'emblem_merge', 'merge-and-run': 'emblem_merge_run' };
+  // The maintainer's mode as a shield beside the crier. No fallback: the banner's plaque already says the mode in words.
+  function drawEmblem(c, x, y, mode) {
+    if (A() && EMBLEM.hasOwnProperty(mode)) atlas.drawH(c, EMBLEM[mode], 0, x, y, 14);
   }
 
   // Stick person with a tunic. (x, y) are the feet. pose: stand | sit | work | stir | fish | bell | guard.
@@ -479,10 +487,12 @@ var art = (function () {
     c.beginPath();
     for (var x = 10; x < w; x += 24) { c.moveTo(x, 0); c.lineTo(x, 40); }
     c.stroke();
-    c.fillStyle = '#e0b04a';
-    c.beginPath();
-    c.arc(w - 26, 20, 6, 0, TAU);
-    c.fill();
+    if (!(A() && atlas.drawH(c, 'bell', 0, w - 26, 38, 32))) {          // the curfew bell, or a plain gold disc without the atlas
+      c.fillStyle = '#e0b04a';
+      c.beginPath();
+      c.arc(w - 26, 20, 6, 0, TAU);
+      c.fill();
+    }
     c.fillStyle = 'rgba(10,8,5,0.9)';
     c.fillRect(w / 2 - 190, 12, 380, 18);
     text(c, 'REALM HALTED: ' + label, w / 2, 21, 11, COL.paper, 'center', true);
@@ -562,6 +572,7 @@ var art = (function () {
     drawGate: drawGate,
     drawCurfew: drawCurfew,
     drawBanner: drawBanner,
+    drawEmblem: drawEmblem,
     drawTavern: drawTavern,
     drawHouse: drawHouse
   };

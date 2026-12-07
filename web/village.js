@@ -46,6 +46,7 @@ var Village = (function () {
       // town crier with bell: maintainer mode on the banner, last status as its colour
       art.drawBanner(c, 150, 15, 46, 8, mt.mode ? String(mt.mode) : '?',
         mt.last_status ? art.statusColor(mt.last_status) : art.COL.unknown, mt.last_status);
+      art.drawEmblem(c, 158, 62, mt.mode);
       art.drawVillager(c, 'crier', 178, 62, 0, 'bell');
       T.reg(150, 15, 46, 62, maintainerTip(mt));
 
