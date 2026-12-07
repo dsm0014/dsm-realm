@@ -19,7 +19,8 @@ let clicked = [], repaints = 0;
 const regions = [{ x: 100, y: 100, w: 50, h: 50, tip: 'village', click: () => clicked.push('village') },
   { x: 400, y: 100, w: 50, h: 50, tip: 'east', focus: true, click: () => clicked.push('east') },
   { x: 100, y: 400, w: 50, h: 50, tip: 'south', focus: true, click: () => clicked.push('south') },
-  { x: 600, y: 400, w: 50, h: 50, tip: 'station', focus: true }];
+  { x: 600, y: 400, w: 50, h: 50, tip: 'station', focus: true },
+  { x: 700, y: 100, w: 10, h: 10, tip: 'scroll', click: () => clicked.push('scroll') }];   // small: padded to 44 px for pointing
 regions[0].focus = true;
 const said = []; let escaped = 0;
 I.attach(canvas, stage, tip, () => regions, () => 0.8, () => { repaints++; }, { escape: () => escaped++, announce: t => said.push(t) });   // scale 0.8: 1000 units = 800 px
@@ -49,6 +50,9 @@ I.fit(); fire('click', { clientX: 100 * 0.8 + 5, clientY: 100 * 0.8 + 5 }); out.
 // hit-testing under zoom: zoomed 2x at the origin, the region at map (100,100) is at screen 160,160
 I.fit(); I.zoomAt(2, 0, 0); clicked.length = 0;
 fire('click', { clientX: 100 * 0.8 * 2 + 4, clientY: 100 * 0.8 * 2 + 4 }); out.clickedUnderZoom = clicked.slice();
+// a 10-unit region (8 px) answers within 44 px: 18 px off hits it, 30 px off does not; an exact hit on a bigger region still wins
+I.fit(); clicked.length = 0;
+fire('click', { clientX: 565 + 18, clientY: 85 }); fire('click', { clientX: 565 + 30, clientY: 85 }); out.paddedHit = clicked.slice();
 // pinch
 I.fit();
 fire('pointerdown', { pointerId: 1, clientX: 300, clientY: 280 }); fire('pointerdown', { pointerId: 2, clientX: 500, clientY: 280 });
@@ -111,6 +115,9 @@ class InputTests(unittest.TestCase):
     def test_clicks_hit_regions_at_fit_and_under_zoom(self):
         self.assertEqual(self.o["clickedRegion"], ["village"])
         self.assertEqual(self.o["clickedUnderZoom"], ["village"])
+
+    def test_small_regions_answer_within_44_px(self):
+        self.assertEqual(self.o["paddedHit"], ["scroll"])
 
     def test_keyboard_arrows_enter_escape_and_zoom_keys(self):
         o = self.o

@@ -42,7 +42,19 @@ var Input = (function () {
       var r = regions[i];
       if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) return r;
     }
-    return null;
+    // Nothing exactly under the pointer: a small clickable region still answers within 44 CSS pixels (spec 13), padded evenly, nearest centre
+    // first, so a thumb can hit a scroll or a field. Exact hits above always win.
+    var k = scaleFn() * z, best = null, bestD = Infinity;
+    for (var j = 0; j < regions.length; j++) {
+      var q = regions[j];
+      if (!q.click) continue;
+      var padX = Math.max(0, (44 / k - q.w) / 2), padY = Math.max(0, (44 / k - q.h) / 2);
+      if (p.x >= q.x - padX && p.x <= q.x + q.w + padX && p.y >= q.y - padY && p.y <= q.y + q.h + padY) {
+        var d = Math.hypot(p.x - (q.x + q.w / 2), p.y - (q.y + q.h / 2));
+        if (d <= bestD) { best = q; bestD = d; }                     // ties go to the later (upper) region
+      }
+    }
+    return best;
   }
 
   function showTip(e, text) {
