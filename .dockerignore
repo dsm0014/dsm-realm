@@ -1,0 +1,7 @@
+# The image needs only realm/ and web/ (see the Dockerfile). Everything else stays out of the build context:
+# .git, screenshots, visual baselines and tests are tens of megabytes that Docker Desktop would copy over the Windows filesystem on every build.
+*
+!realm
+!web
+**/__pycache__
+**/*.pyc

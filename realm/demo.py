@@ -67,6 +67,7 @@ def main(argv):
                            "maint_run": jobs + "/repo-maintainer/run.sh", "hermes_bin": "true"})
     threading.Thread(target=executor.Executor(cfg).serve, daemon=True).start()
     port = int(argv[0]) if argv else 8080
-    httpd = server.serve("127.0.0.1", port)
-    print("demo realm: http://127.0.0.1:%d/  (command token: %s, state in %s)" % (port, os.environ["REALM_TOKEN"], root), flush=True)
+    host = os.environ.get("REALM_HOST", "127.0.0.1")          # 0.0.0.0 inside a container, so a published port reaches it
+    httpd = server.serve(host, port)
+    print("demo realm: http://%s:%d/  (command token: %s, state in %s)" % (host, port, os.environ["REALM_TOKEN"], root), flush=True)
     httpd.serve_forever()
