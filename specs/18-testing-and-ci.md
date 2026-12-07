@@ -31,4 +31,4 @@ Keep the realm changeable by an autonomous swarm and by the owner with confidenc
 - [ ] `make check` includes the no-third-party, file-size, sprite-id, spec-consistency and executor-copy checks (done: no-third-party, file-size, executor copy and no Kubernetes API use in `tools/check_repo.py`, and sprite ids in `tools/check_sprite_ids.py`, both run by `make check`; open: spec consistency still runs only from `make test`).
 - [ ] `make visual` renders the demo scenarios at three sizes and fails on a difference above tolerance, writing a side-by-side image.
 - [x] `make screenshots` refreshes `docs/screenshots/` from the demo scenarios (`tools/screenshots.py`; four scenarios by default; run for real against the owner's Windows Chrome from WSL on 2026-12-06 and tested with a fake Chrome in `tests/test_screenshots.py`).
-- [ ] The full offline suite runs in under 60 seconds in the Hermes pod.
+- [x] The full offline suite runs in under 60 seconds in the Hermes pod (2026-12-06: 134 tests in 2.8 s inside the pod, Python 3.14.9, Node present so the Node tests ran and none were skipped; run from a temporary `git archive` copy, removed afterwards).
