@@ -79,7 +79,7 @@
   // Ring villages for the first MAX_RING repos; hamlet houses for the rest.
   function layoutMap(list) {
     var n = Math.min(list.length, MAX_RING), ring = [], hamlets = [];
-    var vs = n <= 4 ? VS_BIG : 1;               // few villages: draw them larger so the sprites read
+    var vs = n <= 3 ? 1.45 : n <= 4 ? VS_BIG : 1;               // few villages: draw them larger so the sprites read
     list.forEach(function (rep, i) {
       if (i < MAX_RING) {
         var a = -Math.PI / 2 + (2 * Math.PI * i) / n;
@@ -188,6 +188,7 @@
 
       // tavern: idle villagers rest here when no quest runs, and sit when the realm is halted
       if (run === null || isHalted) {
+        art.drawProps(c, 6, 66, 188, 78);
         art.drawTavern(c, 92, 16, 58, 40);
         var pose = animate ? 'stand' : 'sit';
         art.drawVillager(c, 'idle', 104, 62, 0, pose);
