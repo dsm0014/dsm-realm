@@ -42,10 +42,10 @@ class CheckRepoTests(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("web/big.js: 24001 characters", out)
 
-    def test_known_oversize_file_may_not_grow(self):
-        self.put("web/app.js", "x" * 30000)
+    def test_app_js_is_held_to_the_same_limit(self):
+        self.put("web/app.js", "x" * 24000)
         self.assertEqual(run("--root", self.t)[0], 0)
-        self.put("web/app.js", "x" * 40000)
+        self.put("web/app.js", "x" * 24001)
         self.assertEqual(run("--root", self.t)[0], 1)
 
     def test_unreadable_file_is_a_problem_not_a_crash(self):
