@@ -88,37 +88,7 @@
     };
   }
 
-  // Dependency graph for the quest board, in village-local units: columns by depth, rows within a column.
-  function boardGraph(steps) {
-    var byId = {}, depth = {}, cols = {}, nodes = [], edges = [], idx = {}, maxD = 0;
-    steps.forEach(function (s) { if (s.id !== undefined && s.id !== null) byId[s.id] = s; });
-    var ids = Object.keys(byId);
-    function d(id, seen) {
-      if (depth[id] !== undefined) return depth[id];
-      if (seen[id]) return 0;                       // dependency cycle: stop here
-      seen[id] = true;
-      var best = 0, deps = Array.isArray(byId[id].deps) ? byId[id].deps : [];
-      deps.forEach(function (p) { if (byId[p]) best = Math.max(best, d(p, seen) + 1); });
-      depth[id] = best;
-      return best;
-    }
-    ids.forEach(function (id) { d(id, {}); });
-    ids.forEach(function (id) {
-      var k = depth[id];
-      (cols[k] = cols[k] || []).push(id);
-      maxD = Math.max(maxD, k);
-    });
-    ids.forEach(function (id) {
-      var k = depth[id], col = cols[k], j = col.indexOf(id);
-      idx[id] = nodes.length;
-      nodes.push({ x: 12 + (maxD ? k * 62 / maxD : 31), y: 36 + (j + 0.5) * 16 / col.length, state: stateOf(byId[id]) });
-    });
-    ids.forEach(function (id) {
-      var deps = Array.isArray(byId[id].deps) ? byId[id].deps : [];
-      deps.forEach(function (p) { if (idx[p] !== undefined) edges.push([idx[p], idx[id]]); });
-    });
-    return { nodes: nodes, edges: edges };
-  }
+  function boardGraph(steps) { return Layout.boardGraph(steps, stateOf); }
 
   /* ---------- tooltips ---------- */
 
@@ -521,8 +491,9 @@
     body.appendChild(el('h2', { text: rep.repo }));
     body.appendChild(el('p', { className: 'meta', text:
       'Allowed: ' + (rep.allowed === true ? 'yes' : rep.allowed === false ? 'no (refused)' : 'unknown') +
-      ' · maintainer mode: ' + txt(mt.mode) + ' · suspended: ' + txt(mt.suspended) +
+      ' · maintainer mode: ' + txt(mt.mode) + ' · ' + (mt.suspended === true ? 'suspended' : mt.suspended === false ? 'running' : 'suspended or running: unknown') +
       ' · last: ' + txt(mt.last_status) + ' at ' + when(mt.last_ts) }));
+    body.appendChild(el('p', { className: 'muted', text: 'To suspend or resume the maintainer, run make maint-suspend or make maint-resume in dsm-shai.' }));
     body.appendChild(el('p', { className: 'meta', text:
       'Haiku today: ' + txt(h.used_today) + ' used of ' + txt(h.daily_cap) + ' · left: ' + (left === null ? 'unknown' : left) }));
 
