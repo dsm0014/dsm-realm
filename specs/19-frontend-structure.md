@@ -43,5 +43,5 @@ web/
 - [ ] The listed modules exist, `index.html` loads one module entry point, and no inline script remains.
 - [ ] The pure modules import under Node and have tests (layout, board layout, replay, tooltips, list view, key handlers).
 - [x] The visual baselines are identical before and after the split (six scenarios rendered before and after with `tools/screenshots.py` and compared with `tools/pngdiff.py`: two byte-identical, four differ only in one footer pixel row, the same row that varies between two renders of unchanged code; the details panel was checked by eye with `?select=`, not by a baseline).
-- [ ] The CSP is unchanged and the page works served by `realm` (not from `file://`).
+- [x] The CSP is unchanged and the page works served by `realm` (not from `file://`): `tests/test_server.py` (`RealWebTests`) serves the real `web/` through `realm.server`, finds no inline script, and checks that every script and stylesheet the page names returns 200 with a JavaScript or CSS type, `nosniff` and the CSP; `python3 -m realm demo` was opened in Chrome and the page showed live data (`docs/screenshots/served-by-realm.png`).
 - [ ] `tests/test_art_sprites.py` and every check that reads `web/art.js` (the sprite id check, spec 07) read the new module files, and the sprite id check covers `web/js/art/*.js`.
