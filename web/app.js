@@ -11,7 +11,6 @@
   var GRANARY = { x: 552, y: 300, w: 56, h: 44 };
   var RIVER = { x0: 240, x1: 760, y: 372, h: 26 };
   var POLL_MS = 3000;
-  var STEP_STATES = ['queued', 'running', 'passed'];
 
   var state = {
     world: null,          // last snapshot, or null before the first one
@@ -31,11 +30,9 @@
   var canvas, ctx, stage, tipEl, dpr = 1, scale = 1, still = false;
 
   function $(id) { return document.getElementById(id); }
-  function txt(v) { return v === null || v === undefined || v === '' ? 'unknown' : String(v); }
-  function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
-  function shortName(name) { var s = txt(name); var i = s.lastIndexOf('/'); return i >= 0 ? s.slice(i + 1) : s; }
-  function when(ts) { return num(ts) === null ? 'unknown' : new Date(ts * 1000).toLocaleString(); }
-  function stateOf(s) { return s && typeof s.state === 'string' ? s.state : null; }
+  var txt = Fmt.txt, num = Fmt.num, shortName = Fmt.shortName, when = Fmt.when, stateOf = Fmt.stateOf, el = Fmt.el, STEP_STATES = Fmt.STEP_STATES;
+  var villageTip = Tips.village, stepTip = Tips.step, boardTip = Tips.board, maintainerTip = Tips.maintainer, recentTip = Tips.recent;
+  var stepItem = Parts.stepItem, prLink = Parts.prLink, recentTable = Parts.recentTable, drawVillage = Village.draw;
   function halted(g) { return !!g && (g.paused === true || (Array.isArray(g.kill_switches) && g.kill_switches.length > 0)); }
   function glob() { return (state.world && state.world.global) || {}; }
   function repos() {
@@ -55,24 +52,6 @@
     return used === null || cap === null ? null : Math.max(0, cap - used);
   }
 
-  /* ---------- element helper (text is always set with textContent, never innerHTML) ---------- */
-  function el(tag, attrs, kids) {
-    var n = document.createElement(tag), k;
-    for (k in (attrs || {})) {
-      var v = attrs[k];
-      if (v === null || v === undefined || v === false) continue;
-      if (k === 'text') n.textContent = String(v);
-      else if (k === 'className') n.className = v;
-      else if (k.indexOf('on') === 0) n.addEventListener(k.slice(2), v);
-      else n.setAttribute(k, v === true ? '' : String(v));
-    }
-    (kids || []).forEach(function (c) {
-      if (c === null || c === undefined || c === false) return;
-      n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
-    });
-    return n;
-  }
-
   /* ---------- layout ---------- */
 
   var layoutMap = Layout.layoutMap;
@@ -89,130 +68,6 @@
   }
 
   function boardGraph(steps) { return Layout.boardGraph(steps, stateOf); }
-
-  /* ---------- tooltips ---------- */
-
-  function villageTip(rep) {
-    var run = rep.running;
-    var access = rep.allowed === false ? 'refused (not in the allowlist)' : rep.allowed === true ? 'allowed' : 'allowed: unknown';
-    var work = run === undefined ? 'run state unknown' : run === null ? 'idle' : 'running ' + txt(run.task);
-    return rep.repo + ' · ' + access + ' · ' + work;
-  }
-  function stepTip(s) {
-    return txt(s.id) + ' · ' + txt(s.title) + ' · tag ' + txt(s.tag) + ' · worker ' + txt(s.worker) + ' · state ' + txt(stateOf(s));
-  }
-  function boardTip(run) {
-    if (run === undefined) return 'Quest board: run state unknown';
-    if (run === null) return 'Quest board: no quest, villagers are idle';
-    return 'Quest: ' + txt(run.task) + ' · run ' + txt(run.run_id) + ' · started ' + when(run.started_ts);
-  }
-  function maintainerTip(mt) {
-    return 'Maintainer: mode ' + txt(mt.mode) + ' · suspended ' + txt(mt.suspended) + ' · last ' + txt(mt.last_status) + ' at ' + when(mt.last_ts);
-  }
-  function recentTip(r) {
-    if (!r || typeof r !== 'object') return 'Run: unknown';
-    return when(r.ts) + ' · ' + txt(r.task) + ' · ' + txt(r.status) + (r.reason ? ' (' + r.reason + ')' : '') +
-      ' · chat ' + txt(r.chat_calls) + ', haiku ' + txt(r.haiku_calls) +
-      (r.dry_run === true ? ' · dry run' : '') + (r.pr_url ? ' · has PR' : '');
-  }
-
-  /* ---------- village drawing ---------- */
-
-  // Draw one village at T. t is the frame time in ms. isHalted: villagers sit idle, nothing animates.
-  function drawVillage(c, T, rep, t, isHalted, isSelected) {
-    var run = rep.running, mt = rep.maintainer || {};
-    var animate = !isHalted;
-    var at = animate ? t : 0;                   // 0 = still pose
-    var steps = run && Array.isArray(run.steps) ? run.steps.filter(function (s) { return s && typeof s === 'object'; }) : [];
-
-    c.save();
-    c.translate(T.ox, T.oy);
-    c.scale(T.s, T.s);
-    art.ground(c, 0, 0, VW, VH, isSelected);
-    T.reg(0, 0, VW, VH, villageTip(rep));
-
-    if (rep.allowed === false) {
-      art.drawGate(c, VW, VH);
-    } else {
-      // quest board (top left)
-      var title = run === undefined ? null : run === null ? 'no quest' : (run.task === null || run.task === undefined ? null : String(run.task));
-      var graph = run ? boardGraph(steps) : { nodes: [], edges: [] };
-      art.drawBoard(c, 6, 16, 80, 42, { title: title, idle: run === null, nodes: graph.nodes, edges: graph.edges, animate: animate, t: at });
-      T.reg(6, 16, 80, 42, boardTip(run));
-
-      // tavern: idle villagers rest here when no quest runs, and sit when the realm is halted
-      if (run === null || isHalted) {
-        art.drawProps(c, 6, 66, 188, 78);
-        art.drawTavern(c, 92, 16, 58, 40);
-        var pose = animate ? 'stand' : 'sit';
-        art.drawVillager(c, 'idle', 104, 62, 0, pose);
-        art.drawVillager(c, 'idle', 136, 62, 0, pose);
-        T.reg(92, 16, 58, 40, isHalted ? 'Realm halted: villagers sit idle' : 'Idle: villagers rest at the tavern');
-      } else if (run === undefined) {
-        art.fog(c, 92, 16, 58, 40, '?');
-        T.reg(92, 16, 58, 40, 'Run state unknown');
-      }
-
-      // town crier with bell: maintainer mode on the banner, last status as its colour
-      art.drawBanner(c, 150, 15, 46, 8, mt.mode ? String(mt.mode) : '?',
-        mt.last_status ? art.statusColor(mt.last_status) : art.COL.unknown);
-      art.drawVillager(c, 'crier', 178, 62, 0, 'bell');
-      T.reg(150, 15, 46, 62, maintainerTip(mt));
-
-      // fields: one per chat step; state drives soil, crop and farmer
-      if (run === undefined) {
-        art.fog(c, 8, 64, 180, 46, '?');
-      } else {
-        var fields = steps.filter(function (s) { return s.worker !== 'haiku'; });
-        var shown = fields.length > 12 ? 11 : fields.length;
-        for (var i = 0; i < shown; i++) {
-          var s = fields[i], fx = 8 + (i % 6) * 30, fy = i < 6 ? 64 : 90;
-          var fs = s.worker === 'chat' ? stateOf(s) : null;   // unknown worker: fog
-          art.drawField(c, fx, fy, 26, 20, fs, { animate: animate && fs === 'running', t: at });
-          T.reg(fx, fy, 26, 20, stepTip(s));
-        }
-        if (fields.length > 12) {
-          art.text(c, '+' + (fields.length - 11), 171, 100, 8, art.COL.ink, 'center', true);
-        }
-      }
-
-      // haiku steps: cooks at cookpots, and fishermen at ponds for research/search steps
-      if (run !== undefined) {
-        var pots = steps.filter(function (s) { return s.worker === 'haiku'; });
-        if (pots.length > 3) art.text(c, '+' + (pots.length - 3), 104, 126, 7, art.COL.ink, 'center', true);
-        pots.slice(0, 3).forEach(function (s, i) {
-          var px = 6 + i * 34, ps = stateOf(s);
-          art.drawCookpot(c, px + 6, 134, ps, { animate: animate && ps === 'running', t: at });
-          T.reg(px, 116, 32, 20, stepTip(s));
-        });
-        var ponds = pots.filter(function (s) { return /research|search/i.test(String(s.title || '')); });
-        ponds.slice(0, 2).forEach(function (s, k) {
-          var kx = 110 + k * 40, kstate = stateOf(s);
-          art.drawPond(c, kx, 118, 38, 16, kstate, { animate: animate && kstate === 'running', t: at });
-          T.reg(kx, 116, 38, 20, stepTip(s));
-        });
-      }
-
-      // recent runs as scrolls (sealed when a PR exists)
-      var recent = rep.recent;
-      if (recent === undefined || recent === null) {
-        art.fog(c, 6, 139, 40, 10, '?');
-        T.reg(6, 139, 40, 10, 'Recent runs unknown');
-      } else if (!Array.isArray(recent) || recent.length === 0) {
-        art.text(c, 'no runs yet', 6, 144, 7, art.COL.muted, 'left');
-      } else {
-        recent.slice(-12).forEach(function (r, i) {
-          var x = 6 + i * 12, st = r && typeof r.status === 'string' ? r.status : null;
-          art.drawScroll(c, x, 139, st, !!(r && r.pr_url));
-          T.reg(x, 139, 9, 11, recentTip(r));
-        });
-      }
-    }
-
-    var label = shortName(rep.repo) + (rep.allowed === true ? '' : rep.allowed === false ? ' (closed)' : ' ?');
-    art.text(c, art.clip(label, 24), 6, 8, 9, art.COL.ink, 'left', true);
-    c.restore();
-  }
 
   /* ---------- painting and hit-testing ---------- */
 
@@ -449,42 +304,6 @@
     });
   }
 
-  function stepItem(s) {
-    s = s && typeof s === 'object' ? s : {};
-    var st = stateOf(s), cls = STEP_STATES.indexOf(st) >= 0 ? st : 'unknown';
-    return el('li', null, [
-      el('span', { className: 'pill ' + cls, text: st || 'unknown' }),
-      ' ' + txt(s.id) + ' ' + txt(s.title) + ' (tag ' + txt(s.tag) + ', worker ' + txt(s.worker) + ')'
-    ]);
-  }
-
-  function prLink(url) {
-    if (url === null || url === undefined || url === '') return 'none';
-    var s = String(url);
-    if (/^https?:\/\//i.test(s)) return el('a', { href: s, target: '_blank', rel: 'noopener noreferrer', text: 'PR' });
-    return 'PR (link not shown: not http/https)';
-  }
-
-  function recentTable(rows) {
-    var head = el('tr', null, ['When', 'Task', 'Status', 'Chat', 'Haiku', 'Secs', 'Dry', 'PR'].map(function (h) {
-      return el('th', { scope: 'col', text: h });
-    }));
-    var body = rows.map(function (r) {
-      r = r && typeof r === 'object' ? r : {};
-      return el('tr', null, [
-        el('td', { text: when(r.ts) }),
-        el('td', { text: txt(r.task) }),
-        el('td', { className: 'st-' + txt(r.status), text: txt(r.status) + (r.reason ? ' · ' + r.reason : '') }),
-        el('td', { text: txt(r.chat_calls) }),
-        el('td', { text: txt(r.haiku_calls) }),
-        el('td', { text: txt(r.seconds) }),
-        el('td', { text: r.dry_run === true ? 'yes' : r.dry_run === false ? 'no' : 'unknown' }),
-        el('td', null, [prLink(r.pr_url)])
-      ]);
-    });
-    return el('table', { className: 'runs' }, [el('thead', null, [head]), el('tbody', null, body)]);
-  }
-
   function buildPanel(body, rep) {
     var run = rep.running, mt = rep.maintainer || {}, h = glob().haiku || {}, tasks = Array.isArray(rep.tasks) ? rep.tasks : [];
     var left = haikuLeft();
@@ -672,6 +491,7 @@
     }
     still = q.get('still') === '1' || !!world;     // a named scenario is fixed: no stepping, still poses
     setWorld(world || Demo.sample());
+    if (q.get('select')) state.selected = q.get('select');   // ?select=NAME opens that village's panel (screenshots)
     if (!still) setInterval(function () { setWorld(Demo.step(state.world)); }, 3500);
   }
 

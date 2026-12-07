@@ -2,8 +2,8 @@
 """Repository consistency checks (spec 18): standard library only.
 
 1. realm/ and tests/ import only the standard library or the repo's own packages (spec 01).
-2. Every file under web/ and realm/ is at most 24000 characters (spec 19), except the known
-   oversize files below, which may shrink but never grow until spec 19 splits them.
+2. Every file under web/ and realm/ is at most 24000 characters (spec 19), except any known
+   oversize file listed below (none today), which may shrink but never grow.
 3. No code in realm/ calls the Kubernetes API or kubectl (spec 12): the realm holds no cluster rights.
 4. The executor copy for dsm-shai is identical (also enforced by tests/test_executor.py).
 
@@ -13,8 +13,8 @@ Options: --root PATH checks another tree (used by the tests).
 import ast, os, sys
 
 LIMIT = 24000
-# Known oversize files (spec 19 not built yet): current ceiling in characters. Remove an entry when split.
-KNOWN_OVERSIZE = {"web/app.js": 32500}
+# Known oversize files (name -> ceiling in characters): may shrink but never grow. Empty since web/app.js was split (spec 19).
+KNOWN_OVERSIZE = {}
 OWN = {"realm", "tests", "tools"}
 CODE_DIRS = ("realm", "tests")
 SIZE_DIRS = ("web", "realm")

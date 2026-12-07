@@ -1,0 +1,64 @@
+import os, struct, subprocess, sys, tempfile, unittest, zlib
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOOL = os.path.join(ROOT, "tools", "pngdiff.py")
+
+
+def png(path, w, h, pixel, ctype=6, filt=0):
+    """Write a w x h PNG; pixel(x, y) -> tuple of channels. filt 0 (none) or 1 (sub)."""
+    bpp = 4 if ctype == 6 else 3
+    raw = b""
+    for y in range(h):
+        line = bytearray()
+        for x in range(w):
+            line += bytes(pixel(x, y)[:bpp])
+        if filt == 1:
+            line = bytearray((line[i] - (line[i - bpp] if i >= bpp else 0)) & 255 for i in range(len(line)))
+        raw += bytes([filt]) + bytes(line)
+    def chunk(k, b):
+        return struct.pack(">I", len(b)) + k + b + struct.pack(">I", zlib.crc32(k + b))
+    open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, ctype, 0, 0, 0)) +
+                           chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+def run(*args):
+    p = subprocess.run([sys.executable, "-I", TOOL] + list(args), capture_output=True, text=True)
+    return p.returncode, p.stdout.strip()
+
+
+class PngDiffTests(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.mkdtemp(prefix="pngdiff-")
+        self.a, self.b = os.path.join(self.t, "a.png"), os.path.join(self.t, "b.png")
+
+    def test_identical_even_with_different_filters_and_color_types(self):
+        png(self.a, 20, 10, lambda x, y: (x * 10, y * 20, 7, 255), 6, 0)
+        png(self.b, 20, 10, lambda x, y: (x * 10, y * 20, 7), 2, 1)
+        self.assertEqual(run(self.a, self.b), (0, "identical"))
+
+    def test_difference_reports_count_and_bounding_box(self):
+        png(self.a, 20, 10, lambda x, y: (0, 0, 0, 255))
+        png(self.b, 20, 10, lambda x, y: (255, 0, 0, 255) if 3 <= x <= 5 and 2 <= y <= 4 else (0, 0, 0, 255))
+        rc, out = run(self.a, self.b)
+        self.assertEqual(rc, 1)
+        self.assertIn("9 of 200 pixels differ", out)
+        self.assertIn("x 3..5, y 2..4", out)
+
+    def test_tolerance_and_allowed_fraction(self):
+        png(self.a, 10, 10, lambda x, y: (100, 100, 100, 255))
+        png(self.b, 10, 10, lambda x, y: (104, 100, 100, 255))
+        self.assertEqual(run(self.a, self.b)[1], "identical")                       # within the default tolerance of 8
+        self.assertEqual(run(self.a, self.b, "--tolerance", "2")[0], 1)
+        self.assertEqual(run(self.a, self.b, "--tolerance", "2", "--max-different", "1")[0], 0)
+
+    def test_size_mismatch_and_bad_files_exit_2(self):
+        png(self.a, 4, 4, lambda x, y: (0, 0, 0, 255))
+        png(self.b, 5, 4, lambda x, y: (0, 0, 0, 255))
+        self.assertEqual(run(self.a, self.b)[0], 2)
+        open(self.b, "wb").write(b"not a png")
+        self.assertEqual(run(self.a, self.b)[0], 2)
+        self.assertEqual(run(self.a, os.path.join(self.t, "missing.png"))[0], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
