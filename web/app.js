@@ -468,7 +468,7 @@
       net.fetchWorld();
       net.connectEvents();
     }
-    Heartbeat.start(document.getElementById('heartbeat'), function () { return changedAt; });
+    Heartbeat.start(document.getElementById('heartbeat'), function () { return changedAt; }, null, function () { return still; });
     resize();
     render();
   }
