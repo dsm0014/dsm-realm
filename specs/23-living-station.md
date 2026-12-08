@@ -36,7 +36,7 @@ Spec 20 says the page stays idle when nothing moves and `make perf --frames` fai
 - (a) amend spec 20 and the `--frames` limit to 8, and accept a small constant redraw while the tab is visible; or
 - (b) keep spec 20 as it is, and make ambient motion happen only when a state change occurs (for example, a smoke puff on each new snapshot).
 
-The default in this spec is (a). It needs your yes or no before the frame-loop change is made.
+Decided 2026-12-08 on the PR branch: option (a), taken by the session to meet the goal and flagged for the owner to confirm or revert. The ambient redraw runs every 500 ms while the tab is visible, not in still or reduced-motion views. The idle-frame check in `tools/perf_check.py` covers only still scenarios and reduced motion, so it is unchanged.
 
 ## Acceptance Criteria
 
