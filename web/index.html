@@ -11,6 +11,7 @@
   <h1>dsm-realm</h1>
   <span id="conn" class="badge connecting" role="status" aria-live="polite">connecting</span>
   <span id="exec-badge" class="badge disconnected" role="status" hidden>executor offline</span>
+  <span id="heartbeat" class="badge" aria-hidden="true">waiting for the first snapshot</span>
   <div class="global-btns" role="group" aria-label="Global controls">
     <button id="btn-pause" type="button" disabled>Pause</button>
     <button id="btn-stop" type="button" disabled aria-label="Stop the running swarm">Stop</button>
@@ -64,6 +65,7 @@
 <script type="module" src="planview.js"></script>
 <script type="module" src="net.js"></script>
 <script type="module" src="input.js"></script>
+<script type="module" src="heartbeat.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

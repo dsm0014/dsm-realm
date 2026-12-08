@@ -28,7 +28,7 @@
   };
   var taskPick = {};      // repo -> task chosen in the panel (kept across re-renders)
   var regions = [];      // hit regions from the last paint, in paint order (later = on top)
-  var lastSig = '';
+  var lastSig = '', changedAt = null;
   var rafId = null, animating = false;
   var reduced = Input.reducedMotion(function (v) { reduced = v; schedule(); });   // the reduced-motion preference
   var canvas, ctx, stage, tipEl, dpr = 1, scale = 1, still = false;
@@ -385,6 +385,7 @@
     var sig = JSON.stringify(w);
     if (sig === lastSig) return;
     lastSig = sig;
+    changedAt = Date.now();
     state.problem = Health.versionProblem(w);       // an unknown snapshot version is not drawn
     if (state.problem) w = null;
     var prev = state.world;
@@ -467,6 +468,7 @@
       net.fetchWorld();
       net.connectEvents();
     }
+    Heartbeat.start(document.getElementById('heartbeat'), function () { return changedAt; });
     resize();
     render();
   }
