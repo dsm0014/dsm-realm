@@ -90,9 +90,9 @@
       art.text(ctx, 'Waiting for the realm...', MAP_W / 2, MAP_H / 2, 22, art.COL.muted, 'center');
       return;
     }
-    var g = glob(), list = repos(), lay = layoutMap(list), isHalt = halted(g), animate = !isHalt;       // animate = working poses (a halted village sits); motion is separate
+    var g = glob(), list = repos(), lay = layoutMap(list), isHalt = halted(g), animate = !isHalt;    
     var live = reduced ? [] : fx.active(t);          // event effects (spec 09)
-    animating = !reduced && !still && (live.length > 0 || animate && list.some(function (r) { return r.running && typeof r.running === 'object'; }));   // spec 20: frames only while something moves
+    animating = !reduced && !still && (live.length > 0 || animate && list.some(function (r) { return r.running && typeof r.running === 'object'; }));
     var root = makeT(0, 0, 1, null);
     var mx = MILL.x + MILL.w / 2, my = MILL.y + MILL.h / 2, gx = GRANARY.x + GRANARY.w / 2;
 
@@ -468,7 +468,8 @@
       net.fetchWorld();
       net.connectEvents();
     }
-    Heartbeat.start(document.getElementById('heartbeat'), function () { return changedAt; });
+    Heartbeat.start(document.getElementById('heartbeat'), function () { return changedAt; }, null, function () { return still; });
+    setInterval(function () { if (!reduced && !still && !document.hidden) schedule(); }, 500);
     resize();
     render();
   }
