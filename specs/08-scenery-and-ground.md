@@ -19,6 +19,9 @@ Use the owner's first tileset sheet (grass, dirt, stone and water tiles, cliffs,
 - Trees, bushes, flowers, rocks, fences, lamp posts and the like are scattered at positions derived from the repository name, outside the boxes of the stations and sprites, never over a hit region.
 - The castle and the wizard tower are fixed landmarks on the map's edge. They carry no meaning (spec 05 does not list them) and are never given a tooltip or a hit region.
 
+**Optional Decor**
+- The following decoration ids are optional and may be placed anywhere valid: `mushroom_red`, `mushroom_brown`, `reeds`, `lily_pad`, `pond_rocks`, `skull_bones`, `dead_tree`, `torch`, `table`, `bridge_wood`, `wall_arch`, `rune_pillar`, `banner_gold`, `crystal_small`. Each has no tooltip and no hit region.
+
 **Rules**
 - Decoration is drawn behind every element of spec 05 and is slightly desaturated so a status sprite is always the most prominent thing in its area.
 - A query parameter `?scenery=0` and a "Scenery" toggle in the header hide decoration and ground; reduced-motion and the accessibility mode (spec 14) default it off.
