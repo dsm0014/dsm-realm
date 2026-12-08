@@ -15,7 +15,7 @@ Today the frame loop stops whenever nothing is running (`web/app.js`, `animating
 - *Ambient motion* is decoration: breathing villagers, drifting smoke, a flickering lamp, birds, reeds moving, water shimmer. It must never change a label, a colour, a position that carries meaning, or any count. A user who sees it must not be able to read a state from it.
 
 **Ambient clock**
-- While the tab is visible and motion is not reduced, the page redraws at most 2 frames a second when nothing else is moving, and stops entirely when the tab is hidden.
+- While the tab is visible and motion is not reduced, the page redraws at most 8 frames a second when nothing else is moving, and stops entirely when the tab is hidden.
 - With reduced motion, or the Motion toggle off (spec 09), there is no ambient clock. Status pictures stay as they are.
 - This replaces "frames only while something moves" for ambient motion only. The budget that counts animation frames in `make perf --frames` must be amended to allow the ambient rate (see the decision below).
 
@@ -32,11 +32,11 @@ Today the frame loop stops whenever nothing is running (`web/app.js`, `animating
 
 ## Decision needed (owner)
 
-Spec 20 says the page stays idle when nothing moves and `make perf --frames` fails above 3 frames in 3 seconds. This spec needs the 2 fps ambient clock, which is about 6 frames in 3 seconds. Either:
+Spec 20 says the page stays idle when nothing moves and `make perf --frames` fails above 3 frames in 3 seconds. This spec needs the 8 fps ambient clock, which is about 24 frames in 3 seconds. Either:
 - (a) amend spec 20 and the `--frames` limit to 8, and accept a small constant redraw while the tab is visible; or
 - (b) keep spec 20 as it is, and make ambient motion happen only when a state change occurs (for example, a smoke puff on each new snapshot).
 
-Decided 2026-12-08 on the PR branch: option (a), taken by the session to meet the goal and flagged for the owner to confirm or revert. The ambient redraw runs every 500 ms while the tab is visible, not in still or reduced-motion views. The idle-frame check in `tools/perf_check.py` covers only still scenarios and reduced motion, so it is unchanged.
+Decided 2026-12-08 on the PR branch: option (a), taken by the session to meet the goal and flagged for the owner to confirm or revert. The ambient redraw runs every 125 ms (8 fps) while the tab is visible, not in still or reduced-motion views. The idle-frame check in `tools/perf_check.py` covers only still scenarios and reduced motion, so it is unchanged.
 
 ## Acceptance Criteria
 
