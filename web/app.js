@@ -469,7 +469,7 @@
       net.connectEvents();
     }
     Heartbeat.start(document.getElementById('heartbeat'), function () { return changedAt; }, null, function () { return still; });
-    setInterval(function () { if (!reduced && !still && !document.hidden) schedule(); }, 500);
+    setInterval(function () { if (!reduced && !still && !document.hidden) schedule(); }, 125);
     resize();
     render();
   }
