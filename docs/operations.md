@@ -40,6 +40,8 @@ flux reconcile source git flux-system && flux reconcile kustomization realm
 kubectl -n hermes rollout status deploy/realm && make realm-test
 ```
 
+**Metrics are scraped (XS, after Release section):** edit `docs/operations.md`: in the bullet that starts "**Metrics:**", replace the sentence "Scraping it is a dsm-shai change that has not been made." with "Prometheus scrapes it through the ServiceMonitor realm in dsm-shai; the series up{job="realm"} is 1 while the scrape works." Change nothing else.
+
 **Why each step matters**
 
 - A plain `docker save` piped to `k3s ctr images import` registers only the tag, so the kubelet cannot resolve the digest and the pod sits in `ImagePullBackOff`. The load script fixes this.
@@ -70,7 +72,7 @@ Five wrong tokens in a minute lock commands for a minute, even for the right tok
 ## Logs, metrics and health
 
 - **Logs:** the `realm` container (server) and the `realm-exec` container (executor, inside the Hermes pod) write to standard output; *dsm-shai* `make realm-logs` shows the last 100 lines of each. The server writes one JSON record per command and per rejected request (time, event, verb, repo, task, status, outcome, duration); never the token or the request body.
-- **Metrics:** `GET /api/metrics` (Prometheus text, no token, no repository names). Scraping it is a dsm-shai change that has not been made.
+- **Metrics:** `GET /api/metrics` (Prometheus text, no token, no repository names). Prometheus scrapes it through the ServiceMonitor realm in dsm-shai; the series up{job="realm"} is 1 while the scrape works.
 - **Health:** `GET /api/health` always answers `{"ok": true}`; `GET /api/health?deep=1` adds whether the spool is writable, the state directories are readable and the catalog is fresh. The field list is in [`docs/contract.md`](contract.md); the design is in [`specs/16-realm-observability.md`](../specs/16-realm-observability.md).
 - **On the page:** an "executor offline" badge and a note saying what is fogged and why.
 
