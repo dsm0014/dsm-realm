@@ -13,11 +13,12 @@ make demo
 ```
 
 ## Layout
-- **`realm`**: Core logic and domain-specific components.
-- **`web`**: Web-related interfaces and handlers.
-- **`tests`**: Offline test suite and test utilities.
-- **`integration`**: Integration test cases and harnesses.
-- **`docs`**: Documentation files (including this guide).
+- **`realm/`**: the Python server, the state builder, history, the executor and the demo.
+- **`web/`**: the static page: `index.html`, `style.css`, the ES modules in `web/js/` (entry point `web/js/main.js`) and the sprite atlas in `web/assets/`.
+- **`pure/`**: pure JavaScript modules (no DOM) for decoration, ground, landmarks and scenery state.
+- **`tools/`**: local checks and helpers (packing, screenshots, visual, layout, accessibility and performance checks, image smoke test).
+- **`tests/`**: the offline test suite, its fixtures and the visual baselines.
+- **`integration/dsm-shai/`**: the copies of manifests and the executor that the `dsm-shai` repository carries (spec 17).
 
 ## Rules
 1. **Python standard library only**: No external dependencies beyond the standard library.
