@@ -111,7 +111,9 @@
     c.restore();
   }
 
-  function drawRiver(c, x0, x1, y, h, level) {
+  // The river is the GPU memory channel: water fills the bed from the bottom by VRAM used / total, and the caption says what it measures
+  // and the value (or that it is unknown). The fill is the only thing that moves; no decorative ripples.
+  function drawRiver(c, x0, x1, y, h, level, caption) {
     var w = x1 - x0, known = typeof level === 'number';
     c.save();
     c.fillStyle = '#5b4a2e';                      // bank
@@ -136,23 +138,9 @@
       c.fillStyle = 'rgba(150,175,195,0.38)';      // mist: the level is not known
       c.fillRect(x0, y, w, h);
     }
-    c.strokeStyle = known ? 'rgba(235,248,255,0.55)' : 'rgba(235,240,245,0.25)';
-    c.lineWidth = 1;
-    var r = rng(4242);
-    for (var i = 0; i < Math.floor(w / 26); i++) {  // ripples, fixed positions
-      var rx = x0 + r() * (w - 18), ry = y + 4 + r() * (h - 8);
-      c.beginPath();
-      c.moveTo(rx, ry); c.quadraticCurveTo(rx + 4, ry - 2, rx + 8, ry); c.quadraticCurveTo(rx + 12, ry + 2, rx + 16, ry);
-      c.stroke();
-    }
     c.restore();
+    if (caption) text(c, caption, x0 + w / 2, y + h / 2, 12, known ? '#f4fbff' : '#e6ecf2', 'center', true);
     drawGauge(c, x0 + (x1 - x0) * 0.7, y + h + 8, level);       // in the open stretch of the bank, clear of the villages that sit at the ends
-    if (!known) {
-      var cx = x0 + w / 2, cy = y + h / 2;
-      c.fillStyle = 'rgba(40,34,26,0.85)';
-      c.beginPath(); c.arc(cx, cy, 9, 0, TAU); c.fill();
-      text(c, '?', cx, cy, 11, '#f2f2f2', 'center', true);
-    }
   }
 
   // Decorative props for a village with nothing to show in its lower area. They carry no state.

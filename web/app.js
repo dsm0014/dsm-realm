@@ -112,7 +112,8 @@
     // river: water level is VRAM used / total; fogged when either is unknown
     var gpu = g.gpu || {}, vUsed = num(gpu.vram_used_mb), vTotal = num(gpu.vram_total_mb);
     var level = vUsed !== null && vTotal !== null && vTotal > 0 ? Math.min(1, vUsed / vTotal) : null;
-    art.drawRiver(ctx, RIVER.x0, RIVER.x1, RIVER.y, RIVER.h, level);
+    var riverCaption = level === null ? 'GPU memory: unknown' : 'GPU memory ' + Math.round(level * 100) + '% (' + vUsed + ' of ' + vTotal + ' MB)';
+    art.drawRiver(ctx, RIVER.x0, RIVER.x1, RIVER.y, RIVER.h, level, riverCaption);
     root.reg(RIVER.x0, RIVER.y, RIVER.x1 - RIVER.x0, RIVER.h,
       level === null ? 'River: VRAM level unknown' : 'River: VRAM ' + vUsed + ' of ' + vTotal + ' MB used', null, true);
 
