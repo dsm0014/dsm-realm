@@ -31,8 +31,9 @@ visual: ## Compare demo scenarios at three sizes with tests/visual/baseline (nee
 visual-update: ## Replace the visual baselines with fresh renders (look at them first)
 	python3 tools/visual.py --update
 
-a11y: ## Axe-style accessibility audit of four page states in real Chrome (needs Chrome)
+a11y: ## Axe-style audit of four page states, then keyboard, touch, replay and fallback walks, in real Chrome (needs Chrome)
 	python3 tools/a11y_check.py
+	python3 tools/walk_check.py
 
 layout: ## Check no horizontal scroll and 44 px touch targets in real Chrome (needs Chrome)
 	python3 tools/layout_check.py

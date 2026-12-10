@@ -55,6 +55,7 @@ export const Parts = (function () {
     return el('div', null, [
       el('h2', { text: 'Villages' }),
       el('table', { className: 'runs' }, [el('thead', null, [el('tr', null, ['Village', 'State', 'Task', 'Steps', 'Last run', 'Maintainer'].map(th))]), el('tbody', null, rows)]),
+      el('p', { className: 'muted', text: 'The maintainer is read-only here. To suspend or resume it, run make maint-suspend or make maint-resume in dsm-shai.' }),
       el('h2', { text: 'Stations' }),
       el('table', { className: 'runs' }, [el('thead', null, [el('tr', null, ['Station', 'Value'].map(th))]), el('tbody', null, srows)])
     ]);

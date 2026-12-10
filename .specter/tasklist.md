@@ -26,13 +26,10 @@ Build order (each is one `/do-spec` run; sizes are guesses):
 - [ ] [needs-owner] **Spec 08, scenery and ground (L):** the sheet is packed (111 sprites, `art/layouts/scenery.json`); draw grass, paths and decoration.
 - [ ] [needs-owner] **Spec 10, quest board and plan view (S left):** note sprites (spec 07) and a try with a real dry run once the realm runs in the cluster; the dsm-shai copy of the executor is merged. The running board and the dry-run plan view are built.
 - [ ] [needs-owner] **Spec 09, animation and effects (S left):** the Motion toggle, the table-driven animation test and a hidden-tab check; the event effects (`web/effects.js`) are built.
-- [ ] [needs-owner] **Spec 14 leftovers (S):** keyboard panning of the zoomed map and a keyboard-only walk in headless Chrome (owner decided 2026-12-09 that `make a11y` plus that walk replace the manual screen-reader pass). The List view, keyboard map navigation, announcements, contrast checks and 200% zoom layout are built.
-- [ ] [needs-owner] **Spec 13 leftovers (M):** the manual pinch and double-tap check on a phone and the `EventSource`/`ResizeObserver` fallback test (Chrome is the only supported browser, decided 2026-12-09). Zoom, pan, pinch, Fit, 44 px targets (`make layout`) and the tablet layout are built.
 - [ ] [needs-owner] **Spec 16 leftovers (S):** dsm-shai's ServiceMonitor for the realm's `/api/metrics` and the mesh rule letting Prometheus call the realm (only the realm-to-Prometheus rule, dsm-shai #278, exists).
-- [ ] [needs-owner] **Spec 11, history and replay (S left):** try it against a real swarm's run directories once the realm runs in the cluster, and a test that replay blocks commands. The endpoints, `Replay`, the list, the scrubber and the banner are built.
-- [ ] [needs-owner] **Spec 20 leftovers (S):** the static-layer cache counter test and a hidden-tab frame check. The draw benchmark `make perf` (within budget on this machine, 2026-12-09), texture caching, the frame loop, the page-weight check and the 50-repository snapshot test and the ten-clients test are done.
+- [ ] [needs-owner] **Spec 11, history and replay (S left):** try it against a real swarm's run directories once the realm runs in the cluster. The endpoints, `Replay`, the list, the scrubber, the banner and the test that replay blocks commands are built.
+- [ ] [needs-owner] **Spec 20 leftovers (S):** a hidden-tab frame check. The draw benchmark `make perf`, texture caching with its counter test, the frame loop, the page-weight check and the 50-repository snapshot test and the ten-clients test are done.
 - [ ] [needs-owner] **Spec 17, deployment and release (M):** the rollout tasks in dsm-shai's task list and its live checks (the 0.2.0 release note, the snapshot version field and the image smoke script are done).
-- [ ] [needs-owner] **Spec 12 leftovers (S):** the List view wording (needs spec 14) and a Node test of the panel render. The dsm-shai copy is merged.
 
 ## B. App
 
