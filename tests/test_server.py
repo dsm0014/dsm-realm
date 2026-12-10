@@ -261,8 +261,20 @@ class RealWebTests(unittest.TestCase):
         page = body.decode("utf-8")
         self.assertNotRegex(page, r"<script(?![^>]*\bsrc=)[^>]*>\s*\S", "no inline script (the CSP forbids it)")
         refs = re.findall(r'<script[^>]*\bsrc="([^"]+)"', page) + re.findall(r'<link[^>]*\bhref="([^"]+\.css)"', page)
-        self.assertGreater(len(refs), 10)
-        for ref in refs:
+        self.assertEqual([r for r in refs if r.endswith(".js")], ["js/main.js"])        # one module entry point; the rest is found through its imports
+        seen, todo = set(), list(refs)
+        while todo:                                                                   # follow every import from the entry point, as the browser does
+            ref = todo.pop().lstrip("/")
+            if ref in seen:
+                continue
+            seen.add(ref)
+            if ref.endswith(".js"):
+                src = self.req("/" + ref)[1].decode("utf-8")
+                base = ref.rsplit("/", 1)[0]
+                for spec in re.findall(r"(?m)^(?:import|export)\b[^;\n]*?from '(\.[^']+)'|^import '(\.[^']+)'", src):
+                    todo.append(os.path.normpath(os.path.join(base, spec[0] or spec[1])))
+        self.assertGreater(len(seen), 25)
+        for ref in sorted(seen):
             st, data, hh = self.req("/" + ref.lstrip("/"))
             self.assertEqual(st, 200, ref)
             want = "text/css" if ref.endswith(".css") else "javascript"

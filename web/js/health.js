@@ -1,6 +1,6 @@
 /* health.js - the realm's own health in words (spec 16): executor heartbeat, why things are fogged, how old the snapshot is.
- * Pure: a snapshot in, strings and booleans out. Loaded before app.js. */
-var Health = (function () {
+ * Pure: a snapshot in, strings and booleans out.  */
+export const Health = (function () {
   'use strict';
 
   // What a failing source means on screen. The key is the part of a source error before the colon.
@@ -61,5 +61,3 @@ var Health = (function () {
 
   return { block: block, executorOffline: executorOffline, notes: notes, age: age, versionProblem: versionProblem, STALE_SECONDS: STALE_SECONDS };
 })();
-// global for the other modules and tests
-globalThis.Health = Health;

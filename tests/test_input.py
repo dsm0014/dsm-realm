@@ -5,16 +5,15 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r"""
-const fs = require('fs'), vm = require('vm');
 const WEB = process.argv[process.argv.length - 1];
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+(async () => {
 function node() { const n = { handlers: {}, style: {}, children: [], hidden: false, offsetWidth: 10, offsetHeight: 10,
   addEventListener(t, f) { (this.handlers[t] = this.handlers[t] || []).push(f); }, appendChild(c) { this.children.push(c); },
   attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getBoundingClientRect() { return { left: 0, top: 0, width: 800, height: 560 }; } }; return n; }
 const canvas = node(), stage = node(), tip = node();
-const box = { Math, Object, Array, Number, Date, document: { createElement: () => node() } };
-vm.createContext(box);
-vm.runInContext(fs.readFileSync(WEB + '/input.js', 'utf8'), box);
-const I = vm.runInContext('Input', box);
+globalThis.document = { createElement: () => node() };
+const I = (await imp('input.js')).Input;
 let clicked = [], repaints = 0;
 const regions = [{ x: 100, y: 100, w: 50, h: 50, tip: 'village', click: () => clicked.push('village') },
   { x: 400, y: 100, w: 50, h: 50, tip: 'east', focus: true, click: () => clicked.push('east') },
@@ -83,6 +82,7 @@ canvas.handlers.focus.forEach(f => f()); key('ArrowRight'); I.drawFocus(ring); o
 canvas.handlers.blur.forEach(f => f()); ring.calls.length = 0; I.drawFocus(ring); out.ringWhenBlurred = ring.calls.length;
 out.tabindex = canvas.attrs && canvas.attrs.tabindex;
 console.log(JSON.stringify(out));
+})().catch((e) => { console.error(e); process.exit(1); });
 """
 
 

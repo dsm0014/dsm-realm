@@ -5,10 +5,10 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r"""
-const fs = require('fs'), vm = require('vm');
-const box = { Array, Object, String, Infinity }; vm.createContext(box);
-vm.runInContext(fs.readFileSync(process.argv[process.argv.length - 1] + '/announce.js', 'utf8'), box);
-const A = vm.runInContext('Announce', box);
+const WEB = process.argv[process.argv.length - 1];
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+(async () => {
+const { Announce: A } = await imp('announce.js');
 const w = (o) => Object.assign({ global: { paused: false, kill_switches: [], executor: { alive: true } }, repos: [], commands: { recent: [] } }, o);
 const repo = (running, recent) => ({ repo: 'demo/alpha', running, recent: recent || [] });
 const out = {};
@@ -34,6 +34,7 @@ out.spaced = said.slice();
 ann.push(['c']); out.dupOfLastSpoken = said.length;   // identical to the last spoken: dropped
 t = 10000; ann.push(['d']); out.later = said[said.length - 1];
 console.log(JSON.stringify(out));
+})().catch((e) => { console.error(e); process.exit(1); });
 """
 
 

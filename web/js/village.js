@@ -1,11 +1,18 @@
 /* village.js - draws one village (spec 04, 05). Canvas only; no DOM, no shared state. Loaded after art.js, layout.js, tooltips.js. */
-var Village = (function () {
+import { Fmt } from './format.js';
+import { Tips } from './tooltips.js';
+import { Layout } from './layout.js';
+import { BoardLayout } from './board-layout.js';
+import { Metrics } from './metrics.js';
+import { art } from './art/core.js';
+import { PlanView } from './planview.js';
+export const Village = (function () {
   'use strict';
 
   var txt = Fmt.txt, shortName = Fmt.shortName, stateOf = Fmt.stateOf, L = Metrics.L;
   var VW = Layout.VW, VH = Layout.VH;
   var villageTip = Tips.village, stepTip = Tips.step, boardTip = Tips.board, maintainerTip = Tips.maintainer, recentTip = Tips.recent;
-  function boardGraph(steps) { return Layout.boardGraph(steps, stateOf); }
+  function boardGraph(steps) { return BoardLayout.boardGraph(steps, stateOf); }
 
   function drawVillage(c, T, rep, t, isHalted, isSelected) {
     var run = rep.running, mt = rep.maintainer || {};
@@ -113,5 +120,3 @@ var Village = (function () {
 
   return { draw: drawVillage };
 })();
-// global for the other modules and tests
-globalThis.Village = Village;

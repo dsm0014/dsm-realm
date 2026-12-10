@@ -81,7 +81,7 @@ def problems(root):
                     out.append("%s: mentions '%s' (spec 12: the realm never calls the Kubernetes API)" % (rel, needle))
     web = os.path.join(root, "web")                       # spec 20 budgets: the page (HTML, CSS, JS) and the assets
     if os.path.isdir(web):
-        page = sum(os.path.getsize(os.path.join(web, f)) for f in os.listdir(web) if f.endswith((".html", ".css", ".js")))
+        page = sum(os.path.getsize(os.path.join(dp, f)) for dp, ds, fs in os.walk(web) for f in fs if f.endswith((".html", ".css", ".js")) and "assets" not in os.path.relpath(dp, web).split(os.sep))
         if page > PAGE_BUDGET:
             out.append("web/: page weight %d bytes, over the %d budget (spec 20)" % (page, PAGE_BUDGET))
         assets = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(os.path.join(web, "assets")) for f in fs)

@@ -1,7 +1,7 @@
 /* planview.js - the dry-run plan on the quest board (spec 10). Pure. A finished `plan` command carries the plan the swarm wrote
  * (commands.recent[].plan); the owner may show it ghosted on that repository's board. It is only a picture of intent: it never
- * has a state, it disappears when a run starts for that repository, when it is dismissed and after ten minutes. Loaded before app.js. */
-var PlanView = (function () {
+ * has a state, it disappears when a run starts for that repository, when it is dismissed and after ten minutes.  */
+export const PlanView = (function () {
   'use strict';
 
   var TTL = 600000;                                  // ten minutes, in milliseconds
@@ -33,5 +33,3 @@ var PlanView = (function () {
 
   return { latest: latest, steps: steps, active: active, TTL: TTL };
 })();
-// global for the other modules and tests
-globalThis.PlanView = PlanView;

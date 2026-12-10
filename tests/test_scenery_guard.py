@@ -3,21 +3,21 @@ import json, os, shutil, subprocess, unittest
 
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 DRIVER = r"""
-const fs = require('fs'), vm = require('vm');
 const WEB = process.argv[process.argv.length - 1];
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+(async () => {
 const logs = [];
-const box = { Math, String, Array, Object, Number, isFinite, Infinity, console: { error: (...a) => logs.push(a[0]) } };
-box.art = { COL: {}, rr() {}, text() {} };
-vm.createContext(box);
-for (const f of ['metrics.js', 'scenery.js']) vm.runInContext(fs.readFileSync(WEB + '/' + f, 'utf8'), box);
+console.error = (...a) => logs.push(a[0]);
+const art = (await imp('art/core.js')).art;
+await imp('art/terrain.js');
 let saves = 0, restores = 0;
 const ctx = new Proxy({ save() { saves++; }, restore() { restores++; } }, { get(t, k) { if (k in t) return t[k]; throw new Error('boom ' + String(k)); }, set() { throw new Error('boom set'); } });
-const art = box.art;
 const results = {};
 for (const name of ['background', 'ground', 'road', 'drawProps']) {
   try { art[name](ctx, 0, 0, 10, 10, false); results[name] = 'returned'; } catch (e) { results[name] = 'threw'; }
 }
 console.log(JSON.stringify({ results, saves, restores, logged: logs.length }));
+})().catch((e) => { console.error(e); process.exit(1); });
 """
 
 

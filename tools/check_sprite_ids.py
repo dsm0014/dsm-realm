@@ -6,7 +6,7 @@ A sprite id is a quoted string literal made only of lowercase letters, digits an
 
   python3 tools/check_sprite_ids.py [--art PATH] [--manifest PATH]
 
---art is a JavaScript file or a folder of them (default: web/art.js, scenery.js, village.js, effects.js, parts.js and every .js under web/js/art/).
+--art is a JavaScript file or a folder of them (default: web/js/village.js, effects.js, parts.js and every .js under web/js/art/).
 Prints `path:line: message` per unknown id, or `OK sprite ids`; exit 1 on any problem, including an unreadable file.
 """
 import json, os, re, sys
@@ -59,8 +59,8 @@ def js_files(art):
 
 
 def default_art():
-    found = [os.path.join(ROOT, "web", n) for n in ("art.js", "scenery.js", "village.js", "effects.js", "parts.js")]
-    found += js_files(os.path.join(ROOT, "web", "js", "art")) if os.path.isdir(os.path.join(ROOT, "web", "js", "art")) else []
+    found = [os.path.join(ROOT, "web", "js", n) for n in ("village.js", "effects.js", "parts.js")]
+    found += js_files(os.path.join(ROOT, "web", "js", "art"))
     return [f for f in found if os.path.exists(f)]
 
 

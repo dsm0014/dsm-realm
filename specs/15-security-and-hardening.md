@@ -1,6 +1,6 @@
 # Spec 15 — Security and Hardening
 
-**Status:** IN PROGRESS (built and tested 2026-12-06: response headers, the wrong-token lock, the SSE cap and command log lines; open: nothing)
+**Status:** DONE (built and tested 2026-12-06: response headers, the wrong-token lock, the SSE cap, command log lines and the token rotation text; every criterion re-verified 2026-12-09: the cited tests exist and `make test` (235 tests) and `make check` pass)
 
 ## Purpose
 

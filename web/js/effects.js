@@ -2,7 +2,12 @@
  * bell waves when the realm becomes halted. diff() compares two snapshots (no effects for the first one); create() keeps the live
  * effects (at most MAX, the oldest dropped, each about 600 ms and the bell 5 s); draw() paints them with the atlas sprites, with a
  * plain drawing when the atlas is missing. Loaded before app.js; needs Layout and Fmt. */
-var Effects = (function () {
+import { Fmt } from './format.js';
+import { atlas } from './atlas.js';
+import { Layout } from './layout.js';
+import { BoardLayout } from './board-layout.js';
+import { Metrics } from './metrics.js';
+export const Effects = (function () {
   'use strict';
 
   var DURATION = 600, BELL = 5000, MAX = 8, BELL_AT = { x: 976, y: 30 };
@@ -67,7 +72,7 @@ var Effects = (function () {
     if (!v) return null;
     var lx = Layout.VW / 2, ly = 22;
     if (e.step !== null && v.rep.running && Array.isArray(v.rep.running.steps)) {
-      Layout.boardGraph(v.rep.running.steps, Fmt.stateOf).nodes.forEach(function (n) { if (n.id === e.step) { lx = n.x; ly = n.y; } });
+      BoardLayout.boardGraph(v.rep.running.steps, Fmt.stateOf).nodes.forEach(function (n) { if (n.id === e.step) { lx = n.x; ly = n.y; } });
     }
     return { x: v.x + lx * v.s, y: v.y + ly * v.s, s: v.s };
   }
@@ -80,7 +85,7 @@ var Effects = (function () {
       if (!at) return;
       var dur = e.kind === 'bell' ? BELL : DURATION, age = still ? 300 : now - e.at, k = Math.max(0, Math.min(1, age / dur));
       var frame = e.kind === 'bell' ? Math.floor(age / 160) % 4 : Math.min(3, Math.floor(k * 4)), h = (e.kind === 'bell' ? Metrics.H.bellWaves : Metrics.H.sparkle) * Math.max(1, at.s);
-      if (typeof atlas !== 'undefined' && atlas.ready && atlas.drawH(c, SPRITE[e.kind], frame, at.x, at.y + h / 2, h)) return;
+      if (atlas.ready && atlas.drawH(c, SPRITE[e.kind], frame, at.x, at.y + h / 2, h)) return;
       c.save();                                       // no atlas: a plain drawing
       c.globalAlpha = 1 - (e.kind === 'bell' ? 0 : k);
       c.strokeStyle = e.kind === 'fail_puff' ? '#aaaaaa' : '#f0cf6a';
@@ -95,5 +100,3 @@ var Effects = (function () {
 
   return { diff: diff, create: create, locate: locate, draw: draw, MAX: MAX, DURATION: DURATION, BELL: BELL };
 })();
-// global for the other modules and tests
-globalThis.Effects = Effects;

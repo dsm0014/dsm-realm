@@ -4,10 +4,10 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r"""
-const fs = require('fs'), vm = require('vm');
-const box = { Math, Array, Object, Number, isFinite }; vm.createContext(box);
-vm.runInContext(fs.readFileSync(process.argv[process.argv.length - 1] + '/replay.js', 'utf8'), box);
-const R = vm.runInContext('Replay', box);
+const WEB = process.argv[process.argv.length - 1];
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+(async () => {
+const R = (await imp('replay.js')).Replay;
 const step = (id, deps, t, worker) => ({ id, title: 'T' + id, tag: 'normal', worker: worker || 'chat', deps, finished_ts: t });
 const detail = { run_id: 'r1', start: 100, end: 400, audit: { task: 'swarm-example', dry_run: false }, steps: [step('a', [], 150), step('b', ['a'], 250), step('c', ['a'], 300), step('d', ['b', 'c'], null)] };
 const at = (t) => R.runningAt(detail, t).steps.map(s => s.id + ':' + s.state).join(' ');
@@ -21,6 +21,7 @@ out.noDetail = [R.runningAt(null, 1), R.runningAt({}, 1), R.runningAt({ steps: [
 out.explicitTask = R.runningAt(detail, 100, 'other-task').task;
 out.noAudit = R.runningAt({ run_id: 'x', start: 0, end: 1, steps: [step('a', [], null)] }, 0).task;
 console.log(JSON.stringify(out));
+})().catch((e) => { console.error(e); process.exit(1); });
 """
 
 

@@ -1,6 +1,6 @@
 /* net.js - network access for the realm page: the snapshot, the command session, the event stream and the polling fallback.
- * No DOM and no shared state: it reports through the hooks given to create(). Loaded before app.js. */
-var Net = (function () {
+ * No DOM and no shared state: it reports through the hooks given to create().  */
+export const Net = (function () {
   'use strict';
 
   var POLL_MS = 3000;
@@ -67,5 +67,3 @@ var Net = (function () {
 
   return { create: create, postCommand: postCommand, history: history };
 })();
-// global for the other modules and tests
-globalThis.Net = Net;

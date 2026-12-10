@@ -1,6 +1,6 @@
 # Spec 18 — Testing and CI
 
-**Status:** IN PROGRESS (134 offline tests run by `make test` and by the maintainer on every pull request head; visual tests, contract and consistency checks are open)
+**Status:** DONE (re-verified 2026-12-09: 235 offline tests run by `make test` in about 8 s and pass; `make check` runs the repo, sprite-id, contrast and spec-consistency checks; `make visual`, `make screenshots`, `make a11y`, `make layout` and `make perf` exist)
 
 ## Purpose
 

@@ -14,7 +14,7 @@ check: ## Syntax check python and js
 	python3 -I tools/check_sprite_ids.py
 	python3 -I tools/check_contrast.py
 	python3 -I tools/check_specs.py
-	@for f in web/*.js; do node --check $$f 2>/dev/null || echo "node not available or syntax error in $$f"; done
+	@for f in web/js/*.js web/js/art/*.js; do node --check $$f 2>/dev/null || echo "node not available or syntax error in $$f"; done
 
 image: ## Build the container image (tag realm:dev)
 	docker build -t realm:dev .

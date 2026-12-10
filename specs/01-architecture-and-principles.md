@@ -10,7 +10,7 @@ State what the realm is, how its parts fit together and the rules every other sp
 
 **Parts**
 - **Read side** (`realm/state.py`, the `GET` routes of `realm/server.py`): builds the world snapshot from files and metrics the swarm already publishes (spec 02).
-- **Picture** (`web/`: `index.html`, `style.css`, `app.js`, `art.js`, `atlas.js`, `demo.js`): draws the snapshot on one canvas, with a roster, a details panel and a command log (specs 04, 05, 07 to 11, 13, 14).
+- **Picture** (`web/`: `index.html`, `style.css` and the ES modules under `js/` (entry point `js/main.js`, drawing in `js/art/`)): draws the snapshot on one canvas, with a roster, a details panel and a command log (specs 04, 05, 07 to 11, 13, 14).
 - **Write side** (`POST /api/command` in the server and `realm/executor.py` in the Hermes pod): the server writes one command file to a spool; the executor is the only component that acts on the swarm (specs 03, 12, 15).
 - **Art pipeline** (`tools/pack_atlas.py`, `art/`, `web/assets/`): turns hand-made sprite sheets into one atlas (spec 06).
 - **Deployment** (`Dockerfile`, `integration/dsm-shai/`): the image and the files that go into dsm-shai (spec 17). The cluster side is dsm-shai spec 17.

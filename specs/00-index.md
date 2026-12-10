@@ -18,11 +18,11 @@ All feature specs for `dsm-realm`. Statuses: `TODO` | `IN PROGRESS` | `DONE` | `
 | 12 | [Maintainer Controls (suspend and resume)](./12-maintainer-controls.md) | IN PROGRESS |
 | 13 | [Responsive Layout and Browser Support](./13-responsive-and-browsers.md) | IN PROGRESS |
 | 14 | [Accessibility](./14-accessibility.md) | IN PROGRESS |
-| 15 | [Security and Hardening](./15-security-and-hardening.md) | IN PROGRESS |
+| 15 | [Security and Hardening](./15-security-and-hardening.md) | DONE |
 | 16 | [Observability of the Realm Itself](./16-realm-observability.md) | IN PROGRESS |
 | 17 | [Deployment and Release](./17-deployment-and-release.md) | IN PROGRESS |
-| 18 | [Testing and CI](./18-testing-and-ci.md) | IN PROGRESS |
-| 19 | [Frontend Structure](./19-frontend-structure.md) | IN PROGRESS |
+| 18 | [Testing and CI](./18-testing-and-ci.md) | DONE |
+| 19 | [Frontend Structure](./19-frontend-structure.md) | DONE |
 | 20 | [Performance Budgets](./20-performance-budgets.md) | IN PROGRESS |
 | 21 | [Demo Mode and Fixtures](./21-demo-mode-and-fixtures.md) | DONE |
 | 22 | [Local Tools](./22-local-tools.md) | DONE |

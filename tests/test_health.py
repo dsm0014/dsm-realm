@@ -5,10 +5,10 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r"""
-const fs = require('fs'), vm = require('vm');
-const box = { Array, Math, isFinite }; vm.createContext(box);
-vm.runInContext(fs.readFileSync(process.argv[process.argv.length - 1] + '/health.js', 'utf8'), box);
-const H = vm.runInContext('Health', box), w = (g, ts) => ({ ts, global: g });
+const WEB = process.argv[process.argv.length - 1];
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+(async () => {
+const H = (await imp('health.js')).Health, w = (g, ts) => ({ ts, global: g });
 console.log(JSON.stringify({
   off: [H.executorOffline(w({ executor: { alive: false } })), H.executorOffline(w({ executor: { alive: true } })), H.executorOffline(w({})), H.executorOffline(null), H.executorOffline(w({ executor: null }))],
   notes: H.notes(w({ source_errors: ['prometheus: unreachable', 'executor: no recent heartbeat (commands will not run)', 'haiku calls: unreadable', 'catalog: unreadable', 'audit: unreadable', 'weird thing', 5, ''] })),
@@ -25,6 +25,7 @@ console.log(JSON.stringify({
   })(),
   age: [H.age(w({}, 1000), 1010), H.age(w({}, 1000), 1031), H.age(w({}, 1000), 1100), H.age(w({}, 1000), 1000 + 600), H.age(w({}, null), 5), H.age(w({}, 5), undefined), H.age(null, 5)]
 }));
+})().catch((e) => { console.error(e); process.exit(1); });
 """
 
 

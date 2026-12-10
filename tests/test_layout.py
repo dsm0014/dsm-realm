@@ -5,11 +5,9 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r'''
-const fs = require('fs'), vm = require('vm');
-const box = { Math, Array, Object, Number };
-vm.createContext(box);
-vm.runInContext(fs.readFileSync(process.argv[process.argv.length - 1] + '/layout.js', 'utf8'), box);
-const L = vm.runInContext('Layout', box), out = {};
+const WEB = process.argv[process.argv.length - 1];
+(async () => {
+const L = (await import(require('url').pathToFileURL(WEB + '/js/layout.js').href)).Layout, out = {};
 for (let n = 0; n <= 60; n++) {
   const list = Array.from({ length: n }, (_, i) => ({ repo: 'r' + i }));
   const lay = L.layoutMap(list);
@@ -17,6 +15,7 @@ for (let n = 0; n <= 60; n++) {
              ring: lay.ring.length, hamlets: lay.hamlets.length };
 }
 console.log(JSON.stringify(out));
+})().catch((e) => { console.error(e); process.exit(1); });
 '''
 
 

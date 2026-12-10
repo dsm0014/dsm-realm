@@ -1,6 +1,7 @@
 /* scenarios.js - named, deterministic demo worlds for ?demo=1&scenario=<name> (spec 21). Loaded after demo.js.
  * Fixed timestamps and no random numbers, so two renders of a scenario are identical. Names are generic placeholders.
  */
+import { Demo } from './demo.js';
 (function (Demo) {
   'use strict';
 

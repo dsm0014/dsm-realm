@@ -1,4 +1,4 @@
-"""Spec 07: sprite sizes live in one table (web/metrics.js). No draw call carries a bare numeric size, every table entry is used, and
+"""Spec 07: sprite sizes live in one table (web/js/metrics.js). No draw call carries a bare numeric size, every table entry is used, and
 every size a draw function asks for is in the table."""
 import glob, os, re, unittest
 
@@ -9,7 +9,7 @@ WEB = os.path.join(ROOT, "web")
 
 
 def sources():
-    return {os.path.basename(f): read(f, encoding="utf-8") for f in glob.glob(os.path.join(WEB, "*.js"))}
+    return {os.path.basename(f): read(f, encoding="utf-8") for f in glob.glob(os.path.join(WEB, "js", "**", "*.js"), recursive=True)}
 
 
 class MetricsTests(unittest.TestCase):
@@ -31,7 +31,7 @@ class MetricsTests(unittest.TestCase):
             if name != "metrics.js":
                 used |= set(re.findall(r"\bM\.(\w+)", text)) | set(re.findall(r"Metrics\.H\.(\w+)", text))
         table = self.table()
-        self.assertEqual(used - table, set(), "sizes asked for but not in web/metrics.js")
+        self.assertEqual(used - table, set(), "sizes asked for but not in web/js/metrics.js")
         self.assertEqual(table - used - {"board"}, set(), "sizes in the table that nothing uses")        # board is documented as 'the box's own height'
 
     def test_the_boxes_in_the_table_are_used_too(self):

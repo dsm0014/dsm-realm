@@ -28,4 +28,6 @@ The original sheets (`villagers`, `stations`, `terrain`, `farm`, `icons`, and th
 
 ## Licence
 
-The licence for the art is separate from the MIT licence covering the code. It is to be decided by the owner, who should also check the image provider's current terms on commercial use before the art is published.
+The art is licensed under the MIT licence, the same as the code (owner decision, 2026-12-09; see `../LICENSE`).
+
+Provider terms: the sprites were made with ChatGPT image generation (OpenAI). OpenAI's Terms of Use assign "all our right, title, and interest, if any, in and to Output" to the user and do not ban commercial use of Output (checked 2026-12-09 at https://openai.com/policies/row-terms-of-use/, effective January 1, 2026; the only Output limits are not using it to build competing models and not claiming it is human-generated when it is not).

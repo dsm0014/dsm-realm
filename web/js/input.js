@@ -1,9 +1,9 @@
 /* input.js - pointer input for the map (specs 04, 13): hit-testing, tooltips, zoom (1x to 4x) and pan.
  * Gestures: Ctrl+wheel and the + / - / Fit buttons; two-finger pinch; one-pointer drag to pan while zoomed;
- * double-click or double-tap zooms in at that point (or back to Fit when already zoomed). Loaded before app.js.
+ * double-click or double-tap zooms in at that point (or back to Fit when already zoomed). 
  * Map units are the 1000 x 700 logical units of the map; view() maps them onto the canvas.
  */
-var Input = (function () {
+export const Input = (function () {
   'use strict';
 
   var MIN = 1, MAX = 4, MAP_W = 1000, MAP_H = 700;
@@ -218,5 +218,3 @@ var Input = (function () {
 
   return { reducedMotion: reducedMotion, showFocus: showFocus, attach: attach, view: view, drawFocus: drawFocus, hideTip: hideTip, zoom: function () { return z; }, fit: fit, zoomAt: zoomAt };
 })();
-// global for the other modules and tests
-globalThis.Input = Input;

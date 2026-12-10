@@ -1,6 +1,7 @@
 /* listview.js - the realm as text (spec 14): one row per village, one row per shared station, a one-sentence summary and the
- * page title. Pure: a snapshot in, strings out; every missing value is spelled "unknown". Loaded after format.js. */
-var ListView = (function () {
+ * page title. Pure: a snapshot in, strings out; every missing value is spelled "unknown".  */
+import { Fmt } from './format.js';
+export const ListView = (function () {
   'use strict';
 
   var txt = Fmt.txt, num = Fmt.num, when = Fmt.when, stateOf = Fmt.stateOf;
@@ -87,5 +88,3 @@ var ListView = (function () {
 
   return { model: model, sentence: sentence, title: title };
 })();
-// global for the other modules and tests
-globalThis.ListView = ListView;

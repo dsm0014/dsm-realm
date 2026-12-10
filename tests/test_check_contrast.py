@@ -19,14 +19,14 @@ def run_on(root):
 class ContrastTests(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.mkdtemp(prefix="contrast-")
-        os.makedirs(os.path.join(self.t, "web"))
+        os.makedirs(os.path.join(self.t, "web", "js", "art"))
 
     def tearDown(self):
         shutil.rmtree(self.t, ignore_errors=True)
 
     def put(self, css=CSS, art=ART):
         write(os.path.join(self.t, "web", "style.css"), css)
-        write(os.path.join(self.t, "web", "art.js"), art)
+        write(os.path.join(self.t, "web", "js", "art", "core.js"), art)
 
     def test_known_ratios(self):
         self.assertAlmostEqual(C.ratio((0, 0, 0), (255, 255, 255)), 21.0, places=3)
