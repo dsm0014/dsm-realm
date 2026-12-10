@@ -4,7 +4,12 @@ from realm import demo, executor, state
 
 class Env:
     """A temp swarm environment (demo.build) with configs for the executor and state builder."""
+    SCRUB = ("SWARM_", "REALM_", "MAINT_", "CLAUDE_HAIKU_", "HERMES_HOME")   # the swarm pod sets these; a test must not read the host's values
+
     def __init__(self, **ov):
+        self._environ = dict(os.environ)
+        for k in [k for k in os.environ if k.startswith(self.SCRUB)]:
+            del os.environ[k]
         self.root = tempfile.mkdtemp(prefix="realm-test-")
         self.data, self.jobs = demo.build(self.root)
         self.spool = self.data + "/realm"
@@ -31,6 +36,8 @@ class Env:
         return d
 
     def close(self):
+        os.environ.clear()
+        os.environ.update(self._environ)
         shutil.rmtree(self.root, ignore_errors=True)
 
 
