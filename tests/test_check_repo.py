@@ -23,7 +23,7 @@ class CheckRepoTests(unittest.TestCase):
             f.write(text)
 
     def test_page_weight_and_asset_budgets(self):
-        self.put("web/big.js", "//" + "x" * 151000)
+        self.put("web/big.js", "//" + "x" * 201000)
         os.makedirs(os.path.join(self.t, "web", "assets"))
         self.put("web/assets/blob.bin", "y" * 1001000)
         code, out = run("--root", self.t)

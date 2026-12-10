@@ -177,6 +177,56 @@ def lock_runs(cfg, audit, task_repo):
     return out
 
 
+LAST_STEPS = 12
+SAFE_ID = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
+
+
+def last_task_work(cfg, audit, task_repo):
+    """{repo: last}: the newest task run of each repo, for the village to keep showing while nothing runs (the villagers carry on
+    with what the last task did). last = {task, run_id, ts, status, pr_url, did_work, steps}. did_work is False for a dry run and for a
+    run that finished no step and opened no PR: those leave the village at rest (the tavern). Steps are the plan's steps, each passed
+    (its output file exists) or queued; without a plan, the finished outputs. Read-only; a missing or odd file gives fewer steps."""
+    newest = {}
+    for e in audit:                                   # oldest first, so the last one seen per repo is the newest
+        rid = e.get("run_id")
+        if e.get("event") or not isinstance(rid, str) or not SAFE_ID.match(rid):
+            continue
+        newest[repo_for_entry(e, task_repo)] = e
+    out = {}
+    runs_dir = os.path.join(cfg["state"], "runs")
+    for repo, e in newest.items():
+        d = os.path.join(runs_dir, e["run_id"])
+        steps = _last_steps(d)
+        done = any(s["state"] == "passed" for s in steps)
+        out[repo] = {"task": e.get("task") if isinstance(e.get("task"), str) else None, "run_id": e["run_id"], "ts": e.get("ts"),
+                     "status": e.get("status") if isinstance(e.get("status"), str) else "unknown", "pr_url": e.get("pr_url") if isinstance(e.get("pr_url"), str) else None,
+                     "did_work": (not e.get("dry_run")) and (done or bool(e.get("pr_url"))), "steps": steps[:LAST_STEPS]}
+    return out
+
+
+def _last_steps(d):
+    sd = os.path.join(d, "steps")
+    try:
+        plan = read_json(os.path.join(d, "plan.json"))
+        raw = plan.get("steps") if isinstance(plan, dict) else None
+    except (OSError, ValueError):
+        raw = None
+    if isinstance(raw, list):
+        steps = []
+        for s in raw:
+            if not isinstance(s, dict) or not isinstance(s.get("id"), str) or not SAFE_ID.match(s["id"]):
+                continue
+            finished = os.path.isfile(os.path.join(sd, s["id"] + ".out"))
+            steps.append({"id": s["id"], "title": str(s.get("title", s["id"]))[:80], "tag": s.get("tag", "normal"),
+                          "worker": "haiku" if s.get("tag") == "hard" else "chat", "state": "passed" if finished else "queued", "deps": []})
+        return steps
+    try:
+        outs = sorted((int(os.stat(os.path.join(sd, f)).st_mtime), f[:-4]) for f in os.listdir(sd) if f.endswith(".out") and SAFE_ID.match(f[:-4]))
+    except (OSError, ValueError):
+        return []
+    return [{"id": sid, "title": sid, "tag": None, "worker": None, "state": "passed", "deps": []} for _, sid in outs]
+
+
 def find_runs(cfg, audit, catalog, now):
     """Runs that are provably in progress, newest first. Returns (runs, errors)."""
     runs_dir = os.path.join(cfg["state"], "runs")
@@ -329,7 +379,7 @@ def build_world(cfg=None, now=None):
 
     def repo_obj(name):
         if name not in repos:
-            repos[name] = {"repo": name, "allowed": name in allowed, "maintainer": None, "running": None, "recent": [], "tasks": []}
+            repos[name] = {"repo": name, "allowed": name in allowed, "maintainer": None, "running": None, "last": None, "recent": [], "tasks": []}
         return repos[name]
 
     for name in sorted(allowed):
@@ -366,6 +416,10 @@ def build_world(cfg=None, now=None):
         target = repo_obj(repo)
         if target["running"] is None:
             target["running"] = run
+    for repo, last in last_task_work(cfg, audit, task_repo).items():   # what the village shows while nothing runs
+        target = repo_obj(repo)
+        if target["running"] is None:
+            target["last"] = last
 
     gpu = {"vram_used_mb": None, "vram_total_mb": None}
     if cfg["prom_url"]:

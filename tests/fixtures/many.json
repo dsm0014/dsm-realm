@@ -88,6 +88,7 @@
  "repos": [
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -193,6 +194,34 @@
   },
   {
    "allowed": true,
+   "last": {
+    "did_work": true,
+    "pr_url": null,
+    "run_id": "r1",
+    "status": "ok",
+    "steps": [
+     {
+      "deps": [],
+      "id": "s0",
+      "state": "passed",
+      "tag": "normal",
+      "title": "summarise a.md",
+      "worker": "chat"
+     },
+     {
+      "deps": [
+       "s0"
+      ],
+      "id": "s1",
+      "state": "queued",
+      "tag": "hard",
+      "title": "research",
+      "worker": "haiku"
+     }
+    ],
+    "task": "task-1",
+    "ts": 1789996400
+   },
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -236,6 +265,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -279,6 +309,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -322,6 +353,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -365,6 +397,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -408,6 +441,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -451,6 +485,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -494,6 +529,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -537,6 +573,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -580,6 +617,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -623,6 +661,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -666,6 +705,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -709,6 +749,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -752,6 +793,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -795,6 +837,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -838,6 +881,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -881,6 +925,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -924,6 +969,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,
@@ -967,6 +1013,7 @@
   },
   {
    "allowed": true,
+   "last": null,
    "maintainer": {
     "last_status": "ok",
     "last_ts": 1789999400,

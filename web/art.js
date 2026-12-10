@@ -163,7 +163,7 @@ var art = (function () {
       var g0 = state === 'passed' ? 1 : (o.animate ? (o.t / 4000) % 1 : 0.5);
       var fid = state === 'queued' ? 'field_bare' : state === 'passed' ? 'field_golden' : (g0 < 0.5 ? 'field_sprout' : 'field_growing');
       if (atlas.rect(c, fid, 0, x, y, w, h)) {
-        if (state === 'running') drawVillager(c, 'farmer', x + w - 12, y + h, o.animate ? o.t : 0, o.animate ? 'work' : 'sit');
+        if (state === 'running' || o.working) drawVillager(c, 'farmer', x + w - 12, y + h, o.animate ? o.t : 0, o.animate ? 'work' : 'sit');
         return;
       }
     }
@@ -189,7 +189,7 @@ var art = (function () {
       c.arc(sx, top, 1.6, 0, TAU);
       c.fill();
     }
-    if (state === 'running') {
+    if (state === 'running' || o.working) {
       drawVillager(c, 'farmer', x + w - 12, y + h, o.animate ? o.t : 0, o.animate ? 'work' : 'sit');
     }
   }
@@ -198,7 +198,7 @@ var art = (function () {
   function drawCookpot(c, x, y, state, o) {
     o = o || {};
     if (typeof state !== 'string') { fog(c, x - 6, y - 16, 14, 16, '?'); return; }
-    var on = state === 'running', live = on && o.animate;
+    var on = state === 'running' || !!o.working, live = on && o.animate;   // working: a finished task's cook carries on (village.js)
     var potId = A() ? { queued: 'cookpot_queued', running: 'cookpot_running', passed: 'cookpot_done' }[state] : null;
     if (potId && atlas.drawH(c, potId, live ? tick(o.t, 3, 170) : 1, x, y + 1, M.cookpot)) {
       drawVillager(c, 'cook', x + 9, y, live ? o.t : 0, !o.animate ? 'sit' : (on ? 'stir' : 'stand'));
