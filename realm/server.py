@@ -329,8 +329,22 @@ def serve(host="0.0.0.0", port=8080, realm=None):
     return httpd
 
 
+def listen_port(env=None, log=print):
+    """The port to listen on: REALM_LISTEN_PORT, else REALM_PORT if it is all digits, else 8080. Kubernetes service links for a Service
+    named `realm` set REALM_PORT=tcp://<ip>:8080, so a non-numeric value is ignored (with a log line) rather than crashing."""
+    env = os.environ if env is None else env
+    for name in ("REALM_LISTEN_PORT", "REALM_PORT"):
+        v = (env.get(name) or "").strip()
+        if not v:
+            continue
+        if v.isascii() and v.isdigit() and 0 < int(v) < 65536:
+            return int(v)
+        log("ignoring %s=%r: not a port number" % (name, v[:40]), flush=True)
+    return 8080
+
+
 def main():
-    port = int(os.environ.get("REALM_PORT", "8080"))
+    port = listen_port()
     httpd = serve(os.environ.get("REALM_HOST", "0.0.0.0"), port)
     print("dsm-realm on :%d (commands %s)" % (port, "enabled" if os.environ.get("REALM_TOKEN") else "disabled"), flush=True)
     httpd.serve_forever()

@@ -283,5 +283,34 @@ class RealWebTests(unittest.TestCase):
             self.assertIn("default-src 'self'", hh["Content-Security-Policy"], ref)
 
 
+
+class ListenPortTests(unittest.TestCase):
+    def port(self, **env):
+        logged = []
+        return server.listen_port(env, log=lambda m, flush=False: logged.append(m)), logged
+
+    def test_default(self):
+        self.assertEqual(self.port(), (8080, []))
+
+    def test_listen_port_wins_over_legacy_port(self):
+        self.assertEqual(self.port(REALM_LISTEN_PORT="9000", REALM_PORT="9100")[0], 9000)
+
+    def test_legacy_port_still_works_when_numeric(self):
+        self.assertEqual(self.port(REALM_PORT="9100"), (9100, []))
+
+    def test_kubernetes_service_link_value_is_ignored_and_logged(self):
+        port, logged = self.port(REALM_PORT="tcp://10.43.1.2:8080")
+        self.assertEqual(port, 8080)
+        self.assertEqual(len(logged), 1)
+        self.assertIn("REALM_PORT", logged[0])
+
+    def test_service_link_does_not_shadow_a_good_listen_port(self):
+        self.assertEqual(self.port(REALM_LISTEN_PORT="9000", REALM_PORT="tcp://10.43.1.2:8080"), (9000, []))
+
+    def test_bad_values_fall_back(self):
+        for bad in ("abc", "0", "70000", "-1", "80.5", "\u0668\u0660"):
+            self.assertEqual(self.port(REALM_LISTEN_PORT=bad)[0], 8080, bad)
+
+
 if __name__ == "__main__":
     unittest.main()
