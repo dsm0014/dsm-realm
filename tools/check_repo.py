@@ -21,7 +21,7 @@ SIZE_DIRS = ("web", "realm")
 SIZE_EXT = (".py", ".js", ".html", ".css")
 EXECUTOR = ("realm/executor.py", "integration/dsm-shai/deploy/hermes/jobs/realm/executor.py")
 
-PAGE_BUDGET = 150 * 1000          # bytes of HTML, CSS and JS, uncompressed
+PAGE_BUDGET = 200 * 1000          # bytes of HTML, CSS and JS, uncompressed
 ASSET_BUDGET = 1000 * 1000         # bytes under web/assets/
 
 

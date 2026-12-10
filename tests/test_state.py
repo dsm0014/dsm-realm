@@ -111,6 +111,25 @@ class WorldTests(unittest.TestCase):
         w = self.world()
         self.assertTrue(all(r["running"] is None for r in w["repos"]))
 
+    def test_last_task_work_is_shown_only_while_idle_and_only_when_it_did_something(self):
+        self.e.publish_catalog()
+        audit = os.path.join(self.e.state_dir, "audit.jsonl")
+        def entry(rid, status):
+            with open(audit, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"ts": int(time.time()), "task": "swarm-example", "run_id": rid, "status": status, "dry_run": False}) + "\n")
+        self.e.make_run("swarm-example-20261120T010000", STEPS, done=["s1"])            # a finished step: the last task did work
+        entry("swarm-example-20261120T010000", "failed")
+        r = self.repo(self.world(), "dsm0014/dsm-shai")
+        self.assertIsNone(r["running"])
+        self.assertEqual(r["last"]["task"], "swarm-example")
+        self.assertTrue(r["last"]["did_work"])
+        self.assertEqual([x["state"] for x in r["last"]["steps"]][:2], ["passed", "queued"])
+        self.e.make_run("swarm-example-20261121T010000", STEPS)                          # nothing finished: the last task did nothing
+        entry("swarm-example-20261121T010000", "skipped")
+        r = self.repo(self.world(), "dsm0014/dsm-shai")
+        self.assertIsNone(r["running"])
+        self.assertFalse(r["last"]["did_work"])
+
     def test_unattributable_run_goes_to_unassigned(self):
         self.e.publish_catalog()
         self.e.make_run("20269999T000000", STEPS)

@@ -11,7 +11,10 @@ var Village = (function () {
     var run = rep.running, mt = rep.maintainer || {};
     var animate = !isHalted;
     var at = animate ? t : 0;                   // 0 = still pose
-    var steps = run && Array.isArray(run.steps) ? run.steps.filter(function (s) { return s && typeof s === 'object'; }) : [];
+    var tale = run === null && !isHalted && rep.last && rep.last.did_work ? rep.last : null;   // idle: the last task's work carries on
+    var carry = function (st) { return !!tale && st === 'passed'; };
+    var src = run ? run.steps : tale ? tale.steps : null;
+    var steps = Array.isArray(src) ? src.filter(function (s) { return s && typeof s === 'object'; }) : [];
 
     c.save();
     c.translate(T.ox, T.oy);
@@ -25,14 +28,15 @@ var Village = (function () {
     } else {
       // quest board (top left)
       var ghost = run === null && rep.ghost ? rep.ghost : null;                 // a dry-run plan shown on an idle board (spec 10)
-      var title = ghost ? String(ghost.task || 'plan') : run === undefined ? null : run === null ? 'no quest' : (run.task === null || run.task === undefined ? null : String(run.task));
-      var graph = ghost ? boardGraph(PlanView.steps(ghost)) : run ? boardGraph(steps) : { nodes: [], edges: [], more: 0 };
-      art.drawBoard(c, L.board.x, L.board.y, L.board.w, L.board.h, { title: title, idle: run === null, ghost: !!ghost, nodes: graph.nodes, edges: graph.edges, more: graph.more, animate: animate, t: at });
-      T.reg(L.board.x, L.board.y, L.board.w, L.board.h, ghost ? 'Quest board: a dry-run plan only, nothing has run' : boardTip(run));
+      var title = ghost ? String(ghost.task || 'plan') : run === undefined ? null : tale ? String(tale.task || 'last task') : run === null ? 'no quest' : (run.task === null || run.task === undefined ? null : String(run.task));
+      var graph = ghost ? boardGraph(PlanView.steps(ghost)) : run || tale ? boardGraph(steps) : { nodes: [], edges: [], more: 0 };
+      art.drawBoard(c, L.board.x, L.board.y, L.board.w, L.board.h, { title: title, idle: run === null && !tale, ghost: !!ghost, nodes: graph.nodes, edges: graph.edges, more: graph.more, animate: animate, t: at });
+      T.reg(L.board.x, L.board.y, L.board.w, L.board.h, ghost ? 'Quest board: a dry-run plan only, nothing has run' :
+        tale ? 'Idle: last task ' + String(tale.task || '?') + ' (' + String(tale.status) + ')' : boardTip(run));
       graph.nodes.forEach(function (n) { T.reg(n.x - 3, n.y - 3, 6, 6, ghost ? Tips.planStep(ghost.steps[n.src]) : stepTip(steps[n.src])); });   // one tip per note, on top of the board's
 
       // tavern: idle villagers rest here when no quest runs, and sit when the realm is halted
-      if (run === null || isHalted) {
+      if ((run === null && !tale) || isHalted) {
         art.drawProps(c, L.props.x, L.props.y, L.props.w, L.props.h);
         art.drawTavern(c, L.tavern.x, L.tavern.y, L.tavern.w, L.tavern.h);
         var pose = animate ? 'stand' : 'sit';
@@ -60,7 +64,7 @@ var Village = (function () {
         for (var i = 0; i < shown; i++) {
           var s = fields[i], fb = L.field(i), fx = fb.x, fy = fb.y;
           var fs = s.worker === 'chat' ? stateOf(s) : null;   // unknown worker: fog
-          art.drawField(c, fx, fy, fb.w, fb.h, fs, { animate: animate && fs === 'running', t: at });
+          art.drawField(c, fx, fy, fb.w, fb.h, fs, { animate: animate && (fs === 'running' || carry(fs)), t: at, working: carry(fs) });
           T.reg(fx, fy, fb.w, fb.h, stepTip(s));
         }
         if (fields.length > 12) {
@@ -74,13 +78,13 @@ var Village = (function () {
         if (pots.length > 3) art.text(c, '+' + (pots.length - 3), 104, 126, 7, art.COL.ink, 'center', true);
         pots.slice(0, 3).forEach(function (s, i) {
           var pb = L.pot(i), px = pb.x - 6, ps = stateOf(s);
-          art.drawCookpot(c, pb.x, pb.y, ps, { animate: animate && ps === 'running', t: at });
+          art.drawCookpot(c, pb.x, pb.y, ps, { animate: animate && (ps === 'running' || carry(ps)), t: at, working: carry(ps) });
           T.reg(px, 116, 32, 20, stepTip(s));
         });
         var ponds = pots.filter(function (s) { return /research|search/i.test(String(s.title || '')); });
         ponds.slice(0, 2).forEach(function (s, k) {
           var pd = L.pond(k), kx = pd.x, kstate = stateOf(s);
-          art.drawPond(c, kx, pd.y, pd.w, pd.h, kstate, { animate: animate && kstate === 'running', t: at });
+          art.drawPond(c, kx, pd.y, pd.w, pd.h, kstate, { animate: animate && (kstate === 'running' || carry(kstate)), t: at });
           T.reg(kx, 116, pd.w, 20, stepTip(s));
         });
       }

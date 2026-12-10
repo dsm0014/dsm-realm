@@ -33,6 +33,9 @@ class ContractTests(unittest.TestCase):
         self.e.make_run("swarm-example-20260101-000000",
                         [{"id": "s0", "title": "a", "tag": "normal", "deps": []},
                          {"id": "s1", "title": "b", "tag": "hard", "deps": ["s0"]}], done=["s0"])
+        self.e.make_run("legacy-20260101-000000", [{"id": "s0", "title": "a", "tag": "normal", "deps": []}], done=["s0"])   # finished, unassigned: fills repos[].last
+        with open(self.e.state_dir + "/audit.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps({"ts": int(time.time()), "task": "legacy", "run_id": "legacy-20260101-000000", "status": "ok", "dry_run": False}) + "\n")
         executor.write_json(self.e.spool + "/heartbeat.json", {"ts": int(time.time())})
         executor.write_json(self.e.spool + "/results/c1-abcdef123456.json", {"state": "done", "message": "ok", "ts": int(time.time()),
                                                                           "plan": {"task": "swarm-example", "steps": [{"id": "f1", "title": "edit a", "tag": "normal", "deps": []}]}})

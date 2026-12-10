@@ -46,6 +46,8 @@ pseudo-repo `unassigned`.
                            "state": "queued|running|passed", "deps": []}]},
     "recent": [{"ts": 1, "task": "swarm-example", "run_id": "...", "status": "ok|failed|capped|skipped",
                 "reason": "", "chat_calls": 7, "haiku_calls": 2, "seconds": 120, "dry_run": false, "pr_url": null}],
+    "last": {"task": "swarm-example", "run_id": "...", "ts": 1790000000, "status": "ok", "pr_url": null, "did_work": true,
+             "steps": [{"id": "s0", "title": "summarise a.md", "tag": "normal", "worker": "chat", "state": "passed|queued", "deps": []}]},
     "tasks": [{"name": "swarm-example", "kind": "swarm"}]
   }],
   "commands": {"recent": [{"id": "...", "ts": 1790000000, "verb": "run", "repo": "...", "task": "...", "state": "queued|running|done|refused|failed", "message": "",
@@ -56,6 +58,7 @@ Step `state` is **inferred** (the swarm does not publish live step state): `pass
 dependencies passed, up to the slot caps per worker (2 local, `SWARM_HAIKU_PARALLEL` Haiku); otherwise `queued`.
 `worker` = `haiku` when `tag == "hard"`, else `chat`. The run's task comes from the run-id convention `<task>-[plan-]<timestamp>`
 (set by the executor), else `null` and the run shows under `unassigned`.
+`last` is set only while nothing runs (`running` is null): the repo's newest task run, which the village keeps showing. `did_work` is false for a dry run or a run with no finished step and no PR; the village then rests at the tavern.
 
 `version` is the snapshot contract version (`SNAPSHOT_VERSION` in `realm/state.py`). A change that removes or renames a field raises it. The page draws a snapshot with no `version` (an older server) or with the version it knows, and refuses any other number with a visible "version mismatch" message instead of drawing something it may misread.
 
