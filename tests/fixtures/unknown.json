@@ -96,6 +96,7 @@
     "mode": null,
     "suspended": null
    },
+   "pr": null,
    "recent": null,
    "repo": "demo/alpha",
    "tasks": [
@@ -117,6 +118,7 @@
     "mode": null,
     "suspended": null
    },
+   "pr": null,
    "recent": null,
    "repo": "demo/beta",
    "tasks": [
@@ -134,6 +136,7 @@
     "mode": null,
     "suspended": null
    },
+   "pr": null,
    "recent": null,
    "repo": "demo/locked",
    "tasks": []

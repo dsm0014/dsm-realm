@@ -50,5 +50,5 @@ These need Chrome (from WSL, your Windows Chrome) or Docker and are never run by
 - `make screenshots` renders demo scenarios to `docs/screenshots/`.
 - `make visual` compares them with the committed baselines at three sizes; `make visual-update` replaces the baselines after you have looked at the new images.
 - `make layout` checks that nothing scrolls sideways and touch targets are 44 px on narrow screens.
-- `make perf` times the map drawing against the budget; `python3 tools/perf_check.py --frames` counts animation frames.
+- `make perf` times the map drawing against the budget; `python3 tools/perf_check.py --frames` counts animation frames. `--mode hidden|toggle|ambient` checks a hidden tab (0 frames, one redraw on return), the Motion toggle over reduced motion, and that the 8 fps ambient layer leaves the state pictures equal to the still picture.
 - `make smoke` builds the image, starts it and checks it.

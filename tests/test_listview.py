@@ -64,7 +64,7 @@ class ListViewTests(unittest.TestCase):
     def test_no_snapshot_gives_empty_tables_not_errors(self):
         for m in (self.o["empty"], self.o["nullModel"]):
             self.assertEqual(m["villages"], [])
-            self.assertEqual(len(m["stations"]), 7)
+            self.assertEqual(len(m["stations"]), 8)
 
     def test_canvas_label_and_page_title_follow_the_world(self):
         self.assertEqual(self.o["sentence"], "Map of the kingdom: 3 villages (1 running, 1 idle, 1 closed). Realm running. "

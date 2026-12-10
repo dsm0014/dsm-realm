@@ -6,6 +6,7 @@ import { BoardLayout } from './board-layout.js';
 import { Metrics } from './metrics.js';
 import { art } from './art/core.js';
 import { PlanView } from './planview.js';
+import { Living } from './living.js';
 export const Village = (function () {
   'use strict';
 
@@ -59,7 +60,7 @@ export const Village = (function () {
         mt.last_status ? art.statusColor(mt.last_status) : art.COL.unknown, mt.last_status);
       if (isHalted) art.drawGateOpen(c, L.gateOpen.x, L.gateOpen.y);
       art.drawEmblem(c, L.emblem.x, L.emblem.y, mt.mode);
-      art.drawVillager(c, 'crier', L.crier.x, L.crier.y, 0, 'bell');
+      art.drawVillager(c, 'crier', L.crier.x, L.crier.y, at, mt.running === true ? 'bell' : 'stand');   // rings only while a maintainer pass is provably running (spec 09)
       T.reg(L.banner.x, L.banner.y, L.banner.w, 62 - L.banner.y, maintainerTip(mt));
 
       // fields: one per chat step; state drives soil, crop and farmer
@@ -109,6 +110,11 @@ export const Village = (function () {
           art.drawScroll(c, x, sb.y, st, !!(r && r.pr_url));
           T.reg(x, sb.y, 9, 11, recentTip(r));
         });
+      }
+      var pc = Living.parcel(rep);                                              // a parcel only while the newest pull request is open (spec 23)
+      if (pc) {
+        art.drawParcel(c, L.parcel.x, L.parcel.y, L.parcel.w, L.parcel.h);
+        T.reg(L.parcel.x, L.parcel.y, L.parcel.w, L.parcel.h, Tips.parcel(pc), function () { if (typeof window !== 'undefined') window.open(pc.url, '_blank', 'noopener,noreferrer'); }, true);
       }
     }
 

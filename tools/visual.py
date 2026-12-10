@@ -15,7 +15,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import pngdiff, screenshots
 
-SCENARIOS = ["running", "halted", "unknown", "many"]
+SCENARIOS = ["running", "halted", "unknown", "many", "living"]
 # Extra views of the running scenario: (file prefix, query string). They cover the details panel and the List view.
 VIEWS = [("panel", "select=demo/alpha"), ("list", "view=list"), ("replay", "select=demo/alpha&replay=demo-hist-2&at=0.45"), ("plan", "select=demo/beta&plan=demo/beta")]
 SIZES = ["1400x900", "768x1024", "390x844"]

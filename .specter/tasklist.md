@@ -22,10 +22,8 @@ Small single-file tasks drawn from the specs, for the swarm:
 
 Build order (each is one `/do-spec` run; sizes are guesses):
 - [ ] [needs-owner] **Spec 10, quest board and plan view (S left):** note sprites (spec 07) and a try with a real dry run once the realm runs in the cluster; the dsm-shai copy of the executor is merged. The running board and the dry-run plan view are built.
-- [ ] [needs-owner] **Spec 09, animation and effects (S left):** the Motion toggle, the table-driven animation test and a hidden-tab check; the event effects (`web/effects.js`) are built.
 - [ ] [needs-owner] **Spec 16 leftovers (S):** dsm-shai's ServiceMonitor for the realm's `/api/metrics` and the mesh rule letting Prometheus call the realm (only the realm-to-Prometheus rule, dsm-shai #278, exists).
 - [ ] [needs-owner] **Spec 11, history and replay (S left):** try it against a real swarm's run directories once the realm runs in the cluster. The endpoints, `Replay`, the list, the scrubber, the banner and the test that replay blocks commands are built.
-- [ ] [needs-owner] **Spec 20 leftovers (S):** a hidden-tab frame check. The draw benchmark `make perf`, texture caching with its counter test, the frame loop, the page-weight check and the 50-repository snapshot test and the ten-clients test are done.
 - [ ] [needs-owner] **Spec 17, deployment and release (M):** the rollout tasks in dsm-shai's task list and its live checks (the 0.2.0 release note, the snapshot version field and the image smoke script are done).
 
 ## B. App
@@ -47,5 +45,4 @@ The sheet holds: ground (three greens of grass, dirt, cobble, mossy stone, sand,
 
 Reference: StarNet (androoAGI/starnet). Read specs/23-living-station.md first. Ambient motion is decoration only; state motion keeps its rules.
 
-- [ ] [needs-owner] **Wire handoff lanes and parcels (M):** draw the moving mark on a road between two villages from `pure/handoff.js`, using the real audit handoff events, and the parcel beside a village from `pure/parcels.js`. Add the hit region and tooltip for the parcel. Refresh the visual baselines on purpose and check each difference.
 - [ ] [needs-owner] **Living-station review (S, owner):** look at the station in the demo and the live cluster with motion on and off, and decide whether it reads as alive without implying state.
