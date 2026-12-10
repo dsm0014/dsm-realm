@@ -31,7 +31,31 @@ export const Tips = (function () {
       ' · chat ' + txt(r.chat_calls) + ', haiku ' + txt(r.haiku_calls) +
       (r.dry_run === true ? ' · dry run' : '') + (r.pr_url ? ' · has PR' : '');
   }
+  // The shared stations and the curfew, each with its meaning and its state in words (spec 05). Unknown says so.
+  function river(used, total) {
+    return used === null || total === null || total <= 0 ? 'River (GPU memory): level unknown, fogged'
+      : 'River (GPU memory): ' + Math.round(used / total * 100) + '% full, ' + used + ' of ' + total + ' MB used';
+  }
+  function mill(inUse, cap) {
+    return 'Mill (local model slots): ' + (inUse === null || cap === null ? 'unknown, fogged' : inUse + ' of ' + cap + ' millstones in use' + (inUse > 0 ? ', the wheel turns' : ', idle'));
+  }
+  function granary(used, cap, left) {
+    return 'Granary (Haiku daily cap): ' + (used === null || cap === null ? 'unknown, fogged' : used + ' of ' + cap + ' calls used, ' + left + ' left');
+  }
+  function curfew(why) {
+    return 'Curfew bell: the realm is halted (' + why.join(', ') + '); villagers rest and nothing runs';
+  }
+  function hamlet(repo, open) {
+    return 'Hamlet house: ' + repo + ' (' + (open ? 'open: click to close' : 'click to open its village') + ')';
+  }
+  // The age of the data a tip describes: "data 12 s old" from the snapshot time, or "sample data" in the demo.
+  function ageNote(world, nowSec, demo) {
+    var ts = world && world.ts;
+    if (demo) return ' · sample data (demo)';
+    if (typeof ts !== 'number' || !isFinite(ts) || typeof nowSec !== 'number') return ' · data age unknown';
+    var s = Math.max(0, Math.round(nowSec - ts));
+    return ' · data ' + (s >= 120 ? Math.round(s / 60) + ' min' : s + ' s') + ' old';
+  }
 
-
-  return { village: village, planStep: planStep, step: step, board: board, maintainer: maintainer, recent: recent };
+  return { river: river, mill: mill, granary: granary, curfew: curfew, hamlet: hamlet, ageNote: ageNote, village: village, planStep: planStep, step: step, board: board, maintainer: maintainer, recent: recent };
 })();
