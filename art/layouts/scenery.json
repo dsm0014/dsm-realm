@@ -1,0 +1,257 @@
+{
+ "_comment": "Scenery tileset (spec 08). ids: sprites in reading order, grids first (the tile block and six hand-bounded sprites that touch each other), then the detected sprites band by band, left to right. Background is the sheet's navy. See tools/pack_atlas.py.",
+ "atlas": "scenery",
+ "background": "#131324",
+ "tolerance": 10,
+ "cell": 1,
+ "grow": [
+  1
+ ],
+ "min_pixels": 100,
+ "absorb": true,
+ "bands": [
+  380,
+  570,
+  660,
+  740,
+  830,
+  895
+ ],
+ "grids": [
+  {
+   "cols": [
+    [
+     12,
+     134
+    ],
+    [
+     135,
+     257
+    ],
+    [
+     258,
+     377
+    ],
+    [
+     378,
+     502
+    ],
+    [
+     503,
+     622
+    ]
+   ],
+   "rows": [
+    [
+     12,
+     124
+    ],
+    [
+     124,
+     250
+    ],
+    [
+     251,
+     370
+    ]
+   ]
+  },
+  {
+   "cols": [
+    [
+     1352,
+     1411
+    ]
+   ],
+   "rows": [
+    [
+     671,
+     747
+    ]
+   ]
+  },
+  {
+   "cols": [
+    [
+     1341,
+     1425
+    ]
+   ],
+   "rows": [
+    [
+     747,
+     845
+    ]
+   ]
+  },
+  {
+   "cols": [
+    [
+     1283,
+     1326
+    ]
+   ],
+   "rows": [
+    [
+     846,
+     907
+    ]
+   ]
+  },
+  {
+   "cols": [
+    [
+     1327,
+     1436
+    ]
+   ],
+   "rows": [
+    [
+     852,
+     911
+    ]
+   ]
+  },
+  {
+   "cols": [
+    [
+     14,
+     238
+    ]
+   ],
+   "rows": [
+    [
+     890,
+     1007
+    ]
+   ]
+  },
+  {
+   "cols": [
+    [
+     238,
+     420
+    ]
+   ],
+   "rows": [
+    [
+     890,
+     1007
+    ]
+   ]
+  }
+ ],
+ "ids": [
+  "tile_grass_1",
+  "tile_dirt_1",
+  "tile_stone_1",
+  "tile_stone_mossy_1",
+  "tile_sand_1",
+  "cliff_1",
+  "cliff_2",
+  "cliff_3",
+  "cliff_water_1",
+  "cliff_water_2",
+  "tile_water_1",
+  "tile_water_2",
+  "tile_water_shore_1",
+  "bridge_wood",
+  "wall_arch",
+  "sack",
+  "campfire",
+  "barrel_small",
+  "fence_wood_1",
+  "fence_wood_2",
+  "fence_stone",
+  "house_tudor",
+  "castle",
+  "tower_wizard",
+  "ruins_arch",
+  "ruins_pillar",
+  "rune_circle",
+  "market_stall",
+  "signpost",
+  "lamp_post",
+  "well",
+  "fence_picket",
+  "statue",
+  "tree_oak",
+  "tree_blossom",
+  "tree_pine",
+  "tree_autumn",
+  "bush_1",
+  "flower_white",
+  "flower_yellow",
+  "flower_red",
+  "flower_blue",
+  "flower_mixed",
+  "barrel",
+  "crate_open",
+  "crate",
+  "jar",
+  "lantern",
+  "banner_blue",
+  "bush_2",
+  "flower_peach",
+  "flower_purple",
+  "flower_pink",
+  "pond_rocks",
+  "crystal",
+  "chest",
+  "bush_3",
+  "bush_4",
+  "bush_5",
+  "bush_6",
+  "sprout",
+  "mushroom_red",
+  "mushroom_red_small",
+  "rock_pile",
+  "rock_1",
+  "rock_pair",
+  "rock_pebble",
+  "reeds",
+  "flower_blue_2",
+  "lily_pad_1",
+  "lily_pad_2",
+  "lily_pad_3",
+  "rock_2",
+  "bench",
+  "signpost_small",
+  "torch",
+  "bush_sapling",
+  "flower_white_2",
+  "flower_lilac",
+  "flower_yellow_2",
+  "flower_violet",
+  "flower_orange",
+  "flower_blue_3",
+  "grass_tuft_1",
+  "grass_tuft_2",
+  "bush_7",
+  "bush_8",
+  "bush_9",
+  "rock_3",
+  "rock_4",
+  "rock_5",
+  "rock_6",
+  "rock_7",
+  "bench_long",
+  "sign_board",
+  "fence_stone_low",
+  "gate_iron",
+  "banner_blue_hanging",
+  "banner_blue_pole",
+  "pillar_stone",
+  "rock_8",
+  "grass_tuft_3",
+  "rock_9",
+  "rock_mossy",
+  "skull_bones",
+  "rock_mossy_small",
+  "dead_tree",
+  "stump_stone_1",
+  "grass_tuft_4",
+  "stump_stone_2",
+  "stump_stone_3"
+ ]
+}
