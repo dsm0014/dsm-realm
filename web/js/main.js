@@ -475,6 +475,6 @@ import * as World from './world.js';
     render();
   }
 
-  window.__realm = { render: render, paint: paint, setWorld: setWorld, state: state };
+  window.__realm = { render: render, paint: paint, setWorld: setWorld, state: state, input: Input };   // read by tools/walk_check.py
   start();
 })();
