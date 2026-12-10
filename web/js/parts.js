@@ -1,5 +1,6 @@
-/* parts.js - DOM pieces of the details panel: step list item, PR link, recent-runs table. Loaded after format.js. */
-var Parts = (function () {
+/* parts.js - DOM pieces of the details panel: step list item, PR link, recent-runs table.  */
+import { Fmt } from './format.js';
+export const Parts = (function () {
   'use strict';
 
   var txt = Fmt.txt, when = Fmt.when, stateOf = Fmt.stateOf, el = Fmt.el, STEP_STATES = Fmt.STEP_STATES;
@@ -61,5 +62,3 @@ var Parts = (function () {
 
   return { stepItem: stepItem, prLink: prLink, recentTable: recentTable, listTable: listTable };
 })();
-// global for the other modules and tests
-globalThis.Parts = Parts;

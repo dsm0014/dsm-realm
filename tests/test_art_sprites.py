@@ -1,4 +1,4 @@
-"""web/art.js and web/atlas.js under Node with recording stubs (no browser, no network).
+"""web/js/art/*.js and web/js/atlas.js under Node with recording stubs (no browser, no network).
 Checks that each draw function asks the atlas for the right sprite, that the procedural drawing still runs when the atlas is not
 ready or the sprite is missing, and that the loader never rejects. Skipped when node is not installed."""
 import json, os, shutil, subprocess, unittest
@@ -6,8 +6,8 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r'''
-const fs = require('fs'), vm = require('vm');
 const [WEB, mode] = process.argv.slice(-2);
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
 const calls = [], ops = { n: 0 };
 const ctx = new Proxy({}, { get(t, k) {
   if (k === 'measureText') return () => ({ width: 5 });
@@ -20,17 +20,16 @@ function stub(ready, missing) {
   return { ready, has: (id) => ready && !(missing || []).includes(id), size: () => ({ w: 40, h: 10 }),
            draw: rec('draw'), drawH: rec('drawH'), fit: rec('fit'), rect: rec('rect') };
 }
-const box = { Math, String, Object, Array, Number, console };
-if (mode === 'sprites') box.atlas = stub(true);
-if (mode === 'notready') box.atlas = stub(false);
-if (mode === 'missing') box.atlas = stub(true, ['field_bare', 'field_sprout', 'field_growing', 'field_golden', 'pond', 'granary', 'tavern', 'house',
+(async () => {
+const atlas = (await imp('atlas.js')).atlas;
+if (mode === 'sprites') Object.assign(atlas, stub(true));
+if (mode === 'notready') Object.assign(atlas, stub(false));
+if (mode === 'missing') Object.assign(atlas, stub(true, ['field_bare', 'field_sprout', 'field_growing', 'field_golden', 'pond', 'granary', 'tavern', 'house',
   'mill_wheel', 'scroll_ok', 'scroll_failed', 'scroll_capped', 'scroll_skipped', 'cookpot_queued', 'cookpot_running', 'cookpot_done',
-  'farmer_work', 'farmer_idle', 'cook_stir', 'cook_idle', 'fisher_reel', 'fisher_sit', 'crier_ring', 'crier_idle', 'guard_stand', 'rester_sit', 'rester_drink']);
-vm.createContext(box);
-vm.runInContext(fs.readFileSync(WEB + '/metrics.js', 'utf8'), box);
-vm.runInContext(fs.readFileSync(WEB + '/art.js', 'utf8'), box);
-vm.runInContext(fs.readFileSync(WEB + '/scenery.js', 'utf8'), box);      // scenery.js adds the river, the ring, the open gate and the gauge to art
-const art = box.art, c = ctx;
+  'farmer_work', 'farmer_idle', 'cook_stir', 'cook_idle', 'fisher_reel', 'fisher_sit', 'crier_ring', 'crier_idle', 'guard_stand', 'rester_sit', 'rester_drink']));
+const art = (await imp('art/core.js')).art;
+for (const f of ['villagers', 'stations', 'icons', 'terrain']) await imp('art/' + f + '.js');   // each registers its draw functions on art; terrain adds the river, the ring, the open gate and the gauge
+const c = ctx;
 for (const [k, p] of [['farmer', 'work'], ['farmer', 'sit'], ['cook', 'stir'], ['cook', 'stand'], ['fisher', 'fish'], ['fisher', 'sit'],
                       ['crier', 'bell'], ['guard', 'guard'], ['idle', 'sit'], ['idle', 'stand']]) art.drawVillager(c, k, 50, 60, 1234, p);
 for (const st of ['queued', 'running', 'passed', null]) { art.drawField(c, 10, 10, 26, 20, st, { animate: true, t: 2500 }); art.drawCookpot(c, 40, 100, st, { animate: true, t: 500 }); art.drawPond(c, 10, 100, 38, 16, st, { animate: true, t: 500 }); }
@@ -48,21 +47,22 @@ for (const st of ['ok', 'failed', 'capped', 'skipped', 'weird', null, undefined]
 art.drawBoard(c, 6, 16, 80, 42, { title: 't', nodes: [{ x: 20, y: 40, state: 'queued' }, { x: 40, y: 40, state: 'running' }, { x: 60, y: 40, state: 'passed' }, { x: 70, y: 40, state: null }, { x: 75, y: 45 }], edges: [[0, 1]], animate: true, t: 500 });
 art.drawTavern(c, 92, 16, 58, 40); art.drawHouse(c, 10, 10, 100, 28, 'dsm0014/dsm-shai', true); art.drawHouse(c, 10, 10, 100, 28, 'other', false);
 console.log(JSON.stringify({ calls, ops: ops.n }));
+})();
 '''
 
 LOADER = r'''
-const fs = require('fs'), vm = require('vm');
 const [WEB, mode] = process.argv.slice(-2);
-const box = { Promise, Math, Object, Error, console, Image: function () { const i = this; setTimeout(() => (mode === 'ok' ? i.onload() : i.onerror()), 0); },
-  fetch: async () => (mode === 'ok' ? { ok: true, json: async () => ({ a: { x: 0, y: 0, w: 4, h: 8, frames: 2 } }) } : { ok: false, status: 404 }) };
-vm.createContext(box);
-vm.runInContext(fs.readFileSync(WEB + '/atlas.js', 'utf8'), box);
-const drawn = [];
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+Object.assign(globalThis, { Image: function () { const i = this; setTimeout(() => (mode === 'ok' ? i.onload() : i.onerror()), 0); },
+  fetch: async () => (mode === 'ok' ? { ok: true, json: async () => ({ a: { x: 0, y: 0, w: 4, h: 8, frames: 2 } }) } : { ok: false, status: 404 }) });
+const drawn = [];(async () => {
+const atlas = (await imp('atlas.js')).atlas;
 const ctx = { save() {}, restore() {}, drawImage(...a) { drawn.push(a); } };
-box.atlas.load('x.png', 'x.json').then((a) => {
+atlas.load('x.png', 'x.json').then((a) => {
   console.log(JSON.stringify({ ready: a.ready, has: a.has('a'), missing: a.has('b'), frames: a.frames('a'),
     drew: a.draw(ctx, 'a', 3, 10, 20, 2), drewMissing: a.draw(ctx, 'b', 0, 0, 0, 1), fitted: a.fit(ctx, 'a', 0, 0, 0, 10, 10), calls: drawn }));
 });
+})();
 '''
 
 

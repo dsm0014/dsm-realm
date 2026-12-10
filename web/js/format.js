@@ -1,5 +1,5 @@
 /* format.js - small pure helpers shared by the browser modules (no DOM state, no canvas). Loaded first. */
-var Fmt = (function () {
+export const Fmt = (function () {
   'use strict';
 
   var STEP_STATES = ['queued', 'running', 'passed'];
@@ -39,5 +39,3 @@ var Fmt = (function () {
 
   return { clean: clean, txt: txt, num: num, shortName: shortName, when: when, stateOf: stateOf, el: el, STEP_STATES: STEP_STATES };
 })();
-// global for the other modules and tests
-globalThis.Fmt = Fmt;

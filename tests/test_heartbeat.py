@@ -5,16 +5,15 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r"""
-const fs = require('fs'), vm = require('vm');
 const WEB = process.argv[process.argv.length - 1];
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+(async () => {
 const frames = [];
 const timers = [];
 const el = { textContent: '' };
-const box = { Math, Date, String, Number, setInterval: (fn, ms) => { timers.push([fn, ms]); return timers.length; },
-              requestAnimationFrame: (fn) => { frames.push(fn); return 1; } };
-vm.createContext(box);
-vm.runInContext(fs.readFileSync(WEB + '/heartbeat.js', 'utf8'), box);
-const H = vm.runInContext('Heartbeat', box);
+globalThis.setInterval = (fn, ms) => { timers.push([fn, ms]); return timers.length; };
+globalThis.requestAnimationFrame = (fn) => { frames.push(fn); return 1; };
+const H = (await imp('heartbeat.js')).Heartbeat;
 const out = {};
 out.words = [H.ago(0), H.ago(59999), H.ago(60000), H.ago(252000), H.ago(3600000), H.ago(7380000), H.ago(-5), H.ago(undefined)];
 let changed = null;
@@ -29,6 +28,7 @@ out.later = el.textContent;
 out.intervalMs = timers[0][1];
 out.frames = frames.length;
 console.log(JSON.stringify(out));
+})().catch((e) => { console.error(e); process.exit(1); });
 """
 
 

@@ -6,11 +6,10 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r"""
-const fs = require('fs'), vm = require('vm');
 const WEB = process.argv[process.argv.length - 1];
-const box = { Math, String, Array, Object, Number, Date, isFinite }; vm.createContext(box);
-for (const f of ['format.js', 'layout.js', 'tooltips.js']) vm.runInContext(fs.readFileSync(WEB + '/' + f, 'utf8'), box);
-const L = vm.runInContext('Layout', box), F = vm.runInContext('Fmt', box), T = vm.runInContext('Tips', box);
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+(async () => {
+const L = (await imp('board-layout.js')).BoardLayout, F = (await imp('format.js')).Fmt, T = (await imp('tooltips.js')).Tips;
 const st = (s) => (s && typeof s.state === 'string' ? s.state : null);
 const step = (id, deps, state) => ({ id, deps: deps || [], title: 't' + id, tag: 'normal', worker: 'chat', state: state === undefined ? 'queued' : state });
 const out = {};
@@ -36,6 +35,7 @@ g = L.boardGraph([step('a', [], 'passed'), step('b', [], null), { id: 'c' }], st
 out.clean = [F.clean('a\u0000b\u001b[31mred\nline2\ttab'), F.clean('<script>alert(1)</script>'), F.clean('x'.repeat(100), 80).length, F.clean('x'.repeat(100), 80).slice(-1), F.clean(null), F.clean('  spaced   out  ')];
 out.tip = T.step({ id: 's1', title: '<b>bold</b>\u0007' + 'y'.repeat(100), tag: 'hard', worker: 'haiku', state: 'running' });
 console.log(JSON.stringify(out));
+})().catch((e) => { console.error(e); process.exit(1); });
 """
 
 

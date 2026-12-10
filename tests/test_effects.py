@@ -6,14 +6,13 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r"""
-const fs = require('fs'), vm = require('vm');
 const WEB = process.argv[process.argv.length - 1];
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+(async () => {
 const calls = [];
-const box = { Math, String, Array, Object, Number, isFinite, Infinity };
-box.atlas = { ready: true, drawH: (c, id, f, x, y, h) => { calls.push(['sprite', id, f, Math.round(x), Math.round(y), h]); return true; } };
-vm.createContext(box);
-for (const f of ['format.js', 'layout.js', 'metrics.js', 'effects.js']) vm.runInContext(fs.readFileSync(WEB + '/' + f, 'utf8'), box);
-const E = vm.runInContext('Effects', box);
+const atlas = (await imp('atlas.js')).atlas;
+Object.assign(atlas, { ready: true, drawH: (c, id, f, x, y, h) => { calls.push(['sprite', id, f, Math.round(x), Math.round(y), h]); return true; } });
+const E = (await imp('effects.js')).Effects;
 const run = (steps) => ({ task: 't', steps });
 const st = (id, state) => ({ id, state, deps: [] });
 const repo = (running, recent, name) => ({ repo: name || 'a/alpha', running, recent: recent || [] });
@@ -46,11 +45,12 @@ E.draw({}, 0, ring, [{ kind: 'sparkle', repo: 'a/alpha', step: null, at: 0 }, { 
 out.sprites = calls.map(c => [c[1], c[2]]);
 calls.length = 0; E.draw({}, 0, ring, [{ kind: 'sparkle', repo: 'a/alpha', step: null, at: 0 }], true); out.stillPhase = calls[0][2];   // a still draw uses a fixed phase
 // no atlas: a plain drawing, no crash
-box.atlas.ready = false;
+atlas.ready = false;
 const ops = []; const ctx = new Proxy({}, { get: (t, k) => (...a) => { ops.push(k); }, set: () => true });
 E.draw(ctx, 100, ring, [{ kind: 'sparkle', repo: 'a/alpha', step: null, at: 0 }, { kind: 'fail_puff', repo: 'a/alpha', step: null, at: 0 }, { kind: 'bell', repo: null, step: null, at: 0 }], false);
 out.fallback = { arcs: ops.filter(o => o === 'arc').length, balanced: ops.filter(o => o === 'save').length === ops.filter(o => o === 'restore').length };
 console.log(JSON.stringify(out));
+})().catch((e) => { console.error(e); process.exit(1); });
 """
 
 

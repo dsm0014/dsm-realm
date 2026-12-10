@@ -1,7 +1,7 @@
 /* demo.js - built-in sample snapshot for ?demo=1. No network. Repo names are generic placeholders.
  * Demo.step(world) advances one step state per call so the demo animates (see app.js).
  */
-var Demo = (function () {
+export const Demo = (function () {
   'use strict';
 
   var ticks = 0;
@@ -132,5 +132,3 @@ var Demo = (function () {
 
   return { sample: sample, step: step, history: history };
 })();
-// global for the other modules and tests
-globalThis.Demo = Demo;

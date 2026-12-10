@@ -17,8 +17,8 @@ SCENES = {
 
 
 def boxes(opts):
-    src = read(os.path.join(ROOT, "web", "metrics.js"), encoding="utf-8")
-    prog = "var self=this;" + src + ";console.log(JSON.stringify(Metrics.villageBoxes(%s)));" % json.dumps(opts)
+    url = "file://" + os.path.join(ROOT, "web", "js", "metrics.js")
+    prog = "import(%s).then(m => console.log(JSON.stringify(m.Metrics.villageBoxes(%s))));" % (json.dumps(url), json.dumps(opts))
     out = subprocess.run(["node", "-e", prog], capture_output=True, text=True, timeout=30)
     if out.returncode:
         raise AssertionError(out.stderr)

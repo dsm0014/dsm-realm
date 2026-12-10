@@ -1,7 +1,7 @@
 /* replay.js - the state of a past run at a moment (spec 11). Pure: the run's plan with each step's finish time in, step states
  * out. A step is `passed` once its finish time is reached, `running` when every dependency has passed and it has not, `queued`
- * otherwise (the same inference the live view makes from the run directory). Loaded before app.js. */
-var Replay = (function () {
+ * otherwise (the same inference the live view makes from the run directory).  */
+export const Replay = (function () {
   'use strict';
 
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
@@ -39,5 +39,3 @@ var Replay = (function () {
 
   return { runningAt: runningAt, ticks: ticks, clamp: clamp };
 })();
-// global for the other modules and tests
-globalThis.Replay = Replay;

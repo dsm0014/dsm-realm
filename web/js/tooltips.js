@@ -1,5 +1,6 @@
-/* tooltips.js - tooltip text for the map, in words (spec 04). Pure: strings in, strings out. Loaded after format.js. */
-var Tips = (function () {
+/* tooltips.js - tooltip text for the map, in words (spec 04). Pure: strings in, strings out.  */
+import { Fmt } from './format.js';
+export const Tips = (function () {
   'use strict';
 
   var txt = Fmt.txt, clean = Fmt.clean, when = Fmt.when, stateOf = Fmt.stateOf;
@@ -34,5 +35,3 @@ var Tips = (function () {
 
   return { village: village, planStep: planStep, step: step, board: board, maintainer: maintainer, recent: recent };
 })();
-// global for the other modules and tests
-globalThis.Tips = Tips;

@@ -1,6 +1,9 @@
 /* panel.js - builds the details panel for one village (spec 04, 12, 14). DOM only; everything it needs comes in through env, so it
  * reads no shared state and sends nothing by itself. Loaded after parts.js. */
-var Panel = (function () {
+import { Fmt } from './format.js';
+import { Parts } from './parts.js';
+import { Replay } from './replay.js';
+export const Panel = (function () {
   'use strict';
 
   var txt = Fmt.txt, when = Fmt.when, el = Fmt.el, stepItem = Parts.stepItem, recentTable = Parts.recentTable;
@@ -132,5 +135,3 @@ var Panel = (function () {
 
   return { build: build };
 })();
-// global for the other modules and tests
-globalThis.Panel = Panel;

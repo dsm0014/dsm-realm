@@ -1,7 +1,7 @@
 /* announce.js - what the polite live region says when the snapshot changes (spec 14): a run starting or finishing with its
  * status, the realm halting or resuming, the executor going offline or back, a command's result. diff() is pure; create()
- * rate-limits (at most one announcement a second) and drops identical consecutive ones. Loaded before app.js. */
-var Announce = (function () {
+ * rate-limits (at most one announcement a second) and drops identical consecutive ones.  */
+export const Announce = (function () {
   'use strict';
 
   function short(name) { var i = String(name).lastIndexOf('/'); return i >= 0 ? String(name).slice(i + 1) : String(name); }
@@ -74,5 +74,3 @@ var Announce = (function () {
 
   return { diff: diff, create: create };
 })();
-// global for the other modules and tests
-globalThis.Announce = Announce;

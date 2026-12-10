@@ -5,12 +5,11 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r"""
-const fs = require('fs'), vm = require('vm');
 const WEB = process.argv[process.argv.length - 1];
-const box = { String, Array, Object, Number, Date, isFinite, document: { createElement() { return { setAttribute() {}, appendChild() {}, addEventListener() {} }; }, createTextNode() { return {}; } } };
-vm.createContext(box);
-for (const f of ['format.js', 'tooltips.js']) vm.runInContext(fs.readFileSync(WEB + '/' + f, 'utf8'), box);
-const T = vm.runInContext('Tips', box), F = vm.runInContext('Fmt', box);
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+(async () => {
+globalThis.document = { createElement() { return { setAttribute() {}, appendChild() {}, addEventListener() {} }; }, createTextNode() { return {}; } };
+const T = (await imp('tooltips.js')).Tips, F = (await imp('format.js')).Fmt;
 console.log(JSON.stringify({
   txt: [F.txt(null), F.txt(undefined), F.txt(''), F.txt(0), F.txt('a')],
   num: [F.num(3), F.num(NaN), F.num('3'), F.num(null)],
@@ -23,6 +22,7 @@ console.log(JSON.stringify({
   maintainer: T.maintainer({ mode: 'observe', suspended: null, last_status: 'ok', last_ts: null }),
   recent: [T.recent(null), T.recent({ ts: null, task: 'k', status: 'failed', reason: 'red', chat_calls: 1, haiku_calls: 0, dry_run: true, pr_url: 'u' })]
 }));
+})().catch((e) => { console.error(e); process.exit(1); });
 """
 
 

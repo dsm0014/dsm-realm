@@ -5,17 +5,18 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r"""
-const fs = require('fs'), vm = require('vm');
 const WEB = process.argv[process.argv.length - 1];
-const box = { Math, String, Array, Object, Number, Date, JSON, isFinite, document: {} };
-vm.createContext(box);
-for (const f of ['format.js', 'listview.js', 'demo.js', 'scenarios.js']) vm.runInContext(fs.readFileSync(WEB + '/' + f, 'utf8'), box);
-const L = vm.runInContext('ListView', box), D = vm.runInContext('Demo', box);
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+(async () => {
+globalThis.document = {};
+const L = (await imp('listview.js')).ListView, D = (await imp('demo.js')).Demo;
+await imp('scenarios.js');
 const out = { running: L.model(D.scenario('running')), unknown: L.model(D.scenario('unknown')), halted: L.model(D.scenario('halted')),
   sentence: L.sentence(D.scenario('running')), sentenceNull: L.sentence(null), titles: {}, empty: L.model({}), nullModel: L.model(null) };
 for (const n of D.scenarios) out.titles[n] = L.title(D.scenario(n));
 out.titleNull = L.title(null);
 console.log(JSON.stringify(out));
+})().catch((e) => { console.error(e); process.exit(1); });
 """
 
 

@@ -22,7 +22,7 @@ All feature specs for `dsm-realm`. Statuses: `TODO` | `IN PROGRESS` | `DONE` | `
 | 16 | [Observability of the Realm Itself](./16-realm-observability.md) | IN PROGRESS |
 | 17 | [Deployment and Release](./17-deployment-and-release.md) | IN PROGRESS |
 | 18 | [Testing and CI](./18-testing-and-ci.md) | IN PROGRESS |
-| 19 | [Frontend Structure](./19-frontend-structure.md) | IN PROGRESS |
+| 19 | [Frontend Structure](./19-frontend-structure.md) | DONE |
 | 20 | [Performance Budgets](./20-performance-budgets.md) | IN PROGRESS |
 | 21 | [Demo Mode and Fixtures](./21-demo-mode-and-fixtures.md) | DONE |
 | 22 | [Local Tools](./22-local-tools.md) | DONE |
