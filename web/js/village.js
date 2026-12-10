@@ -6,6 +6,7 @@ import { BoardLayout } from './board-layout.js';
 import { Metrics } from './metrics.js';
 import { art } from './art/core.js';
 import { PlanView } from './planview.js';
+import { Living } from './living.js';
 import { Maint } from './maint.js';
 export const Village = (function () {
   'use strict';
@@ -67,7 +68,7 @@ export const Village = (function () {
         T.reg(L.gateOpen.x - 10, L.gateOpen.y - 26, 20, 26, 'Open gate: the realm is halted, so no new work starts');
       }
       art.drawEmblem(c, L.emblem.x, L.emblem.y, mt.mode);
-      art.drawVillager(c, 'crier', L.crier.x, L.crier.y, ringing && animate ? at : 0, ringing && animate ? 'bell' : 'stand');   // rings only while a pass runs
+      art.drawVillager(c, 'crier', L.crier.x, L.crier.y, at, ringing && animate ? 'bell' : 'stand');   // rings only while a pass runs: Maint.of (spec 05)
       T.reg(L.crier.x - 6, L.crier.y - 22, 14, 22, 'Town crier: ' + (pass === true ? 'ringing, a maintainer pass is running now' : pass === false ? 'quiet, no maintainer pass is running' : 'maintainer pass state unknown'));
       T.reg(L.banner.x, L.banner.y, L.banner.w, 62 - L.banner.y, maintainerTip(mt) + (pass === true ? ' · a pass is running now, the crier rings' : ''));
 
@@ -118,6 +119,11 @@ export const Village = (function () {
           art.drawScroll(c, x, sb.y, st, !!(r && r.pr_url));
           T.reg(x, sb.y, 9, 11, recentTip(r));
         });
+      }
+      var pc = Living.parcel(rep);                                              // a parcel only while the newest pull request is open (spec 23)
+      if (pc) {
+        art.drawParcel(c, L.parcel.x, L.parcel.y, L.parcel.w, L.parcel.h);
+        T.reg(L.parcel.x, L.parcel.y, L.parcel.w, L.parcel.h, Tips.parcel(pc), function () { if (typeof window !== 'undefined') window.open(pc.url, '_blank', 'noopener,noreferrer'); }, true);
       }
     }
 

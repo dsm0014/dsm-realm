@@ -75,6 +75,7 @@
    "cap": 2,
    "in_use": 1
   },
+  "handoffs": [],
   "kill_switches": [
    "haiku-disabled"
   ],
@@ -96,6 +97,7 @@
     "mode": "merge-and-run",
     "suspended": null
    },
+   "pr": null,
    "recent": [
     {
      "chat_calls": 7,
@@ -217,6 +219,7 @@
     "mode": "observe",
     "suspended": true
    },
+   "pr": null,
    "recent": [
     {
      "chat_calls": 0,
@@ -260,6 +263,7 @@
     "mode": "observe",
     "suspended": null
    },
+   "pr": null,
    "recent": null,
    "repo": "demo/locked",
    "running": null,

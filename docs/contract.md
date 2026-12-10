@@ -35,7 +35,8 @@ pseudo-repo `unassigned`.
     "haiku_slots": {"in_use": 0, "cap": 2},
     "gpu": {"vram_used_mb": null, "vram_total_mb": null},
     "executor": {"alive": true, "ts": 1790000000},
-    "source_errors": ["prometheus: unreachable"]
+    "source_errors": ["prometheus: unreachable"],
+    "handoffs": [{"from": "owner/a", "to": "owner/b", "ts": 1790000000}]
   },
   "repos": [{
     "repo": "dsm0014/dsm-shai",
@@ -48,6 +49,7 @@ pseudo-repo `unassigned`.
                 "reason": "", "chat_calls": 7, "haiku_calls": 2, "seconds": 120, "dry_run": false, "pr_url": null}],
     "last": {"task": "swarm-example", "run_id": "...", "ts": 1790000000, "status": "ok", "pr_url": null, "did_work": true,
              "steps": [{"id": "s0", "title": "summarise a.md", "tag": "normal", "worker": "chat", "state": "passed|queued", "deps": []}]},
+    "pr": {"state": "open|merged|closed|null", "url": "https://github.com/owner/repo/pull/7", "number": 7, "ts": 1790000000},
     "tasks": [{"name": "swarm-example", "kind": "swarm"}]
   }],
   "commands": {"recent": [{"id": "...", "ts": 1790000000, "verb": "run", "repo": "...", "task": "...", "state": "queued|running|done|refused|failed", "message": "",
@@ -59,6 +61,8 @@ dependencies passed, up to the slot caps per worker (2 local, `SWARM_HAIKU_PARAL
 `worker` = `haiku` when `tag == "hard"`, else `chat`. The run's task comes from the run-id convention `<task>-[plan-]<timestamp>`
 (set by the executor), else `null` and the run shows under `unassigned`.
 `last` is set only while nothing runs (`running` is null): the repo's newest task run, which the village keeps showing. `did_work` is false for a dry run or a run with no finished step and no PR; the village then rests at the tavern.
+
+`repos[].pr` is the newest pull request a run of that repository opened (`null` when none is known), read from the audit alone: a run entry with an `https` pull request URL is `open` until the audit holds a later `merge` or `close` record with that number (`merged`, `closed`); a URL that is not a well-formed pull request link gives `state: null`, `url: null` (unknown, never `open`). The audit does not see a PR closed by hand, so `open` means "no merge or close recorded". `global.handoffs` lists the audit records `{"event": "handoff", "from": repo, "to": repo, "ts": seconds}` between two known repositories (at most 20, oldest first); the swarm has to write them, and without any the list is empty and no lane mark is drawn. The page shows a lane mark only for one younger than 2 minutes (spec 23).
 
 `version` is the snapshot contract version (`SNAPSHOT_VERSION` in `realm/state.py`). A change that removes or renames a field raises it. The page draws a snapshot with no `version` (an older server) or with the version it knows, and refuses any other number with a visible "version mismatch" message instead of drawing something it may misread.
 

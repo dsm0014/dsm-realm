@@ -57,5 +57,7 @@ export const Tips = (function () {
     return ' · data ' + (s >= 120 ? Math.round(s / 60) + ' min' : s + ' s') + ' old';
   }
 
-  return { river: river, mill: mill, granary: granary, curfew: curfew, hamlet: hamlet, ageNote: ageNote, village: village, planStep: planStep, step: step, board: board, maintainer: maintainer, recent: recent };
+  function parcel(p) { return 'Parcel: pull request ' + clean(p.url, 120) + ' · open, inferred (the audit records no merge or close) · click to open it in a new tab'; }
+
+  return { parcel: parcel, river: river, mill: mill, granary: granary, curfew: curfew, hamlet: hamlet, ageNote: ageNote, village: village, planStep: planStep, step: step, board: board, maintainer: maintainer, recent: recent };
 })();

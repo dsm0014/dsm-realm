@@ -11,7 +11,8 @@ ALLOWED = {frozenset(p) for p in [("gateopen", "pond1"), ("gateopen", "pond0"), 
 SCENES = {
     "idle": dict(idle=True, scrolls=12),
     "running6": dict(fields=4, pots=3, ponds=2, scrolls=12),
-    "busy12": dict(fields=12, pots=3, ponds=2, scrolls=12),
+    "busy12": dict(fields=12, pots=3, ponds=2, scrolls=12, parcel=True),
+    "parcel_halted": dict(halted=True, fields=12, pots=3, ponds=2, scrolls=12, parcel=True),
     "halted": dict(halted=True, fields=3, pots=1, ponds=1, scrolls=6),
 }
 

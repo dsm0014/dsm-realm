@@ -6,7 +6,15 @@ export const Demo = (function () {
 
   var ticks = 0;
 
+  // The sample world. The animated one (no fixed time) also shows a hand-off and an open pull request (spec 23); the scenarios add them on purpose.
   function sample(fixedNow) {
+    var w = build(fixedNow), now = w.ts;
+    w.global.handoffs = [];
+    w.repos.forEach(function (r) { r.pr = null; });
+    if (!fixedNow) { w.global.handoffs = [{ from: 'demo/alpha', to: 'demo/beta', ts: now - 20 }]; w.repos[0].pr = { state: 'open', url: 'https://github.com/demo/alpha/pull/7', number: 7, ts: now - 3600 }; }
+    return w;
+  }
+  function build(fixedNow) {
     var now = fixedNow || Math.floor(Date.now() / 1000);
     return {
       version: 1,

@@ -75,6 +75,7 @@
    "cap": 2,
    "in_use": 1
   },
+  "handoffs": [],
   "kill_switches": [],
   "local_slots": {
    "cap": 2,

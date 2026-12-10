@@ -28,7 +28,7 @@ export const Metrics = (function () {
   var L = {
     label: { x: 6, y: 8 }, board: { x: 6, y: 16, w: 80, h: 42 }, tavern: { x: 92, y: 16, w: 58, h: 40 },
     banner: { x: 150, y: 15, w: 46, h: 8 }, crier: { x: 178, y: 62 }, emblem: { x: 158, y: 62 }, gateOpen: { x: 178, y: 146 },
-    props: { x: 6, y: 66, w: 188, h: 78 }, resters: [{ x: 104, y: 62 }, { x: 136, y: 62 }]
+    props: { x: 6, y: 66, w: 188, h: 78 }, parcel: { x: 150, y: 138, w: 12, h: 10 }, resters: [{ x: 104, y: 62 }, { x: 136, y: 62 }]
   };
   L.field = function (i) { return { x: 8 + (i % 6) * 30, y: i < 6 ? 64 : 90, w: 26, h: 20 }; };         // twelve fields: two rows of six
   L.pot = function (i) { return { x: 6 + i * 34 + 6, y: 134 }; };                                          // a cauldron's feet; its cook stands 9 to the right
@@ -48,6 +48,7 @@ export const Metrics = (function () {
       L.resters.forEach(function (r, i) { sprite('tavern', 'rester', 'rester_sit', r.x, r.y, H.villager); });
     }
     sprite('banner', 'banner', 'banner_ok', L.banner.x + L.banner.w / 2, L.banner.y + 9, H.banner);
+    if (o.parcel) box('parcel', 'parcel', L.parcel);
     box('banner', 'plaque', { x: L.banner.x, y: L.banner.y + 10, w: L.banner.w, h: 7 });
     sprite('emblem', 'emblem', 'emblem_merge', L.emblem.x, L.emblem.y, H.emblem);
     sprite('crier', 'crier', 'crier_idle', L.crier.x, L.crier.y, H.villager);
