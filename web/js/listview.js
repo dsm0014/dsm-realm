@@ -38,7 +38,7 @@ export const ListView = (function () {
   function maintainer(rep) {
     var m = rep.maintainer || {};
     return 'mode ' + txt(m.mode) + ' · ' + (m.suspended === true ? 'suspended' : m.suspended === false ? 'running' : 'suspended or running unknown') +
-      ' · last ' + txt(m.last_status) + ' at ' + when(m.last_ts);
+      ' · last pass ' + txt(m.last_status) + ' at ' + when(m.last_ts);
   }
 
   function slots(s) {

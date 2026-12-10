@@ -67,7 +67,7 @@ out.buttons = stage.children[0].children.length;
 out.repaints = repaints > 0;
 // keyboard: arrows move between focusable regions, Enter activates, Escape clears, +/-/0 zoom
 I.fit(); clicked.length = 0;
-const key = (k) => fire('keydown', { key: k });
+const key = (k, e) => fire('keydown', Object.assign({ key: k }, e));
 key('ArrowRight'); out.first = said.slice();                         // first focus: top-left in reading order
 key('ArrowRight'); key('ArrowDown'); out.afterMoves = said.slice();   // village -> east -> station (below east, to the right)
 key('ArrowLeft'); out.left = said[said.length - 1];
@@ -80,6 +80,14 @@ key('+'); out.keyZoom = I.zoom() > 1; key('0'); out.keyFit = I.zoom();
 const ring = { calls: [], save() {}, restore() {}, strokeRect(...a) { this.calls.push(a); } };
 canvas.handlers.focus.forEach(f => f()); key('ArrowRight'); I.drawFocus(ring); out.ringWhenFocused = ring.calls.length;
 canvas.handlers.blur.forEach(f => f()); ring.calls.length = 0; I.drawFocus(ring); out.ringWhenBlurred = ring.calls.length;
+// Shift + arrows pan the zoomed map (and do nothing at Fit); plain arrows still move the focus
+I.fit(); key('ArrowRight', { shiftKey: true }); out.panAtFit = I.pan();
+I.zoomAt(2, 500, 350); const p0 = I.pan();
+key('ArrowRight', { shiftKey: true }); const p1 = I.pan(); key('ArrowDown', { shiftKey: true }); const p2 = I.pan();
+key('ArrowLeft', { shiftKey: true }); key('ArrowLeft', { shiftKey: true }); key('ArrowLeft', { shiftKey: true }); const p3 = I.pan();
+for (let i = 0; i < 40; i++) key('ArrowDown', { shiftKey: true }); const p4 = I.pan();
+out.pan = { right: p1.x - p0.x, down: p2.y - p1.y, left: p3.x, clampedY: p4.y };
+I.fit();
 out.tabindex = canvas.attrs && canvas.attrs.tabindex;
 console.log(JSON.stringify(out));
 })().catch((e) => { console.error(e); process.exit(1); });
@@ -131,6 +139,14 @@ class InputTests(unittest.TestCase):
         self.assertTrue(o["enterAfterEscapeDoesNothing"])
         self.assertTrue(o["keyZoom"])
         self.assertEqual(o["keyFit"], 1)
+
+    def test_shift_arrows_pan_the_zoomed_map_and_stay_inside_it(self):
+        p = self.o["pan"]
+        self.assertEqual(self.o["panAtFit"], {"x": 0, "y": 0})
+        self.assertAlmostEqual(p["right"], 62.5)       # an eighth of the 500-unit view at 2x
+        self.assertAlmostEqual(p["down"], 43.75)
+        self.assertEqual(p["left"], 125)                # 250 + 62.5 - 3 x 62.5
+        self.assertEqual(p["clampedY"], 350)            # 700 - 700 / 2
 
     def test_focus_ring_only_while_the_map_has_keyboard_focus_and_the_map_is_focusable(self):
         self.assertEqual(self.o["ringWhenFocused"], 1)

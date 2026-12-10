@@ -33,7 +33,7 @@ export const Tips = (function () {
   }
 
 
-  function parcel(p) { return 'Parcel: pull request open (' + clean(p.url, 120) + ') · click to open it in a new tab'; }
+  function parcel(p) { return 'Parcel: pull request ' + clean(p.url, 120) + ' · open, inferred (the audit records no merge or close) · click to open it in a new tab'; }
 
   return { parcel: parcel, village: village, planStep: planStep, step: step, board: board, maintainer: maintainer, recent: recent };
 })();

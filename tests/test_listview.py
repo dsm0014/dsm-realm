@@ -38,8 +38,8 @@ class ListViewTests(unittest.TestCase):
         self.assertEqual(v[0]["task"], "swarm-example")
         self.assertEqual(v[0]["steps"], "6 steps (inferred): 2 passed, 2 running, 1 queued, 1 unknown")
         self.assertTrue(v[0]["last"].startswith("capped (daily cap) · swarm-example · "))
-        self.assertTrue(v[0]["maintainer"].startswith("mode merge-and-run · suspended or running unknown · last ok at "))
-        self.assertTrue(v[1]["maintainer"].startswith("mode observe · suspended · last capped at "))
+        self.assertTrue(v[0]["maintainer"].startswith("mode merge-and-run · suspended or running unknown · last pass ok at "))
+        self.assertTrue(v[1]["maintainer"].startswith("mode observe · suspended · last pass capped at "))
         self.assertEqual((v[1]["task"], v[1]["steps"]), ("none", "none"))
         self.assertEqual(v[2]["last"], "unknown")                      # recent: null means unknown, not "no runs"
 
@@ -59,7 +59,7 @@ class ListViewTests(unittest.TestCase):
             self.assertEqual(self.station(u, label), "unknown", label)
         for v in u["villages"][:2]:
             self.assertEqual((v["state"], v["steps"], v["last"]), ("unknown", "unknown", "unknown"))
-            self.assertEqual(v["maintainer"], "mode unknown · suspended or running unknown · last unknown at unknown")
+            self.assertEqual(v["maintainer"], "mode unknown · suspended or running unknown · last pass unknown at unknown")
 
     def test_no_snapshot_gives_empty_tables_not_errors(self):
         for m in (self.o["empty"], self.o["nullModel"]):

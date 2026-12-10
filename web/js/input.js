@@ -1,5 +1,6 @@
 /* input.js - pointer input for the map (specs 04, 13): hit-testing, tooltips, zoom (1x to 4x) and pan.
  * Gestures: Ctrl+wheel and the + / - / Fit buttons; two-finger pinch; one-pointer drag to pan while zoomed;
+ * Keyboard: arrows move between regions, Shift + arrows pan the zoomed map, Enter selects, Escape clears, + - 0 zoom.
  * double-click or double-tap zooms in at that point (or back to Fit when already zoomed). 
  * Map units are the 1000 x 700 logical units of the map; view() maps them onto the canvas.
  */
@@ -145,9 +146,16 @@ export const Input = (function () {
     });
     if (best) setFocus(best);
   }
+  // Shift + arrow pans the zoomed map by an eighth of the view (nothing to pan at Fit); plain arrows move the focus.
+  function panBy(dx, dy) {
+    if (z <= 1) return;
+    px += dx * MAP_W / z / 8; py += dy * MAP_H / z / 8;
+    clamp(); repaint();
+  }
   function onKey(e) {
     var k = e.key, arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-    if (arrows[k]) { e.preventDefault(); moveFocus(arrows[k][0], arrows[k][1]); }
+    if (arrows[k] && e.shiftKey) { e.preventDefault(); panBy(arrows[k][0], arrows[k][1]); }
+    else if (arrows[k]) { e.preventDefault(); moveFocus(arrows[k][0], arrows[k][1]); }
     else if (k === 'Enter' || k === ' ') { var r = focusedRegion(); if (r && r.click) { e.preventDefault(); r.click(); } }
     else if (k === 'Escape') { focusTip = null; if (hooks.escape) hooks.escape(); repaint(); }
     else if (k === '+' || k === '=') zoomAt(z * 1.5, px + MAP_W / z / 2, py + MAP_H / z / 2);
@@ -216,5 +224,5 @@ export const Input = (function () {
   // Show the focus ring on the first village without a key press (screenshots: ?focus=1).
   function showFocus() { hasFocus = true; moveFocus(0, 0); }
 
-  return { reducedMotion: reducedMotion, showFocus: showFocus, attach: attach, view: view, drawFocus: drawFocus, hideTip: hideTip, zoom: function () { return z; }, fit: fit, zoomAt: zoomAt };
+  return { reducedMotion: reducedMotion, showFocus: showFocus, attach: attach, view: view, drawFocus: drawFocus, hideTip: hideTip, zoom: function () { return z; }, pan: function () { return { x: px, y: py }; }, fit: fit, zoomAt: zoomAt };
 })();

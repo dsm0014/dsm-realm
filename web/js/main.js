@@ -201,7 +201,7 @@ import './art/living.js';
     paint(still ? 0 : performance.now());
   }
 
-  // Frame loop and 8 fps ambient clock (loop.js): nothing runs while the tab is hidden, reduced motion is on, the view is still or the realm is halted.
+  // Frame loop and 8 fps ambient clock (loop.js); idle when hidden, reduced, still or halted.
   function schedule() { loop.schedule(); }
   function motionChanged() {
     var b = $('btn-motion');
@@ -433,7 +433,8 @@ import './art/living.js';
   /* ---------- start-up ---------- */
 
   function start() {
-    atlas.load('assets/atlas.png', 'assets/atlas.json').then(render);  // sprites; every draw falls back to the procedural art until it loads
+    atlas.load('assets/atlas.png', 'assets/atlas.json').then(render);
+    atlas.load('assets/scenery.png', 'assets/scenery.json').then(render);  // scenery atlas (spec 08); draws fall back to procedural art until loaded
     canvas = $('map');
     ctx = canvas.getContext('2d');
     stage = $('stage');
@@ -476,6 +477,6 @@ import './art/living.js';
     render();
   }
 
-  window.__realm = { render: render, paint: paint, setWorld: setWorld, state: state, regions: function () { return regions; }, effects: function () { return fx.active(performance.now()).length; }, motion: motion };
+  window.__realm = { render: render, paint: paint, setWorld: setWorld, state: state, regions: function () { return regions; }, effects: function () { return fx.active(performance.now()).length; }, motion: motion, input: Input };
   start();
 })();
