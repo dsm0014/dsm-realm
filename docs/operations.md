@@ -73,6 +73,7 @@ Five wrong tokens in a minute lock commands for a minute, even for the right tok
 - **Metrics:** `GET /api/metrics` (Prometheus text, no token, no repository names). Prometheus scrapes it through the ServiceMonitor realm in dsm-shai; the series up{job="realm"} is 1 while the scrape works.
 - **Health:** `GET /api/health` always answers `{"ok": true}`; `GET /api/health?deep=1` adds whether the spool is writable, the state directories are readable and the catalog is fresh. The field list is in [`docs/contract.md`](contract.md); the design is in [`specs/16-realm-observability.md`](../specs/16-realm-observability.md).
 - **On the page:** an "executor offline" badge and a note saying what is fogged and why.
+- **The river:** GPU memory. Water fills the bed by VRAM used over total, and the caption reads, for example, GPU memory 70% (11469 of 16384 MB). When Prometheus or the GPU exporter cannot be read, the river is fogged and the caption reads GPU memory: unknown.
 
 ## Tools you run locally
 
