@@ -13,13 +13,13 @@ All feature specs for `dsm-realm`. Statuses: `TODO` | `IN PROGRESS` | `DONE` | `
 | 07 | [Sprite Integration (the rest of the picture)](./07-sprite-integration.md) | DONE |
 | 08 | [Scenery and Ground](./08-scenery-and-ground.md) | DONE |
 | 09 | [Animation and Effects](./09-animation-and-effects.md) | DONE |
-| 10 | [Quest Board and Plan View](./10-quest-board-and-plan-view.md) | IN PROGRESS |
-| 11 | [History and Replay](./11-history-and-replay.md) | IN PROGRESS |
+| 10 | [Quest Board and Plan View](./10-quest-board-and-plan-view.md) | DONE |
+| 11 | [History and Replay](./11-history-and-replay.md) | DONE |
 | 12 | [Maintainer Controls (suspend and resume)](./12-maintainer-controls.md) | DONE |
 | 13 | [Responsive Layout and Browser Support](./13-responsive-and-browsers.md) | DONE |
 | 14 | [Accessibility](./14-accessibility.md) | DONE |
 | 15 | [Security and Hardening](./15-security-and-hardening.md) | DONE |
-| 16 | [Observability of the Realm Itself](./16-realm-observability.md) | IN PROGRESS |
+| 16 | [Observability of the Realm Itself](./16-realm-observability.md) | DONE |
 | 17 | [Deployment and Release](./17-deployment-and-release.md) | IN PROGRESS |
 | 18 | [Testing and CI](./18-testing-and-ci.md) | DONE |
 | 19 | [Frontend Structure](./19-frontend-structure.md) | DONE |
