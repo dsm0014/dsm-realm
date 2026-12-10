@@ -4,7 +4,7 @@ Rule: a value we cannot prove is None / absent, never a guess. Every reader swal
 `global.source_errors` so the UI can fog the affected part instead of showing stale or invented state."""
 import datetime, json, os, re, time, urllib.parse, urllib.request
 
-from . import living
+from . import audits, living
 
 UNASSIGNED = "unassigned"
 RECENT_PER_REPO = 8
@@ -218,6 +218,11 @@ def last_task_work(cfg, audit, task_repo):
     for repo, e in newest.items():
         d = os.path.join(runs_dir, e["run_id"])
         steps = _last_steps(d)
+        worker = audits.sole_worker(e)
+        if worker:                                    # outputs carry no worker; the call counts can
+            for s in steps:
+                if s["worker"] is None:
+                    s["worker"] = worker
         done = any(s["state"] == "passed" for s in steps)
         out[repo] = {"task": e.get("task") if isinstance(e.get("task"), str) else None, "run_id": e["run_id"], "ts": e.get("ts"),
                      "status": e.get("status") if isinstance(e.get("status"), str) else "unknown", "pr_url": e.get("pr_url") if isinstance(e.get("pr_url"), str) else None,
@@ -390,6 +395,14 @@ def build_world(cfg=None, now=None):
         pass  # no runs yet is a normal state
     except OSError:
         errors.append("audit: unreadable")
+    maint_audit = []
+    try:
+        maint_audit = tail_jsonl(os.path.join(cfg["maint_state"], "audit.jsonl"))
+    except FileNotFoundError:
+        pass
+    except OSError:
+        errors.append("maintainer audit: unreadable")
+    events = audits.merge(audit, maint_audit)
 
     runs, rerr = find_runs(cfg, audit, catalog, now)
     errors += rerr
@@ -411,7 +424,7 @@ def build_world(cfg=None, now=None):
         repo_obj(t["repo"])["tasks"].append({"name": t["name"], "kind": t.get("kind", "swarm")})
 
     modes = maint_modes(catalog)
-    for e in audit:
+    for e in events:
         if e.get("event") == "handoff":                # between two repositories: not a run of either (spec 23)
             continue
         r = repo_obj(repo_for_entry(e, task_repo))
@@ -449,10 +462,10 @@ def build_world(cfg=None, now=None):
         if target["running"] is None:
             target["last"] = last
 
-    prs = living.pr_infos([e for e in audit if e.get("event") != "handoff"], lambda e: repo_for_entry(e, task_repo))
+    prs = living.pr_infos([e for e in events if e.get("event") != "handoff"], lambda e: repo_for_entry(e, task_repo))
     for name, r in repos.items():
         r["pr"] = prs.get(name)                      # None: no pull request known
-    hand = living.handoffs(audit, set(repos))
+    hand = living.handoffs(events, set(repos))
 
     gpu = {"vram_used_mb": None, "vram_total_mb": None}
     if cfg["prom_url"]:

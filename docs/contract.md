@@ -7,7 +7,8 @@ source is `null` / `"unknown"` and the UI draws it as unknown (a covered well, a
 
 | Source | Path (env) | Used for |
 |---|---|---|
-| swarm audit | `$SWARM_STATE/audit.jsonl` (default `/opt/data/swarm`) | recent outcomes per task; maintainer `run`/`merge`/`close` events carry `repo` |
+| swarm audit | `$SWARM_STATE/audit.jsonl` (default `/opt/data/swarm`) | recent outcomes per task; `chat_calls`/`haiku_calls` name the worker of a `repo-work` run's steps when only one was called |
+| maintainer audit | `$MAINT_STATE/audit.jsonl` (default `/opt/data/maintainer`) | maintainer `run`/`merge`/`close`/`merge-demotion` events, each with `repo`; merged with the swarm audit by `ts` |
 | run dirs | `$SWARM_STATE/runs/<run-id>/plan.json`, `steps/<id>.out` | the quest board: step graph, verified steps |
 | kill switches | `$SWARM_STATE/disabled`, `$HAIKU_STATE/disabled`, `$DATA/ESTOP` | portcullis / curfew bell |
 | Haiku cap | `$HAIKU_STATE/calls-YYYY-MM-DD`, `$REALM_HAIKU_DAILY_CAP` (default 200) | granary gauge |

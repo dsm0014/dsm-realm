@@ -20,7 +20,8 @@ export const Village = (function () {
     var run = rep.running, mt = rep.maintainer || {};
     var animate = !isHalted;
     var at = animate ? t : 0;                   // 0 = still pose
-    var tale = run === null && !isHalted && rep.last && rep.last.did_work ? rep.last : null;   // idle: the last task's work carries on
+    var known = function (l) { return Array.isArray(l.steps) && l.steps.some(function (s) { return s && (s.worker === 'chat' || s.worker === 'haiku'); }); };
+    var tale = run === null && !isHalted && rep.last && rep.last.did_work && known(rep.last) ? rep.last : null;   // idle: the last task's work carries on; with no known worker nobody could carry it, so the villagers rest
     var carry = function (st) { return !!tale && st === 'passed'; };
     var src = run ? run.steps : tale ? tale.steps : null;
     var steps = Array.isArray(src) ? src.filter(function (s) { return s && typeof s === 'object'; }) : [];
