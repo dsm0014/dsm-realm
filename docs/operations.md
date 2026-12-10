@@ -15,6 +15,37 @@ These were the one-time steps of the first rollout, all done by 2026-12-10 (dsm-
 5. **Wire the Flux stage** (`realm.yaml` in `clusters/dsm-shai/kustomization.yaml` in dsm-shai).
 6. **Run the live checks** from dsm-shai spec 17 (and one more of ours, which only the cluster can answer: while a repo-work run is in progress, the realm must show that repository as running; it reads the swarm's lock through `/proc/locks`, which depends on the realm pod seeing the same node's kernel locks and the same device for the shared volume. If the village stays idle during a run, that is the cause to look at): *dsm-shai* `make realm-status`, `make realm-test` (health answers 200, a command without the token is refused with 403) and `make realm-logs`.
 
+## Releasing a new version
+
+The realm is never deployed by hand; it is only deployed by Flux from dsm-shai.
+
+1. In this repository, merge the release note `docs/releases/X.Y.Z.md` by pull request, then run:
+
+```sh
+git tag -a vX.Y.Z -m "Release X.Y.Z" && git push origin vX.Y.Z
+timeout 900 docker build -t dsm-shai/realm:X.Y.Z .
+timeout 300 python3 tools/image_smoke.py --tag dsm-shai/realm:X.Y.Z --no-build --hardened
+```
+
+2. In `dsm-shai`, run `scripts/load-realm-image.sh X.Y.Z`. It imports the image into k3s under the digest-named entry and prints the image line to use.
+
+```sh
+scripts/load-realm-image.sh X.Y.Z
+```
+
+3. In `dsm-shai`, open a pull request that sets the image in `deploy/realm/realm.yaml` to `dsm-shai/realm:X.Y.Z@sha256:DIGEST`, merge it, then run:
+
+```sh
+flux reconcile source git flux-system && flux reconcile kustomization realm
+kubectl -n hermes rollout status deploy/realm && make realm-test
+```
+
+**Why each step matters**
+
+- A plain `docker save` piped to `k3s ctr images import` registers only the tag, so the kubelet cannot resolve the digest and the pod sits in `ImagePullBackOff`. The load script fixes this.
+- The Deployment strategy is `Recreate`, so a bad image means downtime until the fix lands. That is why the smoke test runs first and why you watch the rollout status.
+- The Service is named `realm`, so Kubernetes would set `REALM_PORT` to a tcp URL. That is why the manifest has `enableServiceLinks false` and the server reads `REALM_LISTEN_PORT`.
+
 ## Rollback
 
 *dsm-shai*: `flux suspend kustomization realm`, then `kubectl -n hermes scale deploy/realm --replicas=0`. Flux would put the replica back at its next reconcile, so suspend first. The swarm is unaffected: the realm only reads state and writes command files to its spool. Undo with `kubectl -n hermes scale deploy/realm --replicas=1` and `flux resume kustomization realm`.
