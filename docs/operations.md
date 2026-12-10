@@ -2,7 +2,7 @@
 
 For the owner. The cluster side (Deployment, ingress, network policy, Flux stage) lives in the dsm-shai repository: its `deploy/realm/README.md` has the exact commands and its spec 17 the design. This page is the order of work and the controls. Commands marked *dsm-shai* run in a checkout of that repository.
 
-Status on 2026-12-06: the realm is **not deployed** in the cluster. Everything below the rollout is what to do once it is. Until then, `make demo` (see [`README.md`](../README.md)) runs the realm against a fake swarm.
+Status on 2026-12-10: realm 0.2.1 runs in the namespace `hermes`. Flux deploys it from the `dsm-shai` repository, and the image is pinned by digest. It is never applied by hand. `make demo` (see [`README.md`](../README.md)) still runs the realm against a fake swarm on your machine.
 
 ## Rollout order
 
