@@ -27,6 +27,16 @@ class SpriteIdTests(unittest.TestCase):
     def test_this_repository_passes(self):
         self.assertEqual(run(), (0, "OK sprite ids\n"))
 
+    def test_the_default_scan_covers_the_scenery_files_and_the_scenery_ids_are_in_the_manifest(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import check_sprite_ids
+        names = {os.path.relpath(p, ROOT) for p in check_sprite_ids.default_art()}
+        self.assertTrue({"web/js/scenery-layout.js", "web/js/art/ground.js"} <= names, names)
+        rc, out = self.check("draw('tile_grass_1'); draw('tile_water_1'); draw('tree_oak'); draw('castle'); draw('river_h');", "--manifest", os.path.join(ROOT, "art", "manifest.json"))
+        self.assertEqual(rc, 0, out)
+        rc, out = self.check("draw('tile_lava_9');", "--manifest", os.path.join(ROOT, "art", "manifest.json"))
+        self.assertEqual(rc, 1)
+
     def test_known_ids_pass_and_other_strings_are_ignored(self):
         rc, out = self.check("draw('cook_stir', 1); draw('fog'); var s = 'Some Text'; var k = 'btn-pause'; var u = 'UPPER_CASE';")
         self.assertEqual((rc, out), (0, "OK sprite ids\n"))

@@ -76,7 +76,7 @@ import { Metrics } from '../metrics.js';
     if (cv) c.drawImage(cv, 0, 0, w, h); else paintBackground(c, w, h);
   }
 
-  function ground(c, x, y, w, h, selected) {
+  function ground(c, x, y, w, h, selected, repo, closed) {
     c.save();
     c.fillStyle = 'rgba(0,0,0,0.35)';             // soft shadow under the plot
     rr(c, x + 3, y + 4, w, h, 8);
@@ -89,8 +89,10 @@ import { Metrics } from '../metrics.js';
     rr(c, x, y, w, h, 8);
     c.clip();
     var seed = 77 + Math.round(w * 3 + h), n = Math.round(w * h / 90);
-    var cv = bitmap('soil' + w + 'x' + h, w, h, c, function (g) { tufts(g, 0, 0, w, h, seed, n, SOIL_TUFT); });
-    if (cv) c.drawImage(cv, x, y, w, h); else tufts(c, x, y, w, h, seed, n, SOIL_TUFT);
+    if (!(art.floor && art.floor(c, x, y, w, h, repo, closed))) {   // the scenery floor (ground.js), else the procedural soil
+      var cv = bitmap('soil' + w + 'x' + h, w, h, c, function (g) { tufts(g, 0, 0, w, h, seed, n, SOIL_TUFT); });
+      if (cv) c.drawImage(cv, x, y, w, h); else tufts(c, x, y, w, h, seed, n, SOIL_TUFT);
+    }
     c.restore();
     c.strokeStyle = selected ? COL.gold : COL.groundEdge;
     c.lineWidth = selected ? 2 : 1.2;
@@ -137,14 +139,14 @@ import { Metrics } from '../metrics.js';
       wg.addColorStop(0, '#5fb4e6');
       wg.addColorStop(1, '#2a6fa8');
       c.fillStyle = wg;
-      c.fillRect(x0, top, w, wh);
+      if (!(art.water && art.water(c, x0, y, w, h, wh))) c.fillRect(x0, top, w, wh);   // water tiles (ground.js) when the scenery atlas is there
     } else {
       c.fillStyle = 'rgba(150,175,195,0.38)';      // mist: the level is not known
       c.fillRect(x0, y, w, h);
     }
     c.restore();
     if (caption) text(c, caption, x0 + w / 2, y + h / 2, 12, known ? '#f4fbff' : '#e6ecf2', 'center', true);
-    drawGauge(c, x0 + (x1 - x0) * 0.7, y + h + 8, level);       // in the open stretch of the bank, clear of the villages that sit at the ends
+    drawGauge(c, x0 + (x1 - x0) * 0.92, y + h + 8, level);       // in the open stretch of the bank, clear of the villages that sit at the ends
   }
 
   // Decorative props for a village with nothing to show in its lower area. They carry no state.
@@ -176,6 +178,7 @@ import { Metrics } from '../metrics.js';
     atlas.drawH(c, level < 1 / 3 ? 'gauge_low' : level < 2 / 3 ? 'gauge_mid' : 'gauge_high', 0, x, y, M.gauge);
   }
 
+  art.bitmap = bitmap;
   art.drawSelectRing = drawSelectRing;
   art.drawGateOpen = drawGateOpen;
   art.drawGauge = drawGauge;

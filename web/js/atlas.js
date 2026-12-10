@@ -44,11 +44,15 @@ export const atlas = (function () {
     return { sx: e.x + f * e.w, sy: e.y, w: e.w, h: e.h, img: s.img };
   }
 
-  function blit(ctx, id, frame, dx, dy, dw, dh) {
-    var p = pick(id, frame);
+  function blit(ctx, id, frame, dx, dy, dw, dh, inset) {
+    var p = pick(id, frame), n = inset || 0;
+    if (n) { p.sx += n; p.sy += n; p.w -= 2 * n; p.h -= 2 * n; }
     ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
+    // Pixel art is smoothed only when it is drawn smaller than its source (device pixels per atlas pixel below 1); an integer or
+    // enlarging draw stays crisp (spec 20). Without a transform (a test stub) the scale is the draw's own.
+    var m = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null, k = (dw / p.w) * (m ? Math.hypot(m.a, m.b) : 1);
+    ctx.imageSmoothingEnabled = k < 0.999;
+    if (ctx.imageSmoothingEnabled) ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(p.img, p.sx, p.sy, p.w, p.h, dx, dy, dw, dh);
     ctx.restore();
     return true;
@@ -81,6 +85,13 @@ export const atlas = (function () {
     return blit(ctx, id, frame, bx, by, bw, bh);
   }
 
+  // Stretched to the box from the sprite's inner part, `inset` atlas pixels in from every edge (ground tiles: drops the dark outline).
+  function tile(ctx, id, inset, bx, by, bw, bh) {
+    if (!has(id)) return false;
+    return blit(ctx, id, 0, bx, by, bw, bh, inset);
+  }
+
+  api.tile = tile;
   api.load = load; api.has = has; api.frames = frames; api.size = size;
   api.draw = draw; api.drawH = drawH; api.fit = fit; api.rect = rect;
   return api;

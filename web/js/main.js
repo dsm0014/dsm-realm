@@ -11,6 +11,9 @@ import './art/villagers.js';
 import './art/stations.js';
 import './art/icons.js';
 import './art/terrain.js';
+import './art/ground.js';
+import { SceneryUI } from './scenery-ui.js';
+import { Metrics } from './metrics.js';
 import { Village } from './village.js';
 import { Parts } from './parts.js';
 import { Panel } from './panel.js';
@@ -35,9 +38,7 @@ import './art/living.js';
   'use strict';
 
   var MAP_W = 1000, MAP_H = 700;          // logical map units; the canvas scales to the stage width
-  var MILL = { x: 392, y: 300, w: 56, h: 44 };
-  var GRANARY = { x: 552, y: 300, w: 56, h: 44 };
-  var RIVER = { x0: 240, x1: 760, y: 372, h: 26 };
+  var MILL = Metrics.MAP.mill, GRANARY = Metrics.MAP.granary, RIVER = Metrics.MAP.river;
 
   var state = {
     world: null,          // last snapshot, or null before the first one
@@ -58,7 +59,7 @@ import './art/living.js';
   var regions = [];      // hit regions from the last paint, in paint order (later = on top)
   var lastSig = '', changedAt = null;
   var animating = false, loop;
-  var motion = createMotion(Input.reducedMotion(function (v) { motion.setPreference(v); }), function (v) { reduced = v; motionChanged(); });   // the preference, and the header "Motion" toggle over it (spec 09)
+  var motion = createMotion(Input.reducedMotion(function (v) { motion.setPreference(v); SceneryUI.follow(); }), function (v) { reduced = v; motionChanged(); });   // the preference, and the header "Motion" toggle over it (spec 09)
   var reduced = motion.reduced();
   var canvas, ctx, stage, tipEl, dpr = 1, scale = 1, still = false;
 
@@ -107,20 +108,12 @@ import './art/living.js';
     var live = reduced ? [] : fx.active(t);          // event effects (spec 09)
     animating = !reduced && !still && (live.length > 0 || animate && list.some(function (r) { return r.running && typeof r.running === 'object'; }));
     var root = makeT(0, 0, 1, null);
-    var mx = MILL.x + MILL.w / 2, my = MILL.y + MILL.h / 2, gx = GRANARY.x + GRANARY.w / 2;
 
-    // roads first, so the villages sit on top of them
+    // roads, then the scenery's ground decoration, first, so the villages sit on top of them
+    var mx = MILL.x + MILL.w / 2, my = MILL.y + MILL.h / 2;
     safely(function () {                         // scenery must never hide the status picture
       if (!reduced && !still && !isHalt) art.drawAmbient(ctx, t, MAP_W, MAP_H);   // ambient decoration: behind everything, no region, no label (spec 23)
-      lay.ring.forEach(function (v) {
-        art.road(ctx, v.cx, v.cy, mx, my);
-        art.road(ctx, v.cx, v.cy, gx, my);
-      });
-      if (lay.laneY !== null) {                  // hamlets share one lane with a single trunk to the mill and granary
-        art.road(ctx, 40, lay.laneY, 960, lay.laneY);
-        art.road(ctx, 500, lay.laneY, mx, my);
-        art.road(ctx, 500, lay.laneY, gx, my);
-      }
+      art.drawMapGround(ctx, lay, Metrics.MAP);
       var nowS = still ? state.world.ts : Living.nowOf(state.world, changedAt, Date.now());   // a mark only for a hand-off in the last 2 minutes
       Living.marks(Living.handoffs(state.world, nowS), lay.ring, { x: mx, y: my }).forEach(function (m) {
         var p = Living.point(m, isHalt ? 0 : t);
@@ -458,6 +451,7 @@ import './art/living.js';
       if (v) { state.token = v; render(); }
     });
     $('btn-lock').addEventListener('click', function () { state.token = null; render(); });
+    SceneryUI.attach($('btn-scenery'), function () { return reduced; }, render);
     $('btn-view').addEventListener('click', function () { state.view = state.view === 'list' ? 'map' : 'list'; render(); });
     $('panel-toggle').addEventListener('click', function () {
       var collapsed = $('panel').classList.toggle('collapsed');

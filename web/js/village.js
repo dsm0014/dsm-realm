@@ -29,7 +29,7 @@ export const Village = (function () {
     c.translate(T.ox, T.oy);
     c.scale(T.s, T.s);
     if (isSelected) art.drawSelectRing(c, VW / 2, VH + 12);
-    art.ground(c, 0, 0, VW, VH, isSelected);
+    art.ground(c, 0, 0, VW, VH, isSelected, rep.repo, rep.allowed === false);
     T.reg(0, 0, VW, VH, villageTip(rep), null, true);
 
     if (rep.allowed === false) {
@@ -50,7 +50,7 @@ export const Village = (function () {
       // tavern: idle villagers rest here when no quest runs, and sit when the realm is halted
       if ((run === null && !tale) || isHalted) {
         art.drawProps(c, L.props.x, L.props.y, L.props.w, L.props.h);
-        art.drawTavern(c, L.tavern.x, L.tavern.y, L.tavern.w, L.tavern.h);
+        art.drawTavern(c, L.tavern.x, L.tavern.y, L.tavern.w, L.tavern.h, at);
         var pose = animate ? 'stand' : 'sit';
         L.resters.forEach(function (r) { art.drawVillager(c, 'idle', r.x, r.y, 0, pose); });
         T.reg(L.tavern.x, L.tavern.y, L.tavern.w, L.tavern.h, isHalted ? 'Realm halted: villagers sit idle' : 'Idle: villagers rest at the tavern');

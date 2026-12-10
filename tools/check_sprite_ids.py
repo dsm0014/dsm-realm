@@ -59,7 +59,7 @@ def js_files(art):
 
 
 def default_art():
-    found = [os.path.join(ROOT, "web", "js", n) for n in ("village.js", "effects.js", "parts.js")]
+    found = [os.path.join(ROOT, "web", "js", n) for n in ("village.js", "effects.js", "parts.js", "scenery-layout.js")]
     found += js_files(os.path.join(ROOT, "web", "js", "art"))
     return [f for f in found if os.path.exists(f)]
 

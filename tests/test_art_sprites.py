@@ -18,7 +18,7 @@ const ctx = new Proxy({}, { get(t, k) {
 function stub(ready, missing) {
   const rec = (name) => (c, id, f, ...r) => { if (missing && missing.includes(id)) return false; calls.push([name, id, f]); return true; };
   return { ready, has: (id) => ready && !(missing || []).includes(id), size: () => ({ w: 40, h: 10 }),
-           draw: rec('draw'), drawH: rec('drawH'), fit: rec('fit'), rect: rec('rect') };
+           draw: rec('draw'), drawH: rec('drawH'), fit: rec('fit'), rect: rec('rect'), tile: rec('tile') };
 }
 (async () => {
 const atlas = (await imp('atlas.js')).atlas;
@@ -28,7 +28,7 @@ if (mode === 'missing') Object.assign(atlas, stub(true, ['field_bare', 'field_sp
   'mill_wheel', 'scroll_ok', 'scroll_failed', 'scroll_capped', 'scroll_skipped', 'cookpot_queued', 'cookpot_running', 'cookpot_done',
   'farmer_work', 'farmer_idle', 'cook_stir', 'cook_idle', 'fisher_reel', 'fisher_sit', 'crier_ring', 'crier_idle', 'guard_stand', 'rester_sit', 'rester_drink']));
 const art = (await imp('art/core.js')).art;
-for (const f of ['villagers', 'stations', 'icons', 'terrain']) await imp('art/' + f + '.js');   // each registers its draw functions on art; terrain adds the river, the ring, the open gate and the gauge
+for (const f of ['villagers', 'stations', 'icons', 'terrain', 'ground']) await imp('art/' + f + '.js');   // each registers its draw functions on art; terrain adds the river, the ring, the open gate and the gauge
 const c = ctx;
 for (const [k, p] of [['farmer', 'work'], ['farmer', 'sit'], ['cook', 'stir'], ['cook', 'stand'], ['fisher', 'fish'], ['fisher', 'sit'],
                       ['crier', 'bell'], ['guard', 'guard'], ['idle', 'sit'], ['idle', 'stand']]) art.drawVillager(c, k, 50, 60, 1234, p);
@@ -45,7 +45,9 @@ for (const m of ['observe', 'merge', 'merge-and-run', 'weird', null]) art.drawEm
 art.drawCurfew(c, 1000, 700, 'paused');
 for (const st of ['ok', 'failed', 'capped', 'skipped', 'weird', null, undefined]) art.drawBanner(c, 150, 15, 46, 8, 'merge-and-run', '#888', st);
 art.drawBoard(c, 6, 16, 80, 42, { title: 't', nodes: [{ x: 20, y: 40, state: 'queued' }, { x: 40, y: 40, state: 'running' }, { x: 60, y: 40, state: 'passed' }, { x: 70, y: 40, state: null }, { x: 75, y: 45 }], edges: [[0, 1]], animate: true, t: 500 });
-art.drawTavern(c, 92, 16, 58, 40); art.drawHouse(c, 10, 10, 100, 28, 'dsm0014/dsm-shai', true); art.drawHouse(c, 10, 10, 100, 28, 'other', false);
+art.drawTavern(c, 92, 16, 58, 40, 0); art.drawTavern(c, 92, 16, 58, 40, 900);
+art.ground(c, 0, 0, 200, 150, false, 'o/a', false); art.ground(c, 0, 0, 200, 150, true, 'o/b', true); art.road(c, 10, 10, 90, 60);
+art.drawScenery(c, { ring: [{ rep: { repo: 'o/a', allowed: true }, x: 300, y: 200, cx: 400, cy: 275, s: 1 }], hamlets: [], laneY: null }, { w: 1000, h: 700, mill: { x: 392, y: 300, w: 56, h: 44 }, granary: { x: 552, y: 300, w: 56, h: 44 }, river: { x0: 240, x1: 760, y: 372, h: 26 } }); art.drawHouse(c, 10, 10, 100, 28, 'dsm0014/dsm-shai', true); art.drawHouse(c, 10, 10, 100, 28, 'other', false);
 console.log(JSON.stringify({ calls, ops: ops.n }));
 })();
 '''
@@ -98,7 +100,7 @@ class ArtSprites(unittest.TestCase):
         want = {"farmer_work", "farmer_idle", "cook_stir", "cook_idle", "fisher_reel", "fisher_sit", "crier_ring", "guard_stand", "rester_sit",
                 "rester_drink", "field_bare", "field_golden", "field_sprout", "cookpot_queued", "cookpot_running", "cookpot_done", "pond", "fish",
                 "scroll_ok", "scroll_failed", "scroll_capped", "scroll_skipped", "sealed_letter", "mill_wheel", "mill_lamps_off", "mill_lamps_on",
-                "granary", "tavern", "house", "gate_closed", "select_ring", "gate_open", "gauge_low", "gauge_mid", "gauge_high", "run_glow", "bell", "question_mark", "emblem_observe", "emblem_merge", "emblem_merge_run", "banner_ok", "banner_failed", "banner_capped", "banner_skipped", "note_queued", "note_running", "note_passed"}
+                "granary", "tavern", "house", "gate_closed", "select_ring", "gate_open", "gauge_low", "gauge_mid", "gauge_high", "run_glow", "bell", "question_mark", "emblem_observe", "emblem_merge", "emblem_merge_run", "banner_ok", "banner_failed", "banner_capped", "banner_skipped", "note_queued", "note_running", "note_passed", "smoke", "tile_grass_1", "tile_stone_1", "tile_dirt_1", "tile_water_1", "tile_water_2", "castle", "tower_wizard"}
         self.assertEqual(want - self.ids(r), set(), "sprites never requested")
         self.assertTrue({c[2] for c in r["calls"] if c[1] == "granary"} >= {0, 2, 4}, "granary frame follows the fraction")
 
@@ -136,6 +138,12 @@ class ArtSprites(unittest.TestCase):
         self.assertEqual(self.ids(r) & {"field_bare", "pond", "granary", "tavern", "house", "farmer_work"}, set())
         missing_new = run(DRIVER.replace("'house'", "'house', 'gate_closed', 'banner_ok', 'banner_failed', 'banner_capped', 'banner_skipped', 'note_queued', 'note_running', 'note_passed'"), "missing")
         self.assertEqual(self.ids(missing_new) & {"gate_closed", "banner_ok", "note_queued"}, set())      # a missing gate, banner or note falls back
+        self.assertGreater(r["ops"], 100)
+
+    def test_a_missing_scenery_atlas_falls_back_to_the_procedural_ground(self):
+        scen = ["tile_grass_1", "tile_stone_1", "tile_dirt_1", "tile_water_1", "tile_water_2", "castle", "tower_wizard", "smoke"]
+        r = run(DRIVER.replace("'field_bare',", "'field_bare', " + ", ".join("'%s'" % i for i in scen) + ",", 1), "missing")
+        self.assertEqual(self.ids(r) & set(scen), set())
         self.assertGreater(r["ops"], 100)
 
     def test_no_atlas_at_all_is_fine(self):

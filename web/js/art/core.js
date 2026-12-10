@@ -65,5 +65,5 @@ function fog(c, x, y, w, h, label) {
 }
 
 
-const art = { COL: COL, rr: rr, tick: tick, text: text, clip: clip, fog: fog, stateColor: stateColor, statusColor: statusColor };
+const art = { scenery: { on: true }, COL: COL, rr: rr, tick: tick, text: text, clip: clip, fog: fog, stateColor: stateColor, statusColor: statusColor };
 export { art, TAU, COL, STATE, STATUS, M, A, tick, stateColor, statusColor, rr, clip, text, fog };

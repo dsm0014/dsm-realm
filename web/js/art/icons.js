@@ -1,5 +1,5 @@
 /* icons.js - scrolls, emblems, banners, the castle gate, the curfew veil, the tavern and the hamlet house. */
-import { art, TAU, COL, M, A, statusColor, rr, clip, text } from './core.js';
+import { art, TAU, COL, M, A, tick, statusColor, rr, clip, text } from './core.js';
 import { atlas } from '../atlas.js';
 import { Metrics } from '../metrics.js';
 import { drawVillager } from './villagers.js';
@@ -99,8 +99,11 @@ function drawBanner(c, x, y, w, h, label, color, status) {
   text(c, clip(label, 14), x + w / 2, y + h / 2 + 0.5, 5.6, '#1b140b', 'center', true);
 }
 
-function drawTavern(c, x, y, w, h) {
-  if (A() && atlas.fit(c, 'tavern', 0, x - 2, y - 6, w + 4, h + 6)) return;
+function drawTavern(c, x, y, w, h, t) {
+  if (A() && atlas.fit(c, 'tavern', 0, x - 2, y - 6, w + 4, h + 6)) {
+    atlas.drawH(c, 'smoke', tick(t, 4, 450), x + w * 0.74, y + 9, M.smoke);    // a chimney on the roof: ambient, no state, still when t is 0
+    return;
+  }
   c.fillStyle = '#7a4f2c';
   rr(c, x, y + 10, w, h - 10, 2);
   c.fill();
