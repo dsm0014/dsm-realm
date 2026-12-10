@@ -1,5 +1,6 @@
 {
  "_comment": "Scenery tileset (spec 08). ids: sprites in reading order, grids first (the tile block and six hand-bounded sprites that touch each other), then the detected sprites band by band, left to right. Background is the sheet's navy. See tools/pack_atlas.py.",
+ "atlas": "scenery",
  "background": "#131324",
  "tolerance": 10,
  "cell": 1,

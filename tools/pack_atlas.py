@@ -6,12 +6,12 @@
 DIR holds villagers.png, stations.png, terrain.png, farm.png and icons.png (the ChatGPT sheets from art/PROMPTS.md, sprites on
 flat magenta) and one PNG for each layout file in art/layouts/ (the scenery tileset, spec 08). A layout file is JSON,
 {"ids": ["name", ["name", frames], ...] in reading order, "background": "#RRGGBB" or "magenta", "tolerance": N, "grow": [...],
-"min_pixels": N, "cell": N, "bands": [y, ...], "absorb": true, "grids": [{"cols": [[x0, x1], ...], "rows": [[y0, y1], ...]}]}.
+"min_pixels": N, "cell": N, "atlas": "name", "bands": [y, ...], "absorb": true, "grids": [{"cols": [[x0, x1], ...], "rows": [[y0, y1], ...]}]}.
 Sprites inside a grid (touching tiles) are cut by its bounds, row by row, and come first; the others are found by detection; a new sheet needs a layout file and no code change. Each sprite is found by connected-component detection, not by a fixed grid, because the image model does not keep
 to the grid it is given. Sprites are read in reading order and named from LAYOUT below; road and river tiles are named from
 the edges they open to, and any missing orientation is derived by rotating one that exists (listed as "derived").
 
-Writes art/sprites/<id>_<frame>.png, art/manifest.json, web/assets/atlas.png and web/assets/atlas.json
+Writes art/sprites/<id>_<frame>.png, art/manifest.json, web/assets/atlas.png and web/assets/atlas.json (and one more png and json for each layout that names its own "atlas", e.g. scenery)
 ({id: {x, y, w, h, frames}}; frames sit left to right, each w wide; the sprite's anchor is its bottom centre).
 Pillow is needed here only; the server and the web UI stay dependency-free. Offline: no network, no image API.
 The output is deterministic: sheets, layouts and sprites are visited in a fixed order and the PNGs carry no timestamps.
@@ -316,7 +316,7 @@ def load_layouts(folder):
         if bg != MAGENTA:
             bg = (tuple(int(bg.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)), int(d.get("tolerance", 12)))
         out[name] = {"ids": ids, "bg": bg, "grow": d.get("grow", [1, 2, 3, 0]), "min_pixels": d.get("min_pixels", 150), "cell": d.get("cell", 4),
-                     "bands": d.get("bands"), "absorb": bool(d.get("absorb")), "grids": d.get("grids", [])}
+                     "bands": d.get("bands"), "absorb": bool(d.get("absorb")), "grids": d.get("grids", []), "atlas": d.get("atlas", "atlas")}
     return out
 
 def test_bg_colour(bg):
@@ -450,7 +450,7 @@ def main(argv=None):
             contact_sheet(items, a.contact)
         for sid, frames in items:
             all_items.append((sid, [downscale(f, a.scale, clean) for f in frames]))
-            manifest.append({"id": sid, "sheet": name, "frames": len(frames), "status": "generated"})
+            manifest.append({"id": sid, "sheet": name, "atlas": lay["atlas"] if lay else "atlas", "frames": len(frames), "status": "generated"})
     if len(set(m["id"] for m in manifest)) != len(manifest):
         raise SystemExit("duplicate sprite id across sheets")
     spr = os.path.join(a.out, "art", "sprites")
@@ -458,7 +458,8 @@ def main(argv=None):
     for f in os.listdir(spr):
         if f.endswith(".png"):
             os.remove(os.path.join(spr, f))
-    strips = []
+    strips = {}
+    atlas_of = {m["id"]: m["atlas"] for m in manifest}
     for sid, frames in all_items:
         for n, f in enumerate(frames, 1):
             g = f.quantize(colors=a.colors, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE) if a.colors else f
@@ -467,34 +468,39 @@ def main(argv=None):
         strip = Image.new("RGBA", (w * len(frames), h), (0, 0, 0, 0))
         for n, f in enumerate(frames):
             strip.paste(f, (n * w, 0))
-        strips.append((sid, strip))
-    pos, height = shelf_pack(strips)
-    atlas = Image.new("RGBA", (2048, height), (0, 0, 0, 0))
-    index = {}
-    frames_of = {m["id"]: m["frames"] for m in manifest}
-    for sid, strip in strips:
-        x, y = pos[sid]
-        atlas.paste(strip, (x, y))
-        n = frames_of[sid]
-        index[sid] = {"x": x, "y": y, "w": strip.width // n, "h": strip.height, "frames": n}
+        strips.setdefault(atlas_of[sid], []).append((sid, strip))
     assets = os.path.join(a.out, "web", "assets")
     os.makedirs(assets, exist_ok=True)
-    if a.colors:  # a palette PNG with transparency: pixel art needs few colours and the 1 MB asset budget needs the saving
-        atlas = atlas.quantize(colors=a.colors, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
-    atlas.save(os.path.join(assets, "atlas.png"), optimize=True)
-    with open(os.path.join(assets, "atlas.json"), "w") as fh:
-        json.dump(index, fh, indent=1, sort_keys=True)
-        fh.write("\n")
+    frames_of = {m["id"]: m["frames"] for m in manifest}
+    indexes, report = {}, []
+    for aname in sorted(strips):  # one atlas per name, each with its own palette, so adding a sheet never shifts another atlas's colours
+        pos, height = shelf_pack(strips[aname])
+        atlas = Image.new("RGBA", (2048, height), (0, 0, 0, 0))
+        index = {}
+        for sid, strip in strips[aname]:
+            x, y = pos[sid]
+            atlas.paste(strip, (x, y))
+            n = frames_of[sid]
+            index[sid] = {"x": x, "y": y, "w": strip.width // n, "h": strip.height, "frames": n}
+        if a.colors:  # a palette PNG with transparency: pixel art needs few colours and the 1 MB asset budget needs the saving
+            atlas = atlas.quantize(colors=a.colors, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+        atlas.save(os.path.join(assets, aname + ".png"), optimize=True)
+        with open(os.path.join(assets, aname + ".json"), "w") as fh:
+            json.dump(index, fh, indent=1, sort_keys=True)
+            fh.write("\n")
+        indexes[aname] = index
+        report.append("%s 2048x%d (%d KB, %d sprites)" % (aname, height, os.path.getsize(os.path.join(assets, aname + ".png")) // 1024, len(index)))
     with open(os.path.join(a.out, "art", "manifest.json"), "w") as fh:
         json.dump({"assets": manifest}, fh, indent=1)
         fh.write("\n")
-    kb = os.path.getsize(os.path.join(assets, "atlas.png")) // 1024
-    print("%d sprites, %d frames, atlas 2048x%d (%d KB)" % (len(manifest), sum(m["frames"] for m in manifest), height, kb))
+    print("%d sprites, %d frames; atlases: %s" % (len(manifest), sum(m["frames"] for m in manifest), "; ".join(report)))
     for n in notes:
         print("note: " + n)
-    bad = fringe_count(Image.open(os.path.join(assets, "atlas.png")), index, magenta_ids(manifest, layouts))
-    if bad:
-        raise SystemExit("%d opaque magenta or pink-fringed pixels remain in the atlas" % bad)
+    ids = magenta_ids(manifest, layouts)
+    for aname, index in sorted(indexes.items()):
+        bad = fringe_count(Image.open(os.path.join(assets, aname + ".png")), index, ids)
+        if bad:
+            raise SystemExit("%d opaque magenta or pink-fringed pixels remain in %s.png" % (bad, aname))
 
 if __name__ == "__main__":
     main()

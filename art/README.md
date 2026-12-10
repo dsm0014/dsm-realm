@@ -8,7 +8,7 @@ The realm's art is hand-made: the owner generates sprite sheets with ChatGPT ima
 - **`sprites/`**: one PNG per frame, named `<id>_<frame>.png` (frames from 1), made by the packer.
 - **`layouts/`**: one JSON file per irregular sheet (ids in reading order and how to find them); see the packer's docstring.
 - **`manifest.json`**: every sprite id with its sheet and frame count, written by the packer.
-- **`../web/assets/atlas.png` and `atlas.json`**: the packed atlas the browser loads (budget: 1 MB).
+- **`../web/assets/atlas.png`, `atlas.json`, `scenery.png` and `scenery.json`**: the two packed atlases the browser loads (budget: 1 MB together).
 
 The original sheets (`villagers`, `stations`, `terrain`, `farm`, `icons`, and the `scenery` tileset) are kept outside the repository, in the owner's `C:\Users\danth\Code\realm-art-sheets`.
 

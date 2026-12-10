@@ -55,7 +55,7 @@ def make_sheets(folder):
 
 
 LAYOUTS = {"alpha": {"ids": ["a", ["b", 2]]},
-           "beta": {"background": "#101020", "tolerance": 6, "ids": ["flower", "sun"]},
+           "beta": {"background": "#101020", "tolerance": 6, "atlas": "extra", "ids": ["flower", "sun"]},
            "gamma": {"ids": ["g1", "g2", "g3", "g4"]}}
 
 
@@ -84,19 +84,22 @@ class PackerTests(unittest.TestCase):
     def test_names_counts_and_manifest(self):
         out, text = self.run_pack("o1")
         self.assertIn("4 sprites, 5 frames", text)
+        self.assertIn("atlas 2048x", text)
         self.assertIn("alpha: found 3 sprites, as expected", text)
-        manifest = load_json((out + "/art/manifest.json"))["assets"]
+        manifest = load_json(out + "/art/manifest.json")["assets"]
         self.assertEqual([(m["id"], m["sheet"], m["frames"]) for m in manifest],
                          [("a", "alpha", 1), ("b", "alpha", 2), ("flower", "beta", 1), ("sun", "beta", 1)])
         files = sorted(os.listdir(out + "/art/sprites"))
         self.assertEqual(files, ["a_1.png", "b_1.png", "b_2.png", "flower_1.png", "sun_1.png"])
-        index = load_json((out + "/web/assets/atlas.json"))
-        self.assertEqual(sorted(index), ["a", "b", "flower", "sun"])
+        index, extra = load_json(out + "/web/assets/atlas.json"), load_json(out + "/web/assets/extra.json")
+        self.assertEqual(sorted(index), ["a", "b"])           # a layout that names its own atlas gets its own png, json and palette
+        self.assertEqual(sorted(extra), ["flower", "sun"])
+        self.assertTrue(os.path.exists(out + "/web/assets/extra.png"))
         self.assertEqual(index["b"]["frames"], 2)
 
     def test_frames_share_a_canvas_anchored_at_the_bottom_centre(self):
         out, _ = self.run_pack("o1")
-        index = load_json((out + "/web/assets/atlas.json"))
+        index = load_json(out + "/web/assets/atlas.json")
         b = index["b"]
         self.assertEqual((b["w"], b["h"]), (50, 60))  # the widest and tallest frame set the canvas
         atlas = open_image(out + "/web/assets/atlas.png").convert("RGBA")
@@ -111,15 +114,15 @@ class PackerTests(unittest.TestCase):
 
     def test_magenta_and_pink_halo_are_removed_but_pink_on_navy_is_kept(self):
         out, _ = self.run_pack("o1")
-        index = load_json((out + "/web/assets/atlas.json"))
-        atlas = open_image(out + "/web/assets/atlas.png").convert("RGBA")
+        index, extra = load_json(out + "/web/assets/atlas.json"), load_json(out + "/web/assets/extra.json")
+        atlas, extra_atlas = open_image(out + "/web/assets/atlas.png"), open_image(out + "/web/assets/extra.png")
         a = index["a"]
         self.assertEqual((a["w"], a["h"]), (42, 42))  # the halo ring stays in the canvas (anchors do not move) but is transparent
         self.assertEqual(atlas.getpixel((a["x"], a["y"]))[3], 0)
         self.assertEqual(atlas.getpixel((a["x"] + 1, a["y"] + 1))[3], 255)
         self.assertEqual(pack.fringe_count(atlas, index, {"a", "b"}), 0)
-        f = index["flower"]
-        self.assertEqual(atlas.getpixel((f["x"] + 25, f["y"] + 25)), (230, 100, 200, 255))
+        f = extra["flower"]
+        self.assertEqual(extra_atlas.getpixel((f["x"] + 25, f["y"] + 25)), (230, 100, 200, 255))
         self.assertEqual(f["w"], 50)  # the navy ground is cut away
 
     def test_wrong_count_stops_with_the_sheet_and_both_counts(self):
@@ -151,8 +154,8 @@ class PackerTests(unittest.TestCase):
 @unittest.skipIf(pack is None, "Pillow is not installed (build-time tool only)")
 class CommittedAtlasTests(unittest.TestCase):
     def test_no_opaque_magenta_or_pink_fringe_in_the_atlas_or_sprites(self):
-        index = load_json((os.path.join(ROOT, "web", "assets", "atlas.json")))
-        manifest = load_json((os.path.join(ROOT, "art", "manifest.json")))["assets"]
+        index = load_json(os.path.join(ROOT, "web", "assets", "atlas.json"))
+        manifest = load_json(os.path.join(ROOT, "art", "manifest.json"))["assets"]
         layouts = pack.load_layouts(os.path.join(ROOT, "art", "layouts"))
         ids = pack.magenta_ids(manifest, layouts)
         self.assertTrue(ids)
@@ -166,11 +169,15 @@ class CommittedAtlasTests(unittest.TestCase):
 
     def test_scenery_layout_matches_the_manifest_and_the_budget(self):
         layouts = pack.load_layouts(os.path.join(ROOT, "art", "layouts"))
-        manifest = load_json((os.path.join(ROOT, "art", "manifest.json")))["assets"]
+        manifest = load_json(os.path.join(ROOT, "art", "manifest.json"))["assets"]
         got = [(m["id"], m["frames"]) for m in manifest if m["sheet"] == "scenery"]
         self.assertEqual(got, layouts["scenery"]["ids"])
         total = sum(os.path.getsize(os.path.join(ROOT, "web", "assets", f)) for f in os.listdir(os.path.join(ROOT, "web", "assets")))
-        self.assertLessEqual(total, 1024 * 1024)
+        self.assertLessEqual(total, 1024 * 1024)  # both atlases and their indexes together
+        scenery = load_json(os.path.join(ROOT, "web", "assets", "scenery.json"))
+        self.assertEqual(sorted(scenery), sorted(i for i, _ in layouts["scenery"]["ids"]))
+        self.assertTrue(all(m["atlas"] == "scenery" for m in manifest if m["sheet"] == "scenery"))
+        self.assertFalse(set(scenery) & set(load_json(os.path.join(ROOT, "web", "assets", "atlas.json"))))
 
 
 if __name__ == "__main__":

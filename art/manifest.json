@@ -3,1212 +3,1414 @@
   {
    "id": "farmer_idle",
    "sheet": "villagers",
+   "atlas": "atlas",
    "frames": 2,
    "status": "generated"
   },
   {
    "id": "farmer_work",
    "sheet": "villagers",
+   "atlas": "atlas",
    "frames": 4,
    "status": "generated"
   },
   {
    "id": "cook_idle",
    "sheet": "villagers",
+   "atlas": "atlas",
    "frames": 2,
    "status": "generated"
   },
   {
    "id": "cook_stir",
    "sheet": "villagers",
+   "atlas": "atlas",
    "frames": 4,
    "status": "generated"
   },
   {
    "id": "fisher_sit",
    "sheet": "villagers",
+   "atlas": "atlas",
    "frames": 2,
    "status": "generated"
   },
   {
    "id": "fisher_cast",
    "sheet": "villagers",
+   "atlas": "atlas",
    "frames": 2,
    "status": "generated"
   },
   {
    "id": "fisher_reel",
    "sheet": "villagers",
+   "atlas": "atlas",
    "frames": 2,
    "status": "generated"
   },
   {
    "id": "crier_idle",
    "sheet": "villagers",
+   "atlas": "atlas",
    "frames": 2,
    "status": "generated"
   },
   {
    "id": "crier_ring",
    "sheet": "villagers",
+   "atlas": "atlas",
    "frames": 4,
    "status": "generated"
   },
   {
    "id": "guard_stand",
    "sheet": "villagers",
+   "atlas": "atlas",
    "frames": 2,
    "status": "generated"
   },
   {
    "id": "guard_walk",
    "sheet": "villagers",
+   "atlas": "atlas",
    "frames": 4,
    "status": "generated"
   },
   {
    "id": "rester_sit",
    "sheet": "villagers",
+   "atlas": "atlas",
    "frames": 2,
    "status": "generated"
   },
   {
    "id": "rester_drink",
    "sheet": "villagers",
+   "atlas": "atlas",
    "frames": 2,
    "status": "generated"
   },
   {
    "id": "rester_sleep",
    "sheet": "villagers",
+   "atlas": "atlas",
    "frames": 2,
    "status": "generated"
   },
   {
    "id": "mill_wheel",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 4,
    "status": "generated"
   },
   {
    "id": "mill_lamps_off",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "mill_lamps_on",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "granary",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 5,
    "status": "generated"
   },
   {
    "id": "cookpot_queued",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "cookpot_running",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 3,
    "status": "generated"
   },
   {
    "id": "cookpot_done",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "board",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "note_queued",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "note_running",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "note_passed",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "tavern",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "house",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 3,
    "status": "generated"
   },
   {
    "id": "gate_open",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "gate_closed",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bell",
    "sheet": "stations",
+   "atlas": "atlas",
    "frames": 3,
    "status": "generated"
   },
   {
    "id": "road_h",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "road_v",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "road_corner_ne",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "road_corner_nw",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "road_corner_se",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "road_corner_sw",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "road_t_n",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "road_t_e",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "road_t_s",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "road_t_w",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "road_cross",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "road_end_n",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "road_end_e",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "road_end_s",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "road_end_w",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "river_h",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "river_v",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "river_bend_ne",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "river_bend_nw",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "river_bend_se",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "river_bend_sw",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "river_source",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "river_mouth",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "river_wiggle",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "gauge_low",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "gauge_mid",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "gauge_high",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "question_mark",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "fog",
    "sheet": "terrain",
+   "atlas": "atlas",
    "frames": 7,
    "status": "generated"
   },
   {
    "id": "field_bare",
    "sheet": "farm",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "field_sprout",
    "sheet": "farm",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "field_growing",
    "sheet": "farm",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "field_golden",
    "sheet": "farm",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "field_blight",
    "sheet": "farm",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "scarecrow",
    "sheet": "farm",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "sheaf",
    "sheet": "farm",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "watering_can",
    "sheet": "farm",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "pier",
    "sheet": "farm",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "pier_end",
    "sheet": "farm",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bobber_calm",
    "sheet": "farm",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bobber_bite",
    "sheet": "farm",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "fish",
    "sheet": "farm",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "pond",
    "sheet": "farm",
+   "atlas": "atlas",
    "frames": 2,
    "status": "generated"
   },
   {
    "id": "scroll_ok",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "scroll_failed",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "scroll_capped",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "scroll_skipped",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "sealed_letter",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "banner_ok",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "banner_failed",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "banner_capped",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "banner_skipped",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "emblem_observe",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "emblem_merge",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "emblem_merge_run",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "smoke",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 4,
    "status": "generated"
   },
   {
    "id": "sparkle",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 4,
    "status": "generated"
   },
   {
    "id": "fail_puff",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 4,
    "status": "generated"
   },
   {
    "id": "bell_waves",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 4,
    "status": "generated"
   },
   {
    "id": "select_ring",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "run_glow",
    "sheet": "icons",
+   "atlas": "atlas",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "tile_grass_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "tile_dirt_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "tile_stone_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "tile_stone_mossy_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "tile_sand_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "cliff_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "cliff_2",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "cliff_3",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "cliff_water_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "cliff_water_2",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "tile_water_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "tile_water_2",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "tile_water_shore_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bridge_wood",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "wall_arch",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "sack",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "campfire",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "barrel_small",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "fence_wood_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "fence_wood_2",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "fence_stone",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "house_tudor",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "castle",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "tower_wizard",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "ruins_arch",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "ruins_pillar",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rune_circle",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "market_stall",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "signpost",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "lamp_post",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "well",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "fence_picket",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "statue",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "tree_oak",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "tree_blossom",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "tree_pine",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "tree_autumn",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bush_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_white",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_yellow",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_red",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_blue",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_mixed",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "barrel",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "crate_open",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "crate",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "jar",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "lantern",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "banner_blue",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bush_2",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_peach",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_purple",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_pink",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "pond_rocks",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "crystal",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "chest",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bush_3",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bush_4",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bush_5",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bush_6",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "sprout",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "mushroom_red",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "mushroom_red_small",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rock_pile",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rock_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rock_pair",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rock_pebble",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "reeds",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_blue_2",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "lily_pad_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "lily_pad_2",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "lily_pad_3",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rock_2",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bench",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "signpost_small",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "torch",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bush_sapling",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_white_2",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_lilac",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_yellow_2",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_violet",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_orange",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "flower_blue_3",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "grass_tuft_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "grass_tuft_2",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bush_7",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bush_8",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bush_9",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rock_3",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rock_4",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rock_5",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rock_6",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rock_7",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "bench_long",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "sign_board",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "fence_stone_low",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "gate_iron",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "banner_blue_hanging",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "banner_blue_pole",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "pillar_stone",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rock_8",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "grass_tuft_3",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rock_9",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rock_mossy",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "skull_bones",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "rock_mossy_small",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "dead_tree",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "stump_stone_1",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "grass_tuft_4",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "stump_stone_2",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   },
   {
    "id": "stump_stone_3",
    "sheet": "scenery",
+   "atlas": "scenery",
    "frames": 1,
    "status": "generated"
   }
