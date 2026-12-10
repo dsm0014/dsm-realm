@@ -150,6 +150,32 @@ class WorldTests(unittest.TestCase):
                 self.assertNotIn("kind", r)
                 self.assertIsInstance(r["allowed"], bool)
 
+    def test_maintainer_events_come_from_the_maintainer_audit(self):
+        # the maintainer CronJob writes run/merge/close to $MAINT_STATE/audit.jsonl, not to the swarm audit (seen live 2026-12-10)
+        self.e.publish_catalog()
+        now = int(time.time()) + 100
+        os.makedirs(self.e.data + "/maintainer", exist_ok=True)
+        with open(self.e.data + "/maintainer/audit.jsonl", "w") as f:
+            f.write(json.dumps({"event": "run", "repo": "dsm0014/dsm-shai", "mode": "merge-and-run", "status": "ok", "ts": now}) + "\n")
+            f.write(json.dumps({"event": "close", "repo": "dsm0014/dsm-shai", "pr": 7, "ts": now + 1}) + "\n")
+        r = self.repo(state.build_world(dict(self.e.scfg, maint_state=self.e.data + "/maintainer")), "dsm0014/dsm-shai")
+        self.assertEqual((r["maintainer"]["last_ts"], r["maintainer"]["last_status"]), (now, "ok"))
+        self.assertEqual([x["reason"] for x in r["recent"][-1:]], ["closed PR #7"])
+
+    def test_repo_work_steps_take_the_worker_from_the_audit_call_counts(self):
+        self.e.publish_catalog()
+        names = {"dsm0014/dsm-shai": "rw-haiku", "dsm0014/dsm-realm": "rw-mixed"}
+        calls = {"rw-haiku": (0, 2), "rw-mixed": (1, 1)}
+        with open(self.e.state_dir + "/audit.jsonl", "a") as f:
+            for repo, rid in names.items():
+                os.makedirs("%s/runs/%s/steps" % (self.e.state_dir, rid), exist_ok=True)
+                open("%s/runs/%s/steps/s1.out" % (self.e.state_dir, rid), "w").close()
+                task = "repo-work-" + repo.replace("/", "-")
+                f.write(json.dumps({"task": task, "run_id": rid, "status": "ok", "ts": int(time.time()) + 50, "chat_calls": calls[rid][0], "haiku_calls": calls[rid][1]}) + "\n")
+        w = self.world()
+        self.assertEqual([s["worker"] for s in self.repo(w, "dsm0014/dsm-shai")["last"]["steps"]], ["haiku"])
+        self.assertEqual([s["worker"] for s in self.repo(w, "dsm0014/dsm-realm")["last"]["steps"]], [None])   # both called: not claimed
+
     def test_kill_switches(self):
         os.makedirs(self.e.data + "/maintainer", exist_ok=True)
         open(self.e.data + "/ESTOP", "w").close()
