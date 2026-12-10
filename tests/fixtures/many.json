@@ -93,6 +93,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "observe",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -226,6 +227,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "merge",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -270,6 +272,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "merge-and-run",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -314,6 +317,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "observe",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -358,6 +362,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "merge",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -402,6 +407,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "merge-and-run",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -446,6 +452,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "observe",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -490,6 +497,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "merge",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -534,6 +542,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "merge-and-run",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -578,6 +587,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "observe",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -622,6 +632,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "merge",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -666,6 +677,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "merge-and-run",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -710,6 +722,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "observe",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -754,6 +767,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "merge",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -798,6 +812,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "merge-and-run",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -842,6 +857,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "observe",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -886,6 +902,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "merge",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -930,6 +947,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "merge-and-run",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -974,6 +992,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "observe",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [
@@ -1018,6 +1037,7 @@
     "last_status": "ok",
     "last_ts": 1789999400,
     "mode": "merge",
+    "pass_running": false,
     "suspended": null
    },
    "recent": [

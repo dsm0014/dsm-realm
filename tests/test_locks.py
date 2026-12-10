@@ -76,6 +76,57 @@ class FakeProcLocks(unittest.TestCase):
         self.assertTrue(all(r["running"] is None for r in by.values()))
 
 
+class MaintainerPassLocks(unittest.TestCase):
+    """The maintainer CronJob holds $MAINT_STATE/locks/<slug>.lock during each repository's pass; the snapshot says per repo whether it is held."""
+    def setUp(self):
+        self.e = Env()
+        self.mlocks = self.e.root + "/maint/locks"
+        self.proc = self.e.root + "/proc-locks"
+        self.cfg = state.config({"state": self.e.state_dir, "haiku_state": self.e.data + "/h", "data": self.e.data, "spool": self.e.spool,
+                                 "proc_locks": self.proc, "maint_state": self.e.root + "/maint"})
+
+    def tearDown(self):
+        self.e.close()
+
+    def lock_file(self, name):
+        os.makedirs(self.mlocks, exist_ok=True)
+        p = "%s/%s.lock" % (self.mlocks, name)
+        write(p, "")
+        st = os.stat(p)
+        return "%02x:%02x:%d" % (os.major(st.st_dev), os.minor(st.st_dev), st.st_ino)
+
+    def test_the_lock_name_is_the_lowercase_slug_of_the_repository(self):
+        self.assertEqual(state.maint_lock_name("dsm0014/dsm-shai"), "dsm0014-dsm-shai")
+        self.assertEqual(state.maint_lock_name("Org/My_Repo.v2"), "org-my-repo-v2")
+
+    def test_a_held_lock_is_true_a_free_one_false(self):
+        held = self.lock_file("dsm0014-dsm-shai")
+        self.lock_file("dsm0014-dsm-realm")
+        write(self.proc, "1: FLOCK  ADVISORY  WRITE 4242 %s 0 EOF\n2: FLOCK  ADVISORY  READ  4243 08:30:1 0 EOF\n" % held)
+        got = state.maint_pass_running(self.cfg, ["dsm0014/dsm-shai", "dsm0014/dsm-realm", "dsm0014/never-ran"])
+        self.assertEqual(got, {"dsm0014/dsm-shai": True, "dsm0014/dsm-realm": False, "dsm0014/never-ran": False})
+
+    def test_unreadable_means_unknown_never_false(self):
+        self.lock_file("a-b")
+        self.assertEqual(state.maint_pass_running(self.cfg, ["a/b"]), {"a/b": None})                   # no /proc/locks
+        write(self.proc, "")
+        self.assertEqual(state.maint_pass_running(self.cfg, ["a/b"]), {"a/b": False})
+        cfg = dict(self.cfg, maint_state=self.e.root + "/no-such-dir")
+        self.assertEqual(state.maint_pass_running(cfg, ["a/b"]), {"a/b": None})                        # no locks directory
+
+    def test_the_snapshot_carries_pass_running_on_each_maintainer(self):
+        self.e.publish_catalog()
+        names = [r["repo"] for r in state.build_world(self.cfg)["repos"]]
+        held = self.lock_file(state.maint_lock_name(names[0]))
+        write(self.proc, "1: FLOCK  ADVISORY  WRITE 4242 %s 0 EOF\n" % held)
+        by = {r["repo"]: r for r in state.build_world(self.cfg)["repos"]}
+        self.assertIs(by[names[0]]["maintainer"]["pass_running"], True)
+        self.assertTrue(all(r["maintainer"]["pass_running"] is False for n, r in by.items() if n != names[0] and r["maintainer"]))
+        os.remove(self.proc)
+        by = {r["repo"]: r for r in state.build_world(self.cfg)["repos"]}
+        self.assertTrue(all(r["maintainer"]["pass_running"] is None for r in by.values() if r["maintainer"]))
+
+
 @unittest.skipUnless(os.access("/proc/locks", os.R_OK), "/proc/locks is not readable here")
 class RealKernelLocks(unittest.TestCase):
     def test_a_lock_held_by_another_process_is_seen_and_looking_takes_no_lock(self):

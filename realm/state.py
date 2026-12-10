@@ -25,6 +25,7 @@ def config(overrides=None):
         "prom_url": e("REALM_PROM_URL", ""),
         "prom_timeout": 2.0,
         "maint_cronjob": e("REALM_MAINT_CRONJOB", "repo-maintainer"),
+        "maint_state": e("MAINT_STATE", os.path.join(data, "maintainer")),   # the maintainer CronJob's state; its pass locks are in locks/
         "proc_locks": "/proc/locks",                  # where the kernel lists held locks (a test points it at a fixture)
     }
     c.update(overrides or {})
@@ -111,13 +112,11 @@ def entry_to_recent(e):
             "dry_run": bool(e.get("dry_run")), "pr_url": e.get("pr_url")}
 
 
-def held_locks(cfg):
-    """Names of the tasks whose lock file under $SWARM_STATE/locks is held exclusively (flock) by a running swarm process.
-
-    A repo-work run keeps no plan.json while it works, but the swarm holds locks/<task>.lock for the whole run. The kernel lists held
-    locks in /proc/locks; matching their inode (and device) against the lock files shows which are held WITHOUT taking any lock, so the
-    swarm's own non-blocking attempt can never be refused because the realm looked. Unreadable means "not provably running": an empty set."""
-    d = os.path.join(cfg["state"], "locks")
+def flock_held(cfg, d):
+    """Names (without .lock) of the lock files in directory d that are held exclusively (flock) by a running process, or None when that
+    cannot be told (the directory or /proc/locks is unreadable). The kernel lists held locks in /proc/locks; matching their inode (and
+    device) against the lock files shows which are held WITHOUT taking any lock, so a holder's own non-blocking attempt can never be
+    refused because the realm looked."""
     inodes = {}
     try:
         for n in os.listdir(d):
@@ -130,7 +129,7 @@ def held_locks(cfg):
         with open(cfg["proc_locks"], encoding="utf-8") as f:
             text = f.read()
     except OSError:
-        return set()
+        return None
     held = set()
     for line in text.splitlines():
         p = line.split()                              # "8: FLOCK  ADVISORY  WRITE 1609200 08:30:544608 0 EOF"
@@ -143,6 +142,26 @@ def held_locks(cfg):
             if key in inodes:
                 held.add(inodes[key])
     return held
+
+
+def held_locks(cfg):
+    """Names of the tasks whose lock file under $SWARM_STATE/locks is held by a running swarm process.
+
+    A repo-work run keeps no plan.json while it works, but the swarm holds locks/<task>.lock for the whole run. Unreadable means "not
+    provably running": an empty set."""
+    return flock_held(cfg, os.path.join(cfg["state"], "locks")) or set()
+
+
+def maint_lock_name(repo):
+    """The lock file the maintainer CronJob (dsm-shai maintain.py) takes for one repository's pass: locks/<slug>.lock."""
+    return re.sub("[^a-z0-9]+", "-", str(repo).lower())
+
+
+def maint_pass_running(cfg, repo_names):
+    """{repo: True | False | None}: is the maintainer pass of that repository running right now (its lock is held)? None when the lock
+    directory or /proc/locks cannot be read, so the picture never claims the crier is idle without proof."""
+    held = flock_held(cfg, os.path.join(cfg["maint_state"], "locks"))
+    return {n: None if held is None else maint_lock_name(n) in held for n in repo_names}
 
 
 def lock_runs(cfg, audit, task_repo):
@@ -399,7 +418,10 @@ def build_world(cfg=None, now=None):
             r["maintainer"] = {"mode": mode, "suspended": None, "last_ts": None, "last_status": None}
         else:
             r["maintainer"]["mode"] = mode
+    passes = maint_pass_running(cfg, list(repos))
     for r in repos.values():
+        if r["maintainer"] is not None:
+            r["maintainer"]["pass_running"] = passes[r["repo"]]      # true, false, or null when the lock cannot be read
         r["recent"] = r["recent"][-RECENT_PER_REPO:]  # oldest first, newest last
 
     local_in = haiku_in = 0

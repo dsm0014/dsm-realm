@@ -99,6 +99,11 @@ const modes = {
     const run = () => { villagers = []; banners = []; R.paint(0); return { villagers: villagers.slice(), banners: banners.slice() }; };
     const w = fresh(fix('running')); R.setWorld(w); out.quiet = run();
     const ring = clone(w); ring.commands = { recent: [{ verb: 'maint-run', repo: ring.repos[0].repo, state: 'running' }] }; R.setWorld(ring); out.ringing = run();
+    const lockHeld = clone(w); lockHeld.repos[0].maintainer.pass_running = true; R.setWorld(lockHeld); out.lockHeld = run();      // a scheduled pass: the server's lock signal
+    const lockFree = clone(w); lockFree.repos.forEach((r) => { r.maintainer.pass_running = false; }); R.setWorld(lockFree); out.lockFree = run();
+    out.lockFreeTips = R.regions().map((r) => r.tip).filter((t) => t.startsWith('Town crier'));
+    const lockNull = clone(w); lockNull.repos.forEach((r) => { r.maintainer.pass_running = null; }); lockNull.commands = { recent: [] }; R.setWorld(lockNull); out.lockNull = run();
+    out.lockNullTips = R.regions().map((r) => r.tip).filter((t) => t.startsWith('Town crier'));
     const done = clone(ring); done.commands.recent[0].state = 'done'; R.setWorld(done); out.done = run();
     const other = clone(w); other.commands = { recent: [{ verb: 'run', repo: other.repos[0].repo, state: 'running' }] }; R.setWorld(other); out.otherVerb = run();
     out.statusColors = ['ok', 'failed', 'capped', 'skipped', null].map((s) => art.statusColor(s));
@@ -236,6 +241,11 @@ class MapPageTests(unittest.TestCase):
         o = run("crier", world="running")
         self.assertNotIn("bell", o["quiet"]["villagers"])
         self.assertEqual(o["ringing"]["villagers"].count("bell"), 1)               # one village has a pass running
+        self.assertEqual(o["lockHeld"]["villagers"].count("bell"), 1)                # the lock is held: rings with no command
+        self.assertNotIn("bell", o["lockFree"]["villagers"])
+        self.assertTrue(o["lockFreeTips"] and all("quiet, no maintainer pass" in t for t in o["lockFreeTips"]))
+        self.assertNotIn("bell", o["lockNull"]["villagers"])                        # unknown does not ring and does not claim idle
+        self.assertTrue(o["lockNullTips"] and all("unknown" in t and "quiet" not in t for t in o["lockNullTips"]))
         self.assertNotIn("bell", o["done"]["villagers"])
         self.assertNotIn("bell", o["otherVerb"]["villagers"])
         colour = dict(zip(["ok", "failed", "capped", "skipped", None], o["statusColors"]))

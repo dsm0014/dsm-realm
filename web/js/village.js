@@ -6,6 +6,7 @@ import { BoardLayout } from './board-layout.js';
 import { Metrics } from './metrics.js';
 import { art } from './art/core.js';
 import { PlanView } from './planview.js';
+import { Maint } from './maint.js';
 export const Village = (function () {
   'use strict';
 
@@ -58,6 +59,7 @@ export const Village = (function () {
       }
 
       // town crier with bell: maintainer mode on the banner, last status as its colour
+      var pass = Maint.of(rep), ringing = pass === true;
       art.drawBanner(c, L.banner.x, L.banner.y, L.banner.w, L.banner.h, mt.mode ? String(mt.mode) : '?',
         mt.last_status ? art.statusColor(mt.last_status) : art.COL.unknown, mt.last_status);
       if (isHalted) {
@@ -65,9 +67,9 @@ export const Village = (function () {
         T.reg(L.gateOpen.x - 10, L.gateOpen.y - 26, 20, 26, 'Open gate: the realm is halted, so no new work starts');
       }
       art.drawEmblem(c, L.emblem.x, L.emblem.y, mt.mode);
-      art.drawVillager(c, 'crier', L.crier.x, L.crier.y, rep.pass_running === true && animate ? at : 0, rep.pass_running === true && animate ? 'bell' : 'stand');   // rings only while a pass runs
-      T.reg(L.crier.x - 6, L.crier.y - 22, 14, 22, 'Town crier: ' + (rep.pass_running === true ? 'ringing, a maintainer pass is running now' : 'quiet, no maintainer pass is running'));
-      T.reg(L.banner.x, L.banner.y, L.banner.w, 62 - L.banner.y, maintainerTip(mt) + (rep.pass_running === true ? ' · a pass is running now, the crier rings' : ''));
+      art.drawVillager(c, 'crier', L.crier.x, L.crier.y, ringing && animate ? at : 0, ringing && animate ? 'bell' : 'stand');   // rings only while a pass runs
+      T.reg(L.crier.x - 6, L.crier.y - 22, 14, 22, 'Town crier: ' + (pass === true ? 'ringing, a maintainer pass is running now' : pass === false ? 'quiet, no maintainer pass is running' : 'maintainer pass state unknown'));
+      T.reg(L.banner.x, L.banner.y, L.banner.w, 62 - L.banner.y, maintainerTip(mt) + (pass === true ? ' · a pass is running now, the crier rings' : ''));
 
       // fields: one per chat step; state drives soil, crop and farmer
       if (run === undefined) {
