@@ -58,6 +58,26 @@ class VillageLayoutTests(unittest.TestCase):
             for g, k, x, y, w, h in rects(boxes(opts), atlas):
                 self.assertTrue(x >= -1 and y >= -1 and x + w <= 201 and y + h <= 151, "%s: %s/%s sticks out (%.0f,%.0f,%.0f,%.0f)" % (name, g, k, x, y, w, h))
 
+    def test_the_village_area_is_used_and_the_workers_stay_with_their_own_station(self):
+        """Spec 04: the area is used, not mostly empty (the sprites' boxes cover a share of the 200 x 150 village), and a farmer stays within
+        their own field's width and a cook within the gap to the next cauldron."""
+        atlas = json.loads(read(os.path.join(ROOT, "web", "assets", "atlas.json"), encoding="utf-8"))
+        floor = {"idle": 0.25, "running6": 0.38, "busy12": 0.5, "halted": 0.35}
+        for name, opts in SCENES.items():
+            rs = rects(boxes(opts), atlas)
+            cells = sum(1 for x in range(200) for y in range(150) if any(r[2] <= x < r[2] + r[4] and r[3] <= y < r[3] + r[5] for r in rs))
+            self.assertGreaterEqual(cells / 30000.0, floor.get(name, 0.3), "%s: only %.0f%% of the village is used" % (name, cells / 300.0))
+            by = {}
+            for g, k, x, y, w, h in rs:
+                by.setdefault(g, {})[k] = (x, y, w, h)
+            for g, parts in by.items():
+                if "farmer" in parts:
+                    f, m = parts["field"], parts["farmer"]
+                    self.assertTrue(m[0] >= f[0] - 1 and m[0] + m[2] <= f[0] + f[2] + 1 and m[1] + m[3] <= f[1] + f[3] + 1, "%s: farmer leaves %s" % (name, g))
+                if "cook" in parts:
+                    c, pot = parts["cook"], parts["cookpot"]
+                    self.assertLessEqual(c[0] + c[2], pot[0] + 34, "%s: the cook of %s reaches the next cauldron" % (name, g))
+
 
 if __name__ == "__main__":
     unittest.main()

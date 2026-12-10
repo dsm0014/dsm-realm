@@ -41,7 +41,7 @@ pseudo-repo `unassigned`.
   "repos": [{
     "repo": "dsm0014/dsm-shai",
     "allowed": true,
-    "maintainer": {"mode": "merge-and-run", "suspended": null, "last_ts": 1790000000, "last_status": "ok"},
+    "maintainer": {"mode": "merge-and-run", "suspended": null, "last_ts": 1790000000, "last_status": "ok", "pass_running": false},
     "running": {"task": "swarm-example", "run_id": "...", "started_ts": 1790000000, "dry_run": false,
                 "steps": [{"id": "s0", "title": "summarise a.md", "tag": "normal", "worker": "chat",
                            "state": "queued|running|passed", "deps": []}]},

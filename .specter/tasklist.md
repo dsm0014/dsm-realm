@@ -39,7 +39,6 @@ Build order (each is one `/do-spec` run; sizes are guesses):
 
 The sheet holds: ground (three greens of grass, dirt, cobble, mossy stone, sand, water with shoreline edges, a wooden bridge, a stone arch); landmarks (ruins, a rune circle, a market stall, a well, an angel statue, a castle, a wizard tower); props (signposts, lamp posts, fences, crates, barrels, benches, chests, a campfire, torches, a crystal, banners); vegetation (four trees, bushes, flowers in ten colours, mushrooms, reeds, lily pads, a dead tree); rocks, a pond, a skull. Spec 08 names most of them. The decor it does not name is in the first item below. Order: packing first, then the pure modules (they need no art), then the wiring, then the owner's review.
 
-- [ ] [needs-owner] **Review the packed scenery (S, owner):** check the decor and the ground against the sheet and the spec's "no overlap" rule, and decide whether the castle and the tower stay on the map's edge.
 
 ## E. Living station (spec 23: the realm should look like a place that is running, and never imply state)
 

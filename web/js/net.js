@@ -23,21 +23,29 @@ export const Net = (function () {
         .catch(function () { h.session(false, false); });
     }
 
+    // One poll while the stream is down: the badge says "polling" once a poll gets an answer, and stays "disconnected" while polls fail.
+    function pollOnce() {
+      return fetch('/api/world', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) { if (pollTimer !== null) h.setConn('polling'); h.setWorld(j); })
+        .catch(function () { if (pollTimer !== null) h.setConn('disconnected'); });
+    }
+
     function startPolling() {
-      if (pollTimer === null) pollTimer = setInterval(fetchWorld, POLL_MS);
+      if (pollTimer === null) pollTimer = setInterval(pollOnce, POLL_MS);
     }
     function stopPolling() {
       if (pollTimer !== null) { clearInterval(pollTimer); pollTimer = null; }
     }
 
     function connectEvents() {
-      if (!window.EventSource) { h.setConn('polling'); startPolling(); return; }
+      if (!window.EventSource) { h.setConn('polling'); startPolling(); pollOnce(); return; }
       var es = new EventSource('/api/events');
       es.addEventListener('world', function (e) {
         try { h.setWorld(JSON.parse(e.data)); } catch (err) { /* ignore a malformed frame */ }
       });
       es.onopen = function () { stopPolling(); h.setConn('live'); };
-      es.onerror = function () { h.setConn('disconnected'); startPolling(); };
+      es.onerror = function () { h.setConn('disconnected'); startPolling(); };   // the browser retries the stream; onopen then stops the polling
     }
 
     return { fetchWorld: fetchWorld, fetchSession: fetchSession, connectEvents: connectEvents };

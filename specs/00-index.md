@@ -7,8 +7,8 @@ All feature specs for `dsm-realm`. Statuses: `TODO` | `IN PROGRESS` | `DONE` | `
 | 01 | [Architecture and Principles](./01-architecture-and-principles.md) | DONE |
 | 02 | [World Snapshot (read side)](./02-world-snapshot.md) | DONE |
 | 03 | [Command Path (write side)](./03-command-path.md) | DONE |
-| 04 | [Kingdom Map (layout, interaction, panels)](./04-kingdom-map.md) | IN PROGRESS |
-| 05 | [Visual Vocabulary (what each thing means)](./05-visual-vocabulary.md) | IN PROGRESS |
+| 04 | [Kingdom Map (layout, interaction, panels)](./04-kingdom-map.md) | DONE |
+| 05 | [Visual Vocabulary (what each thing means)](./05-visual-vocabulary.md) | DONE |
 | 06 | [Sprite Atlas Pipeline](./06-sprite-atlas-pipeline.md) | DONE |
 | 07 | [Sprite Integration (the rest of the picture)](./07-sprite-integration.md) | DONE |
 | 08 | [Scenery and Ground](./08-scenery-and-ground.md) | DONE |
