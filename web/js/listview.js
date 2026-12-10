@@ -12,6 +12,7 @@ export const ListView = (function () {
   function halted(g) { return g.paused === true || (Array.isArray(g.kill_switches) && g.kill_switches.length > 0); }
 
   function stateWord(rep) {
+    if (rep.kind === 'unassigned') return 'not a repository (runs not tied to one)';
     if (rep.allowed === false) return 'closed (refused)';
     if (rep.running === undefined) return 'unknown';
     return rep.running === null ? 'idle' : 'running';
@@ -36,6 +37,7 @@ export const ListView = (function () {
   }
 
   function maintainer(rep) {
+    if (rep.kind === 'unassigned') return 'not applicable';
     var m = rep.maintainer || {};
     return 'mode ' + txt(m.mode) + ' · ' + (m.suspended === true ? 'suspended' : m.suspended === false ? 'running' : 'suspended or running unknown') +
       ' · last pass ' + txt(m.last_status) + ' at ' + when(m.last_ts);
@@ -49,7 +51,7 @@ export const ListView = (function () {
   function villages(w) {
     return repoList(w).map(function (rep) {
       var run = rep.running;
-      return { repo: rep.repo, state: stateWord(rep), task: run === undefined ? 'unknown' : run === null ? 'none' : txt(run.task),
+      return { repo: rep.repo, label: rep.kind === 'unassigned' ? 'Runs with no repository' : rep.repo, state: stateWord(rep), task: run === undefined ? 'unknown' : run === null ? 'none' : txt(run.task),
                steps: stepSummary(rep), last: lastRun(rep), maintainer: maintainer(rep) };
     });
   }
@@ -79,11 +81,11 @@ export const ListView = (function () {
   // One sentence for the canvas label.
   function sentence(w) {
     if (!w) return 'Map of the kingdom: waiting for the realm.';
-    var v = villages(w), n = {};
+    var all = villages(w), v = all.filter(function (x) { return x.label === x.repo; }), n = {};
     v.forEach(function (x) { var k = x.state.split(' ')[0]; n[k] = (n[k] || 0) + 1; });
     var parts = ['running', 'idle', 'closed', 'unknown'].filter(function (k) { return n[k]; }).map(function (k) { return n[k] + ' ' + k; });
     var g = globalOf(w), st = stations(w);
-    return 'Map of the kingdom: ' + v.length + ' villages' + (parts.length ? ' (' + parts.join(', ') + ')' : '') + '. Realm ' + st[0].value +
+    return 'Map of the kingdom: ' + v.length + ' villages' + (parts.length ? ' (' + parts.join(', ') + ')' : '') + (all.length > v.length ? ', and runs not tied to a repository (List view only)' : '') + '. Realm ' + st[0].value +
       '. Haiku calls: ' + st[5].value + '. Use the village list or the List view for keyboard access.' +
       (st[7].value === 'none' ? '' : ' Hand-off in the last 2 minutes: ' + st[7].value + '.');
   }

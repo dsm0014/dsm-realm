@@ -104,7 +104,7 @@ import './art/living.js';
       art.text(ctx, 'Waiting for the realm...', MAP_W / 2, MAP_H / 2, 22, art.COL.muted, 'center');
       return;
     }
-    var g = glob(), list = repos(), lay = layoutMap(list), isHalt = halted(g), animate = !isHalt;    
+    var g = glob(), list = World.mapRepos(state), lay = layoutMap(list), isHalt = halted(g), animate = !isHalt;    
     var live = reduced ? [] : fx.active(t);          // event effects (spec 09)
     animating = !reduced && !still && (live.length > 0 || animate && list.some(function (r) { return r.running && typeof r.running === 'object'; }));
     var root = makeT(0, 0, 1, null);

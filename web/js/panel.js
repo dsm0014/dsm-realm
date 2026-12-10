@@ -13,6 +13,7 @@ export const Panel = (function () {
   function build(body, rep, env) {
     var run = rep.running, mt = rep.maintainer || {}, h = env.haiku || {}, tasks = Array.isArray(rep.tasks) ? rep.tasks : [];
     var left = env.left;
+    if (rep.kind === 'unassigned') return unassigned(body, rep);
     body.appendChild(el('h2', { text: rep.repo }));
     body.appendChild(el('p', { className: 'meta', text:
       'Allowed: ' + (rep.allowed === true ? 'yes' : rep.allowed === false ? 'no (refused)' : 'unknown') +
@@ -97,6 +98,20 @@ export const Panel = (function () {
     body.appendChild(tasks.length
       ? el('ul', null, tasks.map(function (t) { return el('li', { text: txt(t.name) + ' (' + txt(t.kind) + ')' }); }))
       : el('p', { className: 'muted', text: 'None listed.' }));
+  }
+
+  // Runs whose task maps to no repository (kind "unassigned"): a list of runs only. It is not a repository, so there is no allowlist
+  // state, maintainer, task picker or command button, and no village on the map.
+  function unassigned(body, rep) {
+    body.appendChild(el('h2', { text: 'Runs with no repository' }));
+    body.appendChild(el('p', { className: 'meta', text: 'These runs are not tied to a repository, so there is no allowlist state, maintainer or command for them.' }));
+    var run = rep.running;
+    if (run && typeof run === 'object') body.appendChild(el('p', { text: 'Running: ' + txt(run.task) + ' · run ' + txt(run.run_id) + ' · started ' + when(run.started_ts) }));
+    body.appendChild(el('h3', { text: 'Recent runs' }));
+    var recent = rep.recent;
+    if (!Array.isArray(recent)) body.appendChild(el('p', { className: 'muted', text: 'Unknown.' }));
+    else if (!recent.length) body.appendChild(el('p', { className: 'muted', text: 'No runs yet.' }));
+    else body.appendChild(recentTable(recent.slice(-10).reverse()));
   }
 
   // Past runs and the replay scrubber (spec 11). h: { runs: array | 'error' | undefined (loading), replay: { repo, detail, t } | null,

@@ -401,6 +401,8 @@ def build_world(cfg=None, now=None):
     def repo_obj(name):
         if name not in repos:
             repos[name] = {"repo": name, "allowed": name in allowed, "maintainer": None, "running": None, "last": None, "recent": [], "tasks": []}
+            if name == UNASSIGNED:     # not a repository: runs whose task maps to none. No allow state, no maintainer, no tasks (docs/contract.md)
+                repos[name].update({"kind": UNASSIGNED, "allowed": None})
         return repos[name]
 
     for name in sorted(allowed):

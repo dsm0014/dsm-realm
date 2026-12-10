@@ -47,7 +47,7 @@ export const Parts = (function () {
     function th(h) { return el('th', { scope: 'col', text: h }); }
     var rows = m.villages.map(function (v) {
       return el('tr', null, [
-        el('th', { scope: 'row' }, [el('button', { type: 'button', text: v.repo, 'aria-label': 'Select ' + v.repo, onclick: function () { onSelect(v.repo); } })]),
+        el('th', { scope: 'row' }, [el('button', { type: 'button', text: v.label || v.repo, 'aria-label': 'Select ' + (v.label || v.repo), onclick: function () { onSelect(v.repo); } })]),
         el('td', { text: v.state }), el('td', { text: v.task }), el('td', { text: v.steps }), el('td', { text: v.last }), el('td', { text: v.maintainer })
       ]);
     });
