@@ -436,7 +436,8 @@ import * as World from './world.js';
   /* ---------- start-up ---------- */
 
   function start() {
-    atlas.load('assets/atlas.png', 'assets/atlas.json').then(render);  // sprites; every draw falls back to the procedural art until it loads
+    atlas.load('assets/atlas.png', 'assets/atlas.json').then(render);
+    atlas.load('assets/scenery.png', 'assets/scenery.json').then(render);  // the scenery tileset (spec 08), its own atlas and palette  // sprites; every draw falls back to the procedural art until it loads
     canvas = $('map');
     ctx = canvas.getContext('2d');
     stage = $('stage');
@@ -474,6 +475,6 @@ import * as World from './world.js';
     render();
   }
 
-  window.__realm = { render: render, paint: paint, setWorld: setWorld, state: state, regions: function () { return regions; }, select: select };
+  window.__realm = { render: render, paint: paint, setWorld: setWorld, state: state, input: Input, regions: function () { return regions; }, select: select };   // input is read by tools/walk_check.py
   start();
 })();

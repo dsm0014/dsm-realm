@@ -66,6 +66,21 @@ atlas.load('x.png', 'x.json').then((a) => {
 '''
 
 
+LOADER2 = r'''
+const [WEB, mode] = process.argv.slice(-2);
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+Object.assign(globalThis, { Image: function () { const i = this; setTimeout(() => (mode === 'noscenery' && /scenery/.test(i.src) ? i.onerror() : i.onload()), 0); },
+  fetch: async (u) => (/scenery/.test(u) ? (mode === 'noscenery' ? { ok: false, status: 404 } : { ok: true, json: async () => ({ tree: { x: 0, y: 0, w: 6, h: 6, frames: 1 } }) })
+                                         : { ok: true, json: async () => ({ a: { x: 0, y: 0, w: 4, h: 8, frames: 2 } }) }) });
+const drawn = [];(async () => {
+const atlas = (await imp('atlas.js')).atlas;
+const ctx = { save() {}, restore() {}, drawImage(...a) { drawn.push(a[0].src); } };
+await Promise.all([atlas.load('atlas.png', 'atlas.json'), atlas.load('scenery.png', 'scenery.json')]);
+console.log(JSON.stringify({ ready: atlas.ready, a: atlas.has('a'), tree: atlas.has('tree'), drewA: atlas.draw(ctx, 'a', 0, 0, 0, 1), drewTree: atlas.draw(ctx, 'tree', 0, 0, 0, 1), drawn }));
+})();
+'''
+
+
 def run(script, *args):
     p = subprocess.run(["node", "-e", script, "--", WEB, *args], capture_output=True, text=True, timeout=60)
     if p.returncode != 0:
@@ -145,6 +160,16 @@ class AtlasLoader(unittest.TestCase):
         self.assertFalse(r["ready"])
         self.assertFalse(r["has"] or r["drew"] or r["fitted"])
         self.assertEqual(r["calls"], [])
+
+    def test_two_atlases_resolve_each_id_to_its_own_image(self):
+        r = run(LOADER2, "ok")
+        self.assertTrue(r["ready"] and r["a"] and r["tree"] and r["drewA"] and r["drewTree"])
+        self.assertEqual(r["drawn"], ["atlas.png", "scenery.png"])
+
+    def test_a_missing_scenery_atlas_leaves_the_sprites_working(self):
+        r = run(LOADER2, "noscenery")
+        self.assertTrue(r["ready"] and r["a"] and r["drewA"])
+        self.assertFalse(r["tree"] or r["drewTree"])
 
 
 if __name__ == "__main__":

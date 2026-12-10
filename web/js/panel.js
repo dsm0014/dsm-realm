@@ -17,7 +17,7 @@ export const Panel = (function () {
     body.appendChild(el('p', { className: 'meta', text:
       'Allowed: ' + (rep.allowed === true ? 'yes' : rep.allowed === false ? 'no (refused)' : 'unknown') +
       ' · maintainer mode: ' + txt(mt.mode) + ' · ' + (mt.suspended === true ? 'suspended' : mt.suspended === false ? 'running' : 'suspended or running: unknown') +
-      ' · last: ' + txt(mt.last_status) + ' at ' + when(mt.last_ts) }));
+      ' · last pass: ' + txt(mt.last_status) + ' at ' + when(mt.last_ts) }));
     body.appendChild(el('p', { className: 'muted', text: 'To suspend or resume the maintainer, run make maint-suspend or make maint-resume in dsm-shai.' }));
     body.appendChild(el('p', { className: 'meta', text:
       'Haiku today: ' + txt(h.used_today) + ' used of ' + txt(h.daily_cap) + ' · left: ' + (left === null ? 'unknown' : left) }));
