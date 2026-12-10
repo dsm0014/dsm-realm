@@ -1,6 +1,6 @@
 # Spec 12 — Maintainer Controls (suspend and resume)
 
-**Status:** IN PROGRESS (executor, contract and panel text done 2026-12-06; open: the source check is partial, no panel Node test, the List view (spec 14) and the dsm-shai copy PR; decided 2026-12-06: option C, read-only; today `maint-suspend` and `maint-resume` answer "not implemented", which this spec replaces with a clear refusal)
+**Status:** IN PROGRESS (executor, contract and panel text done 2026-12-06; open: the source check is partial, no panel Node test, and the List view (spec 14); the dsm-shai copy is merged (#264); decided 2026-12-06: option C, read-only; today `maint-suspend` and `maint-resume` answer "not implemented", which this spec replaces with a clear refusal)
 
 ## Purpose
 
@@ -22,6 +22,6 @@ Show the repo maintainer's state in the realm, and keep suspending and resuming 
 - [x] The executor answers `maint-suspend` and `maint-resume` with state `refused` and the message above, starts nothing and touches no cluster API (`tests/test_executor.py`, `test_maintainer_switches_are_always_refused_with_the_make_commands`).
 - [x] No code path in `realm/` or the executor patch calls the Kubernetes API or `kubectl` (`tools/check_repo.py` scans `realm/` for kubectl, `/apis/`, `/api/v1/namespaces`, `kubernetes.default`, `kubernetes.client`, `serviceaccount/token`; the dsm-shai patch was not scanned).
 - [ ] The panel and the List view show mode, last pass, last status and `suspended` or `running` or "unknown" in words, with the make commands, and no suspend or resume button (Node test of the panel render).
-- [ ] The executor change is re-copied into `integration/dsm-shai/deploy/hermes/jobs/realm/executor.py` (done, enforced by `test_dsm_shai_copy_matches_source`); a pull request in dsm-shai updates its own copy (spec 17; open).
+- [x] The executor change is re-copied into `integration/dsm-shai/deploy/hermes/jobs/realm/executor.py` (done, enforced by `test_dsm_shai_copy_matches_source`); dsm-shai #264 is merged; verified 2026-12-09 with `cmp` that dsm-shai origin/main `deploy/hermes/jobs/realm/executor.py` is byte-identical to `realm/executor.py` here.
 - [x] `docs/contract.md` lists the two verbs as always refused, and spec 03's table says the same.
 - [x] `REALM_ALLOW_CRON_SWITCH` is gone from `realm/executor.py` and the contract.

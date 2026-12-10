@@ -1,6 +1,6 @@
 # Spec 16 — Observability of the Realm Itself
 
-**Status:** IN PROGRESS (built and tested 2026-12-06: the header badge, the fog note, the snapshot age, `/api/metrics`, JSON log records and `?deep=1`; open: the panel and List view wording, and the scrape and mesh rule in dsm-shai)
+**Status:** IN PROGRESS (built and tested 2026-12-06: the header badge, the fog note, the snapshot age, `/api/metrics`, JSON log records and `?deep=1`; re-checked 2026-12-09: the panel and List view wording is done; still open: the scrape of the realm and the mesh rule that lets Prometheus call it. dsm-shai main has the realm-to-Prometheus allow rule (#278) but no ServiceMonitor or PodMonitor for the realm and no AuthorizationPolicy allowing Prometheus into `hermes` for realm port 8080)
 
 ## Purpose
 
