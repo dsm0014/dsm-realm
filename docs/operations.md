@@ -70,7 +70,7 @@ Five wrong tokens in a minute lock commands for a minute, even for the right tok
 ## Logs, metrics and health
 
 - **Logs:** the `realm` container (server) and the `realm-exec` container (executor, inside the Hermes pod) write to standard output; *dsm-shai* `make realm-logs` shows the last 100 lines of each. The server writes one JSON record per command and per rejected request (time, event, verb, repo, task, status, outcome, duration); never the token or the request body.
-- **Metrics:** `GET /api/metrics` (Prometheus text, no token, no repository names). Scraping it is a dsm-shai change that has not been made.
+- **Metrics:** `GET /api/metrics` (Prometheus text, no token, no repository names). Prometheus scrapes it through the ServiceMonitor realm in dsm-shai; the series up{job="realm"} is 1 while the scrape works.
 - **Health:** `GET /api/health` always answers `{"ok": true}`; `GET /api/health?deep=1` adds whether the spool is writable, the state directories are readable and the catalog is fresh. The field list is in [`docs/contract.md`](contract.md); the design is in [`specs/16-realm-observability.md`](../specs/16-realm-observability.md).
 - **On the page:** an "executor offline" badge and a note saying what is fogged and why.
 

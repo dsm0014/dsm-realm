@@ -10,7 +10,6 @@ All 23 specs are DONE and realm 0.2.1 runs in the cluster, deployed by Flux from
 
 `docs/operations.md` (about 6 KB) gets four small edits, one per task, in this order.
 
-- [ ] [swarm] **Metrics are scraped (XS, after Release section):** edit `docs/operations.md`: in the bullet that starts "**Metrics:**", replace the sentence "Scraping it is a dsm-shai change that has not been made." with "Prometheus scrapes it through the ServiceMonitor realm in dsm-shai; the series up{job="realm"} is 1 while the scrape works." Change nothing else.
 - [ ] [swarm] **River legend (XS, after Metrics are scraped):** edit `docs/operations.md`: in the section "## Logs, metrics and health", add one bullet after the bullet that starts "**On the page:**": "- **The river:** GPU memory. Water fills the bed by VRAM used over total, and the caption reads, for example, GPU memory 70% (11469 of 16384 MB). When Prometheus or the GPU exporter cannot be read, the river is fogged and the caption reads GPU memory: unknown." Change nothing else.
 
 The README and the development guide:
