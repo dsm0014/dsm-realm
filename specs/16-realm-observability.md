@@ -1,6 +1,6 @@
 # Spec 16 — Observability of the Realm Itself
 
-**Status:** IN PROGRESS (built and tested 2026-12-06: the header badge, the fog note, the snapshot age, `/api/metrics`, JSON log records and `?deep=1`; re-checked 2026-12-09: the panel and List view wording is done; still open: the scrape of the realm and the mesh rule that lets Prometheus call it. dsm-shai main has the realm-to-Prometheus allow rule (#278) but no ServiceMonitor or PodMonitor for the realm and no AuthorizationPolicy allowing Prometheus into `hermes` for realm port 8080)
+**Status:** DONE (built and tested 2026-12-06: the header badge, the fog note, the snapshot age, `/api/metrics`, JSON log records and `?deep=1`; re-checked 2026-12-09: the panel and List view wording is done; verified live 2026-12-10: Prometheus in the cluster scrapes the realm through the ServiceMonitor `realm` that Flux owns from dsm-shai `deploy/realm`, with `up{job="realm"} == 1` and the `realm_*` series present, so the scrape and the mesh rule are in place)
 
 ## Purpose
 
@@ -28,3 +28,4 @@ The realm shows the swarm's health; it must also show its own, and say plainly w
 - [x] `GET /api/metrics` serves the listed series with no repository names and no token (`test_metrics_text_has_the_series_and_no_repository_names_or_token`, `test_metrics_and_deep_health_routes`; unknown verbs are counted under `verb="other"`, never as a label).
 - [x] Command and error log lines carry the listed fields and never the token or body (JSON records on standard output: `ts`, `event`, `verb`, `repo`, `task`, `status`, `outcome`, `duration_ms`; `test_command_log_record_...` and `test_rejected_posts_are_logged_as_error_records_without_the_body`; static-file access logs are off).
 - [x] `?deep=1` reports the spool, state directories and catalog freshness without changing the plain route (`test_deep_health_reports_each_check_and_catalog_freshness`, `test_metrics_and_deep_health_routes`; the spool check writes and removes a probe file, since the server mounts the spool read-write).
+- [x] Prometheus scrapes the realm in the cluster (2026-12-10, through a port-forward to `kube-prometheus-stack-prometheus`): `up{job="realm"}` is 1, and `realm_up` (1), `realm_executor_alive` (1), `realm_world_build_seconds`, `realm_sse_clients`, `realm_source_errors` and `realm_commands_total` all exist. The ServiceMonitor `realm` and the AuthorizationPolicy `realm-metrics-from-prometheus` are rendered by dsm-shai `deploy/realm` and applied by Flux (the ServiceMonitor carries the `kustomize.toolkit.fluxcd.io/name: realm` label).
