@@ -19,7 +19,7 @@ console.log(JSON.stringify(out));
 })().catch((e) => { console.error(e); process.exit(1); });
 '''
 
-NAMES = ["idle", "running", "halted", "kill-switch", "executor-offline", "unknown", "many", "fleet", "failures", "long-names"]
+NAMES = ["idle", "running", "halted", "kill-switch", "executor-offline", "unknown", "many", "fleet", "failures", "long-names", "living"]
 
 
 @unittest.skipUnless(shutil.which("node"), "node is not installed")

@@ -22,6 +22,65 @@ document.getElementById('f').onload = function () { setTimeout(function () {
   function flush() { g.getImageData(0, 0, 1, 1); }                // canvas drawing is buffered: reading a pixel forces the work to finish
   for (var i = 0; i < 20; i++) { r.paint(0); flush(); }          // warm up (the bitmaps are built on the first draws)
   for (i = 0; i < %(runs)d; i++) { var t0 = performance.now(); r.paint(i * 16); flush(); t.push(performance.now() - t0); }
+  var mode = '%(mode)s';
+  function post(extra, n) { fetch('/_result', { method: 'POST', body: JSON.stringify({ times: [0], frames: n, extra: extra }) }); }
+  if (mode === 'hidden') {                                       // a hidden tab (headless Chrome cannot hide one: the page's document is told it is hidden)
+    var d = w.document, hid = false, hn = 0, raf2 = w.requestAnimationFrame, fills = 0, fr = w.CanvasRenderingContext2D.prototype.fillRect;
+    Object.defineProperty(d, 'hidden', { configurable: true, get: function () { return hid; } });
+    w.requestAnimationFrame = function (f) { hn++; return raf2.call(w, f); };
+    var frames0 = hn;
+    setTimeout(function () {
+      var visibleFrames = hn - frames0;
+      hid = true; d.dispatchEvent(new w.Event('visibilitychange'));
+      var n0 = hn;
+      setTimeout(function () {                                   // %(secs)d seconds hidden
+        var hiddenFrames = hn - n0;
+        w.CanvasRenderingContext2D.prototype.fillRect = function () { fills++; return fr.apply(this, arguments); };
+        hid = false; d.dispatchEvent(new w.Event('visibilitychange'));
+        var redrawNow = fills;                                   // drawn synchronously on return
+        setTimeout(function () { post({ visibleFrames: visibleFrames, hiddenFrames: hiddenFrames, redrawNow: redrawNow, afterFrames: hn - n0 - hiddenFrames }, hiddenFrames); }, 1000);
+      }, %(secs)d * 1000);
+    }, 1000);
+    return;
+  }
+  if (mode === 'toggle') {                                       // effects and frames after a change, before and after the Motion toggle
+    var step = function (id) { var wd = JSON.parse(JSON.stringify(r.state.world)); wd.repos[0].running.steps.forEach(function (s) { if (s.id === id) s.state = 'passed'; }); wd.ts += 1; r.setWorld(wd); };
+    step('s2'); var ea = r.effects();
+    var btn = w.document.getElementById('btn-motion'), pressed0 = btn.getAttribute('aria-pressed');
+    btn.click();
+    var pressed1 = btn.getAttribute('aria-pressed');
+    step('s4'); var eb = r.effects(), tn = 0, raf3 = w.requestAnimationFrame;
+    w.requestAnimationFrame = function (f) { tn++; return raf3.call(w, f); };
+    setTimeout(function () { post({ before: ea, after: eb, pressed0: pressed0, pressed1: pressed1, framesAfter: tn }, tn); }, 2000);
+    return;
+  }
+  if (mode === 'ambient') {                                      // idle scenario with its clock running: state pictures equal the still picture, the rest changes
+    var cv = w.document.getElementById('map'), g2 = cv.getContext('2d'), k = cv.width / 1000;
+    r.paint(0);
+    var regs = r.regions(), still = g2.getImageData(0, 0, cv.width, cv.height), rs0 = JSON.stringify(regs);
+    var vill = regs.filter(function (q) { return q.w > 0 && /allowed|refused/.test(q.tip) && /idle|running|unknown/.test(q.tip); });
+    var mask = new Uint8Array(cv.width * cv.height);
+    function mark(q, v) { for (var y = Math.max(0, Math.floor(q.y * k)); y < Math.min(cv.height, Math.ceil((q.y + q.h) * k)); y++) for (var x = Math.max(0, Math.floor(q.x * k)); x < Math.min(cv.width, Math.ceil((q.x + q.w) * k)); x++) mask[y * cv.width + x] = v; }
+    regs.forEach(function (q) { if (vill.indexOf(q) < 0 && !/rest at the tavern/.test(q.tip)) mark(q, 1); });
+    vill.forEach(function (q) { var s = q.w / 200; mark({ x: q.x + 150 * s, y: q.y + 36 * s, w: 44 * s, h: 28 * s }, 0); });   // the idle crier is a pose, not a status
+    var stateCells = 0; mask.forEach(function (v) { stateCells += v; });
+    var diffState = 0, diffAll = 0, changes = 0, prev = null, regionsSame = true;
+    for (var t = 1000; t <= 4000; t += 125) {
+      r.paint(t);
+      var im = g2.getImageData(0, 0, cv.width, cv.height), sig = 0, i;
+      for (i = 0; i < im.data.length; i += 4) {
+        var same = im.data[i] === still.data[i] && im.data[i + 1] === still.data[i + 1] && im.data[i + 2] === still.data[i + 2];
+        if (!same) { diffAll++; if (mask[i / 4]) diffState++; }
+      }
+      var cur = 0;
+      for (i = 0; i < im.data.length; i += 4) cur = (cur * 31 + im.data[i] + 7 * im.data[i + 1] + 13 * im.data[i + 2]) | 0;   // a checksum of the whole picture
+      if (prev !== null && cur !== prev) changes++;
+      prev = cur;
+      if (JSON.stringify(r.regions()) !== rs0) regionsSame = false;
+    }
+    post({ stateCells: stateCells, diffState: diffState, diffAll: diffAll, changes: changes, regionsSame: regionsSame, villages: vill.length }, 0);
+    return;
+  }
   if (%(frames)d) {                                              // count animation frames requested over %(secs)d seconds
     var n = 0, raf = w.requestAnimationFrame;
     w.requestAnimationFrame = function (f) { n++; return raf.call(w, f); };
@@ -39,9 +98,25 @@ def stats(times):
     return t[len(t) // 2], t[min(len(t) - 1, int(len(t) * 0.95))]
 
 
+def check_mode(mode, name, x, secs):
+    """The motion checks (specs 09, 20, 23). Prints the measurements and returns 1 when one is wrong."""
+    if mode == "hidden":                       # the tab is hidden for `secs` seconds, then comes back
+        ok = x.get("visibleFrames", 0) > 5 and x.get("hiddenFrames", 1) == 0 and x.get("redrawNow", 0) > 0 and x.get("afterFrames", 0) >= 0
+    elif mode == "toggle":                     # run with and without --reduced-motion: the toggle flips what a change does
+        reduced = bool(x.get("pressed0") == "false")
+        ok = (x.get("before", 0) == 0 and x.get("after", 0) > 0 and x.get("framesAfter", 0) > 5) if reduced else \
+             (x.get("before", 0) > 0 and x.get("after", 99) <= x.get("before", 0) and x.get("framesAfter", 99) <= 3)   # no new effect after the toggle
+        ok = ok and x.get("pressed0") != x.get("pressed1")
+    else:                                      # ambient
+        ok = x.get("stateCells", 0) > 1000 and x.get("diffState", 1) == 0 and x.get("diffAll", 0) > 0 and x.get("changes", 0) >= 2 and x.get("regionsSame") is True
+    print("%s %s: %s: %s" % (mode, name, json.dumps(x, sort_keys=True), "ok" if ok else "WRONG"))
+    return 0 if ok else 1
+
+
 def main(argv):
     opts = {argv[i]: argv[i + 1] for i in range(len(argv) - 1) if argv[i].startswith("--")}
-    scenarios = opts.get("--scenarios", "many,running").split(",")
+    mode = opts.get("--mode", "")
+    scenarios = opts.get("--scenarios", {"hidden": "sample", "toggle": "sample", "ambient": "idle-live"}.get(mode, "many,running")).split(",")
     runs, med_budget, p95_budget = int(opts.get("--runs", 300)), float(opts.get("--median", 8)), float(opts.get("--p95", 16))
     secs = max(1, int(opts.get("--seconds", 3)))
     chrome = S.find_chrome()
@@ -55,7 +130,8 @@ def main(argv):
             if self.path.startswith("/_bench?"):
                 q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
                 name = q["s"][0]
-                body = (WRAP % {"sc": "" if name == "sample" else "&scenario=" + urllib.parse.quote(name), "runs": runs, "frames": 1 if "--frames" in argv else 0, "secs": secs}).encode()
+                sc = "" if name == "sample" else "&scenario=idle&animate=1" if name == "idle-live" else "&scenario=" + urllib.parse.quote(name)
+                body = (WRAP % {"sc": sc, "runs": runs, "frames": 1 if "--frames" in argv else 0, "secs": secs, "mode": mode}).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
@@ -105,6 +181,9 @@ def main(argv):
             if "times" not in result:
                 print("%s: could not measure" % name)
                 bad += 1
+                continue
+            if mode:
+                bad += check_mode(mode, name, result.get("extra") or {}, secs)
                 continue
             if "frames" in result:                          # --frames: animation frames requested in 3 s (the animated sample moves; others must not)
                 want_still = name != "sample" or "--reduced-motion" in argv

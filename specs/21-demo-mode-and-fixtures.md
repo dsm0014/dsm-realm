@@ -26,6 +26,7 @@ Make the realm showable and testable without a cluster: a fake swarm for the ser
 | `fleet` | 50 repositories |
 | `failures` | failed, capped and skipped runs, a refused command |
 | `long-names` | very long repository and step names |
+| `living` | idle villages with a hand-off 30 seconds old (and one 10 minutes old, drawn as nothing) and a parcel for an open pull request (spec 23) |
 
 - Scenarios are deterministic: fixed timestamps, no random numbers, so two renders are identical. Time-dependent drawing uses the scenario's clock.
 - The server demo seeds the same worlds into its spool, so a scenario can be reproduced against the real server.

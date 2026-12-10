@@ -25,6 +25,11 @@ import { Net } from './net.js';
 import { Input } from './input.js';
 import { Heartbeat } from './heartbeat.js';
 import * as World from './world.js';
+import { CommandLog } from './commandlog.js';
+import { createLoop } from './loop.js';
+import { createMotion } from './motion.js';
+import { Living } from './living.js';
+import './art/living.js';
 
 (function () {
   'use strict';
@@ -52,8 +57,9 @@ import * as World from './world.js';
   var taskPick = {};      // repo -> task chosen in the panel (kept across re-renders)
   var regions = [];      // hit regions from the last paint, in paint order (later = on top)
   var lastSig = '', changedAt = null;
-  var rafId = null, animating = false;
-  var reduced = Input.reducedMotion(function (v) { reduced = v; schedule(); });   // the reduced-motion preference
+  var animating = false, loop;
+  var motion = createMotion(Input.reducedMotion(function (v) { motion.setPreference(v); }), function (v) { reduced = v; motionChanged(); });   // the preference, and the header "Motion" toggle over it (spec 09)
+  var reduced = motion.reduced();
   var canvas, ctx, stage, tipEl, dpr = 1, scale = 1, still = false;
 
   function $(id) { return document.getElementById(id); }
@@ -103,6 +109,7 @@ import * as World from './world.js';
 
     // roads first, so the villages sit on top of them
     safely(function () {                         // scenery must never hide the status picture
+      if (!reduced && !still && !isHalt) art.drawAmbient(ctx, t, MAP_W, MAP_H);   // ambient decoration: behind everything, no region, no label (spec 23)
       lay.ring.forEach(function (v) {
         art.road(ctx, v.cx, v.cy, mx, my);
         art.road(ctx, v.cx, v.cy, gx, my);
@@ -112,6 +119,11 @@ import * as World from './world.js';
         art.road(ctx, 500, lay.laneY, mx, my);
         art.road(ctx, 500, lay.laneY, gx, my);
       }
+      var nowS = still ? state.world.ts : Living.nowOf(state.world, changedAt, Date.now());   // a mark only for a hand-off in the last 2 minutes
+      Living.marks(Living.handoffs(state.world, nowS), lay.ring, { x: mx, y: my }).forEach(function (m) {
+        var p = Living.point(m, isHalt ? 0 : t);
+        art.drawLaneMark(ctx, p.x, p.y);
+      });
     });
 
     // river: water level is VRAM used / total; fogged when either is unknown
@@ -124,7 +136,7 @@ import * as World from './world.js';
 
     // mill (Ollama): millstones = local slot cap, lit while in use; the wheel turns only while in use
     var sl = g.local_slots || {}, inUse = num(sl.in_use), cap = num(sl.cap);
-    art.drawMill(ctx, MILL.x, MILL.y, { inUse: inUse, cap: cap, angle: animate && inUse > 0 ? t / 600 : 0 });
+    art.drawMill(ctx, MILL.x, MILL.y, { inUse: inUse, cap: cap, angle: animate ? art.wheelAngle(t, inUse) : 0 });
     root.reg(MILL.x, MILL.y, MILL.w, MILL.h + 16, 'Mill (local model): ' +
       (inUse === null || cap === null ? 'slots unknown' : inUse + ' of ' + cap + ' millstones in use'), null, true);
 
@@ -189,15 +201,12 @@ import * as World from './world.js';
     paint(still ? 0 : performance.now());
   }
 
-  // Animation loop: runs only while the tab is visible.
-  function frame(t) {
-    rafId = null;
-    if (document.hidden) return;
-    paint(still ? 0 : t);
-    if (animating) schedule();
-  }
-  function schedule() {
-    if (rafId === null && !document.hidden) rafId = requestAnimationFrame(frame);
+  // Frame loop and 8 fps ambient clock (loop.js); idle when hidden, reduced, still or halted.
+  function schedule() { loop.schedule(); }
+  function motionChanged() {
+    var b = $('btn-motion');
+    if (b) { b.setAttribute('aria-pressed', reduced ? 'false' : 'true'); b.textContent = reduced ? 'Motion: off' : 'Motion: on'; }
+    if (loop) render();                               // draw still frames, or start moving again
   }
 
   /* ---------- commands ---------- */
@@ -335,20 +344,7 @@ import * as World from './world.js';
     if (focusId) { var f = $(focusId); if (f && !f.disabled) f.focus(); }
   }
 
-  function renderLog() {
-    var ol = $('log');
-    ol.textContent = '';
-    var list = state.world && state.world.commands && Array.isArray(state.world.commands.recent) ? state.world.commands.recent : null;
-    if (!list) { ol.appendChild(el('li', { text: 'Command log unknown.' })); return; }
-    if (!list.length) { ol.appendChild(el('li', { text: 'No commands yet.' })); return; }
-    list.slice(-8).forEach(function (c) {
-      c = c && typeof c === 'object' ? c : {};
-      ol.appendChild(el('li', {
-        className: 'st-' + txt(c.state),
-        text: txt(c.state) + ' · ' + txt(c.verb) + ' ' + txt(c.repo) + (c.task ? ' · ' + c.task : '') + (c.message ? ' — ' + c.message : '')
-      }));
-    });
-  }
+  function renderLog() { CommandLog.render($('log'), state.world); }
 
   // Full repaint of the chrome, panel, roster and log, then one canvas paint.
   // Map or List view; also the canvas's text label and the page title, which follow the snapshot.
@@ -438,7 +434,7 @@ import * as World from './world.js';
 
   function start() {
     atlas.load('assets/atlas.png', 'assets/atlas.json').then(render);
-    atlas.load('assets/scenery.png', 'assets/scenery.json').then(render);  // the scenery tileset (spec 08), its own atlas and palette  // sprites; every draw falls back to the procedural art until it loads
+    atlas.load('assets/scenery.png', 'assets/scenery.json').then(render);  // scenery atlas (spec 08); draws fall back to procedural art until loaded
     canvas = $('map');
     ctx = canvas.getContext('2d');
     stage = $('stage');
@@ -448,7 +444,13 @@ import * as World from './world.js';
       { escape: function () { state.selected = null; render(); }, announce: say });
     window.addEventListener('resize', resize);
     if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(stage);
-    document.addEventListener('visibilitychange', schedule);
+    loop = createLoop({ doc: document, raf: function (f) { return window.requestAnimationFrame(f); }, caf: function (i) { window.cancelAnimationFrame(i); },
+      every: function (f, ms) { return setInterval(f, ms); }, clear: function (i) { clearInterval(i); }, paint: paint,
+      redraw: function () { paint(still ? 0 : performance.now()); if (animating) loop.schedule(); },
+      reduced: function () { return reduced; }, still: function () { return still; }, halted: function () { return halted(glob()); }, animating: function () { return animating; } });
+    loop.start();
+    $('btn-motion').addEventListener('click', function () { motion.toggle(); });
+    motionChanged();
 
     $('auth').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -471,11 +473,10 @@ import * as World from './world.js';
       net.connectEvents();
     }
     Heartbeat.start(document.getElementById('heartbeat'), function () { return changedAt; }, null, function () { return still; });
-    setInterval(function () { if (!reduced && !still && !document.hidden) schedule(); }, 125);
     resize();
     render();
   }
 
-  window.__realm = { render: render, paint: paint, setWorld: setWorld, state: state, input: Input };   // read by tools/walk_check.py
+  window.__realm = { render: render, paint: paint, setWorld: setWorld, state: state, regions: function () { return regions; }, effects: function () { return fx.active(performance.now()).length; }, motion: motion, input: Input };
   start();
 })();

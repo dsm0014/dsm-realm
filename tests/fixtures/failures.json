@@ -25,6 +25,7 @@
    "cap": 2,
    "in_use": 1
   },
+  "handoffs": [],
   "kill_switches": [],
   "local_slots": {
    "cap": 2,
@@ -44,6 +45,7 @@
     "mode": "merge-and-run",
     "suspended": null
    },
+   "pr": null,
    "recent": [
     {
      "chat_calls": 3,
@@ -189,6 +191,7 @@
     "mode": "observe",
     "suspended": true
    },
+   "pr": null,
    "recent": [
     {
      "chat_calls": 0,
@@ -232,6 +235,7 @@
     "mode": "observe",
     "suspended": null
    },
+   "pr": null,
    "recent": null,
    "repo": "demo/locked",
    "running": null,

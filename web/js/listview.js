@@ -1,6 +1,7 @@
 /* listview.js - the realm as text (spec 14): one row per village, one row per shared station, a one-sentence summary and the
  * page title. Pure: a snapshot in, strings out; every missing value is spelled "unknown".  */
 import { Fmt } from './format.js';
+import { Living } from './living.js';
 export const ListView = (function () {
   'use strict';
 
@@ -53,6 +54,11 @@ export const ListView = (function () {
     });
   }
 
+  function handoffText(w) {
+    var l = Living.handoffs(w, num(w && w.ts) === null ? 0 : w.ts);
+    return l.length ? l.map(function (h) { return h.from + ' to ' + h.to; }).join('; ') : 'none';
+  }
+
   function stations(w) {
     var g = globalOf(w), h = g.haiku || {}, gpu = g.gpu || {}, ex = g.executor;
     var used = num(h.used_today), cap = num(h.daily_cap), vu = num(gpu.vram_used_mb), vt = num(gpu.vram_total_mb);
@@ -63,7 +69,8 @@ export const ListView = (function () {
       ['Mill (local model slots)', slots(g.local_slots)],
       ['Haiku slots', slots(g.haiku_slots)],
       ['Granary (Haiku calls today)', used === null || cap === null ? 'unknown' : used + ' used of ' + cap + ', ' + Math.max(0, cap - used) + ' left'],
-      ['River (GPU memory)', vu === null || vt === null ? 'unknown' : vu + ' of ' + vt + ' MB used']
+      ['River (GPU memory)', vu === null || vt === null ? 'unknown' : vu + ' of ' + vt + ' MB used'],
+      ['Hand-offs (last 2 minutes)', handoffText(w)]
     ].map(function (p) { return { label: p[0], value: p[1] }; });
   }
 
@@ -77,7 +84,8 @@ export const ListView = (function () {
     var parts = ['running', 'idle', 'closed', 'unknown'].filter(function (k) { return n[k]; }).map(function (k) { return n[k] + ' ' + k; });
     var g = globalOf(w), st = stations(w);
     return 'Map of the kingdom: ' + v.length + ' villages' + (parts.length ? ' (' + parts.join(', ') + ')' : '') + '. Realm ' + st[0].value +
-      '. Haiku calls: ' + st[5].value + '. Use the village list or the List view for keyboard access.';
+      '. Haiku calls: ' + st[5].value + '. Use the village list or the List view for keyboard access.' +
+      (st[7].value === 'none' ? '' : ' Hand-off in the last 2 minutes: ' + st[7].value + '.');
   }
 
   function title(w) {

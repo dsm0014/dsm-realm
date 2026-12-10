@@ -28,6 +28,9 @@ export const Announce = (function () {
         out.push(short(name) + ': run finished, status ' + (last && last.status ? last.status : 'unknown'));
       }
     });
+    var seen = {};
+    ((glob(prev).handoffs) || []).forEach(function (h) { seen[JSON.stringify(h)] = true; });
+    ((glob(next).handoffs) || []).forEach(function (h) { if (h && !seen[JSON.stringify(h)]) out.push('Hand-off from ' + short(h.from) + ' to ' + short(h.to)); });
     if (!halted(prev) && halted(next)) {
       var g = glob(next), why = (g.paused === true ? ['paused'] : []).concat(Array.isArray(g.kill_switches) ? g.kill_switches : []);
       out.push('Realm halted: ' + why.join(', '));

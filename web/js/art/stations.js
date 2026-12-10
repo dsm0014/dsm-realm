@@ -184,6 +184,9 @@ function drawBoard(c, x, y, w, h, o) {
   });
 }
 
+// The mill wheel's angle (radians) at clock t: it turns only while a local slot is in use; t = 0 is the still wheel.
+function wheelAngle(t, inUse) { return t && inUse > 0 ? t / 600 : 0; }
+
 // Mill on the river. o: inUse, cap (numbers or null), angle (wheel rotation).
 // One millstone per cap slot (max 4), lit when in use. Unknown values are covered.
 function drawMill(c, x, y, o) {
@@ -287,5 +290,6 @@ art.drawCookpot = drawCookpot;
 art.drawPond = drawPond;
 art.drawBoard = drawBoard;
 art.drawMill = drawMill;
+art.wheelAngle = wheelAngle;
 art.drawGranary = drawGranary;
 export { drawField, drawCookpot, drawPond, drawBoard, drawMill, drawGranary };

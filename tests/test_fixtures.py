@@ -9,7 +9,7 @@ import export_fixtures
 from tests.test_contract import documented, paths
 
 FIX = os.path.join(ROOT, "tests", "fixtures")
-NAMES = ["idle", "running", "halted", "kill-switch", "executor-offline", "unknown", "many", "fleet", "failures", "long-names"]
+NAMES = ["idle", "running", "halted", "kill-switch", "executor-offline", "unknown", "many", "fleet", "failures", "long-names", "living"]
 
 
 @unittest.skipUnless(shutil.which("node"), "node is not installed")
