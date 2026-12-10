@@ -1,5 +1,5 @@
 /* Heartbeat (spec 23): time since the last change, as header text. */
-var Heartbeat = (function () {
+export const Heartbeat = (function () {
   function ago(ms) {
     var s = Math.max(0, Math.floor((ms || 0) / 1000));
     if (s < 60) return s + ' s';
@@ -20,4 +20,3 @@ var Heartbeat = (function () {
   }
   return { ago: ago, start: start };
 })();
-globalThis.Heartbeat = Heartbeat;

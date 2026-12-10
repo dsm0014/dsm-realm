@@ -12,7 +12,7 @@ Keep the realm light: it is a monitoring page that stays open all day on a lapto
 
 | What | Budget |
 |---|---|
-| Page weight (HTML, CSS, JS) uncompressed | at most 200 KB |
+| Page weight (HTML, CSS, JS) uncompressed | at most 200 KB (unchanged by spec 19's conversion to ES modules: 150746 bytes before, 150469 after, so the budget was not raised) |
 | `web/assets/` (atlas and index) | at most 1 MB (spec 06) |
 | Decoded atlas in memory | at most 24 MB (2048 x 1536 x 4 bytes is 12 MB) |
 | Draw time of one frame, 8 villages, running, on the owner's machine (Chrome on the Windows PC, run from WSL) | at most 8 ms (median), 16 ms (95th percentile) |

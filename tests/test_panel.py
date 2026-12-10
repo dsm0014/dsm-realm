@@ -6,8 +6,9 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r"""
-const fs = require('fs'), vm = require('vm');
 const WEB = process.argv[process.argv.length - 1];
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+(async () => {
 class Node_ {
   constructor(tag) { this.tag = tag; this.attrs = {}; this.children = []; this.handlers = {}; this.className = ''; this._text = ''; this.disabled = false; this.selected = false; this.value = ''; }
   setAttribute(k, v) { this.attrs[k] = v; if (k === 'value') this.value = v; if (k === 'id') this.id = v; }
@@ -15,10 +16,8 @@ class Node_ {
   appendChild(c) { this.children.push(c); if (this.tag === 'select' && c.selected) this.value = c.value; return c; }
   set textContent(v) { this._text = String(v); } get textContent() { return this._text + this.children.map(c => c.textContent || '').join(''); }
 }
-const box = { String, Array, Object, Number, Date, isFinite, document: { createElement: (t) => new Node_(t), createTextNode: (t) => ({ textContent: String(t) }) } };
-vm.createContext(box);
-for (const f of ['format.js', 'replay.js', 'parts.js', 'panel.js']) vm.runInContext(fs.readFileSync(WEB + '/' + f, 'utf8'), box);
-const P = vm.runInContext('Panel', box);
+globalThis.document = { createElement: (t) => new Node_(t), createTextNode: (t) => ({ textContent: String(t) }) };
+const P = (await imp('panel.js')).Panel;
 function all(n, out = []) { out.push(n); (n.children || []).forEach(c => all(c, out)); return out; }
 function build(rep, env) { const body = new Node_('div'); P.build(body, rep, Object.assign({ haiku: { used_today: 137, daily_cap: 200 }, left: 63, taskPick: {}, block: '', busy: false, send: () => {}, notice: '' }, env)); return body; }
 const find = (body, id) => all(body).find(n => n.id === id);
@@ -82,6 +81,7 @@ find(body, 'btn-close-replay').handlers.click(); out.closed = hcalls.slice(-1);
 body = build(rep, { history: hist({ replay: { repo: 'other/repo', detail, t: 250 } }) });   // a replay of another village does not show here
 out.otherRepo = !find(body, 'scrub');
 console.log(JSON.stringify(out));
+})().catch((e) => { console.error(e); process.exit(1); });
 """
 
 

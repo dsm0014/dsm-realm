@@ -1,12 +1,16 @@
-/* scenery.js - ground, grass, roads, river and village props for dsm-realm. Loaded after art.js; adds its functions to `art`.
+/* terrain.js - ground, grass, roads, river and village props for dsm-realm; adds its functions to `art`.
  * Everything here is procedural and deterministic (seeded), so nothing shimmers between frames.
  */
+import { art } from './core.js';
+import { atlas } from '../atlas.js';
+import { Metrics } from '../metrics.js';
+
 (function (art) {
   'use strict';
 
   var TAU = Math.PI * 2;
   var COL = art.COL, rr = art.rr, text = art.text, M = Metrics.H;
-  function A() { return typeof atlas !== 'undefined' && atlas.ready ? atlas : null; }
+  function A() { return atlas.ready ? atlas : null; }
 
   // Deterministic pseudo-random numbers so the grass never shimmers between frames.
   function rng(seed) {

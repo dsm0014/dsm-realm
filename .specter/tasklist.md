@@ -22,7 +22,6 @@ Small single-file tasks drawn from the specs, for the swarm:
 
 
 Build order (each is one `/do-spec` run; sizes are guesses):
-- [ ] [needs-owner] **Spec 19, frontend structure (M left):** `app.js` is under 24000 characters (plain scripts); convert to ES modules under `web/js/` as the spec lays out, with `tools/screenshots.py` and `tools/pngdiff.py` as the before and after check. `app.js` is 19.5 KB of 24 KB after `panel.js`; the visual baselines (`make visual`, 18 images including the open panel and the List view) are the before and after check.
 - [ ] [needs-owner] **Spec 07, sprite integration (S left):** draw the chimney on the tavern roof and its `smoke` (owner decided 2026-12-09; the grey fog stays, no `fog` tiles); `river_h` belongs to spec 08. Every other sprite in the atlas is drawn.
 - [ ] [needs-owner] **Spec 08, scenery and ground (L):** pack the first tileset sheet (the owner's reference sheet, saved under the Claude uploads folder) and draw grass, paths and decoration.
 - [ ] [needs-owner] **Spec 10, quest board and plan view (S left):** note sprites (spec 07) and a try with a real dry run once the realm runs in the cluster; the dsm-shai copy of the executor is merged. The running board and the dry-run plan view are built.

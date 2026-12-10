@@ -1,12 +1,35 @@
-/* app.js - dsm-realm frontend: data flow, map layout and hit-testing, side panel and commands.
- * Plain browser script (no modules, no build). Drawing lives in art.js, demo data in demo.js.
+/* main.js - dsm-realm frontend entry point: start-up, data flow, painting, side panel and commands. The one module index.html loads.
+ * ES modules, no build. Drawing lives in js/art/, demo data in demo.js, snapshot helpers in world.js.
  * Rule: nothing is animated unless the snapshot says it is running, and null/missing values are drawn as fog.
  */
+import { Fmt } from './format.js';
+import { Tips } from './tooltips.js';
+import { atlas } from './atlas.js';
+import { Layout } from './layout.js';
+import { art } from './art/core.js';
+import './art/villagers.js';
+import './art/stations.js';
+import './art/icons.js';
+import './art/terrain.js';
+import { Village } from './village.js';
+import { Parts } from './parts.js';
+import { Panel } from './panel.js';
+import { ListView } from './listview.js';
+import { Demo } from './demo.js';
+import './scenarios.js';
+import { Health } from './health.js';
+import { Announce } from './announce.js';
+import { Effects } from './effects.js';
+import { PlanView } from './planview.js';
+import { Net } from './net.js';
+import { Input } from './input.js';
+import { Heartbeat } from './heartbeat.js';
+import * as World from './world.js';
+
 (function () {
   'use strict';
 
   var MAP_W = 1000, MAP_H = 700;          // logical map units; the canvas scales to the stage width
-  var VW = Layout.VW, VH = Layout.VH;      // one village, in map units
   var MILL = { x: 392, y: 300, w: 56, h: 44 };
   var GRANARY = { x: 552, y: 300, w: 56, h: 44 };
   var RIVER = { x0: 240, x1: 760, y: 372, h: 26 };
@@ -34,32 +57,15 @@
   var canvas, ctx, stage, tipEl, dpr = 1, scale = 1, still = false;
 
   function $(id) { return document.getElementById(id); }
-  var txt = Fmt.txt, num = Fmt.num, shortName = Fmt.shortName, when = Fmt.when, stateOf = Fmt.stateOf, el = Fmt.el, STEP_STATES = Fmt.STEP_STATES;
-  var villageTip = Tips.village, stepTip = Tips.step, boardTip = Tips.board, maintainerTip = Tips.maintainer, recentTip = Tips.recent;
+  var txt = Fmt.txt, num = Fmt.num, shortName = Fmt.shortName, when = Fmt.when, el = Fmt.el;
+  var villageTip = Tips.village;
   var drawVillage = Village.draw, fx = Effects.create();
-  function halted(g) { return !!g && (g.paused === true || (Array.isArray(g.kill_switches) && g.kill_switches.length > 0)); }
-  function glob() { return (state.world && state.world.global) || {}; }
-  function repos() {
-    var list = state.world && Array.isArray(state.world.repos)
-      ? state.world.repos.filter(function (r) { return r && typeof r.repo === 'string'; })
-      : [];
-    var rp = state.replay, pv = state.plan;                 // a replayed village shows the past run; a planned one its ghosted plan; the others stay live
-    if (pv && !list.some(function (r) { return PlanView.active(pv, r, Date.now()); })) pv = state.plan = null;
-    return rp || pv ? list.map(function (r) {
-      return rp && r.repo === rp.repo ? Object.assign({}, r, { running: Replay.runningAt(rp.detail, rp.t) }) : pv && r.repo === pv.repo ? Object.assign({}, r, { ghost: pv.plan }) : r;
-    }) : list;
-  }
-  function findRepo(name) {
-    var list = repos();
-    for (var i = 0; i < list.length; i++) if (list[i].repo === name) return list[i];
-    return null;
-  }
-  // running: null = idle, an object = running, undefined = unknown (treated as busy, to be safe).
-  function anyBusy() { return repos().some(function (r) { return r.running !== null; }); }
-  function haikuLeft() {
-    var h = glob().haiku || {}, used = num(h.used_today), cap = num(h.daily_cap);
-    return used === null || cap === null ? null : Math.max(0, cap - used);
-  }
+  var halted = World.halted, statusWord = World.statusWord;
+  function glob() { return World.glob(state.world); }
+  function repos() { return World.repos(state); }
+  function findRepo(name) { return World.findRepo(state, name); }
+  function anyBusy() { return World.anyBusy(state); }
+  function haikuLeft() { return World.haikuLeft(state.world); }
 
   /* ---------- layout ---------- */
 
@@ -76,7 +82,6 @@
     };
   }
 
-  function boardGraph(steps) { return Layout.boardGraph(steps, stateOf); }
 
   /* ---------- painting and hit-testing ---------- */
 
@@ -262,11 +267,6 @@
     if (released) render(); else paint(still ? 0 : performance.now());
   }
 
-  function statusWord(rep) {
-    if (rep.allowed === false) return 'refused';
-    if (rep.running === undefined) return 'unknown';
-    return rep.running === null ? 'idle' : 'running';
-  }
 
   function renderChrome() {
     var g = glob(), conn = $('conn');
@@ -437,7 +437,7 @@
   /* ---------- start-up ---------- */
 
   function start() {
-    if (window.atlas) atlas.load('assets/atlas.png', 'assets/atlas.json').then(render);  // sprites; every draw falls back to the procedural art until it loads
+    atlas.load('assets/atlas.png', 'assets/atlas.json').then(render);  // sprites; every draw falls back to the procedural art until it loads
     canvas = $('map');
     ctx = canvas.getContext('2d');
     stage = $('stage');

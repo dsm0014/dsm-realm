@@ -3,7 +3,7 @@
 
   python3 tools/export_fixtures.py [--check]
 
---check writes nothing and exits 1 if a fixture file differs from what web/scenarios.js builds now (tests/test_fixtures.py
+--check writes nothing and exits 1 if a fixture file differs from what web/js/scenarios.js builds now (tests/test_fixtures.py
 does the same). Scenarios are deterministic (fixed timestamps), so regenerating changes nothing unless the scenarios changed.
 """
 import json, os, shutil, subprocess, sys
@@ -12,19 +12,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXTURES = os.path.join(ROOT, "tests", "fixtures")
 
 DRIVER = r"""
-const fs = require('fs'), vm = require('vm');
 const WEB = process.argv[process.argv.length - 1];
-const box = { Math, String, Object, Array, Number, JSON, Date, URLSearchParams };
-vm.createContext(box);
-for (const f of ['demo.js', 'scenarios.js']) vm.runInContext(fs.readFileSync(WEB + '/' + f, 'utf8'), box);
-const D = vm.runInContext('Demo', box), out = {};
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+(async () => {
+const D = (await imp('demo.js')).Demo; await imp('scenarios.js');
+const out = {};
 for (const n of D.scenarios) out[n] = D.scenario(n);
 console.log(JSON.stringify(out));
+})();
 """
 
 
 def build():
-    """{name: snapshot} as built by web/scenarios.js."""
+    """{name: snapshot} as built by web/js/scenarios.js."""
     p = subprocess.run(["node", "-e", DRIVER, os.path.join(ROOT, "web")], capture_output=True, text=True, timeout=60)
     if p.returncode:
         raise RuntimeError(p.stderr.strip() or "node failed")

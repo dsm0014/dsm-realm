@@ -1,6 +1,6 @@
 /* metrics.js - the sizes the sprites are drawn at, in one table (spec 07). Heights are in map units, drawn bottom-centre anchored from
  * the sprite's atlas cell; boxes are { w, h }. No draw function carries a bare sprite size: it names one of these. Loaded before art.js. */
-var Metrics = (function () {
+export const Metrics = (function () {
   'use strict';
 
   var H = {
@@ -76,5 +76,3 @@ var Metrics = (function () {
 
   return { H: H, BOX: BOX, L: L, VW: VW, VH: VH, villageBoxes: villageBoxes };
 })();
-// global for the other modules and tests
-globalThis.Metrics = Metrics;

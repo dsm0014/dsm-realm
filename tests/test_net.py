@@ -5,23 +5,23 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r"""
-const fs = require('fs'), vm = require('vm');
 const WEB = process.argv[process.argv.length - 1];
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+let Net;
 const log = [], timers = [];
 function mk(withES, fetchImpl) {
   log.length = 0; timers.length = 0;
   class ES { constructor(u) { this.url = u; this.l = {}; ES.last = this; } addEventListener(t, f) { this.l[t] = f; } }
-  const box = { JSON, Error, Promise, setInterval: (f, ms) => { timers.push({ f, ms, cleared: false }); return timers.length; },
-                clearInterval: (id) => { timers[id - 1].cleared = true; }, fetch: fetchImpl, window: withES ? { EventSource: ES } : {}, EventSource: ES };
-  vm.createContext(box);
-  vm.runInContext(fs.readFileSync(WEB + '/net.js', 'utf8'), box);
-  const net = vm.runInContext('Net', box).create({ setWorld: w => log.push(['world', w]), setConn: s => log.push(['conn', s]), session: (k, e) => log.push(['session', k, e]) });
-  return { net, ES, box };
+  Object.assign(globalThis, { setInterval: (f, ms) => { timers.push({ f, ms, cleared: false }); return timers.length; },
+                clearInterval: (id) => { timers[id - 1].cleared = true; }, fetch: fetchImpl, window: withES ? { EventSource: ES } : {}, EventSource: ES });
+  const net = Net.create({ setWorld: w => log.push(['world', w]), setConn: s => log.push(['conn', s]), session: (k, e) => log.push(['session', k, e]) });
+  return { net, ES };
 }
 const ok = (j) => () => Promise.resolve({ ok: true, json: () => Promise.resolve(j) });
 const bad = () => Promise.resolve({ ok: false, status: 500 });
 const wait = () => new Promise(r => setTimeout(r, 5));
 (async () => {
+  Net = (await imp('net.js')).Net;
   const out = {};
   let t = mk(true, ok({ a: 1 })); await t.net.fetchWorld(); out.world = log.slice();
   t = mk(true, bad); await t.net.fetchWorld(); out.worldError = log.slice();
@@ -38,12 +38,12 @@ const wait = () => new Promise(r => setTimeout(r, 5));
   // postCommand: any HTTP answer resolves with status and body; a non-JSON body becomes {}; a network failure rejects
   let sent = null;
   t = mk(true, (u, o) => { sent = [u, o]; return Promise.resolve({ status: 202, json: () => Promise.resolve({ id: 'c1' }) }); });
-  const NetNs = vm.runInContext('Net', t.box);
+  const NetNs = Net;
   out.post = await NetNs.postCommand({ verb: 'stop' }, 'tok'); out.postSent = [sent[0], sent[1].method, sent[1].headers['X-Realm-Token'], sent[1].body];
   t = mk(true, () => Promise.resolve({ status: 403, json: () => Promise.reject(new Error('not json')) }));
-  out.postNotJson = await vm.runInContext('Net', t.box).postCommand({ verb: 'stop' }, null);
+  out.postNotJson = await Net.postCommand({ verb: 'stop' }, null);
   t = mk(true, () => Promise.reject(new Error('offline')));
-  try { await vm.runInContext('Net', t.box).postCommand({}, 'x'); out.postRejects = false; } catch (e) { out.postRejects = e.message; }
+  try { await Net.postCommand({}, 'x'); out.postRejects = false; } catch (e) { out.postRejects = e.message; }
   console.log(JSON.stringify(out));
 })();
 """

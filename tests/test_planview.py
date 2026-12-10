@@ -5,10 +5,10 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r"""
-const fs = require('fs'), vm = require('vm');
-const box = { Array, Object }; vm.createContext(box);
-vm.runInContext(fs.readFileSync(process.argv[process.argv.length - 1] + '/planview.js', 'utf8'), box);
-const P = vm.runInContext('PlanView', box);
+const WEB = process.argv[process.argv.length - 1];
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+(async () => {
+const P = (await imp('planview.js')).PlanView;
 const plan = (n) => ({ task: 't', steps: Array.from({ length: n }, (_, i) => ({ id: 's' + i, title: 'T' + i, tag: i ? 'hard' : 'normal', deps: i ? ['s' + (i - 1)] : [] })) });
 const cmd = (id, repo, o) => Object.assign({ id, verb: 'plan', repo, state: 'done', plan: plan(2) }, o || {});
 const w = (rows) => ({ commands: { recent: rows } });
@@ -38,6 +38,7 @@ out.active = [
   P.active(shown, null, 2000), P.active(null, { repo: 'r/x', running: null }, 2000)
 ];
 console.log(JSON.stringify(out));
+})().catch((e) => { console.error(e); process.exit(1); });
 """
 
 

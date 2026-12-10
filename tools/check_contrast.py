@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """WCAG contrast check for the realm's palette (spec 14). Standard library only.
 
-Reads the CSS custom properties from web/style.css and the colours in `art.COL` (web/art.js), then checks fixed pairs of
+Reads the CSS custom properties from web/style.css and the colours in `art.COL` (web/js/art/core.js), then checks fixed pairs of
 text and background (at least 4.5:1) and graphic and background (at least 3:1). Prints one line per failing pair and
 `OK contrast` when all pass; exit 1 on any failure or unreadable input.
 """
@@ -54,13 +54,13 @@ def css_vars(path):
 
 def art_colors(path):
     src = open(path, encoding="utf-8").read()
-    block = re.search(r"var COL = \{(.*?)\};", src, re.S)
+    block = re.search(r"(?:var|const) COL = \{(.*?)\};", src, re.S)
     return {k: v for k, v in re.findall(r"(\w+):\s*'([^']+)'", block.group(1))} if block else {}
 
 
 def main(root=ROOT):
     try:
-        palette = {"css": css_vars(os.path.join(root, "web", "style.css")), "art": art_colors(os.path.join(root, "web", "art.js"))}
+        palette = {"css": css_vars(os.path.join(root, "web", "style.css")), "art": art_colors(os.path.join(root, "web", "js", "art", "core.js"))}
     except OSError as e:
         print("unreadable input: %s" % e)
         return 1

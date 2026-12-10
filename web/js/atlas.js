@@ -7,7 +7,7 @@
  *
  * A sprite's anchor is its bottom centre. Every draw function returns true when it drew and false when the sprite is missing.
  */
-var atlas = (function () {
+export const atlas = (function () {
   'use strict';
   var index = null, img = null;
   var api = { ready: false };
@@ -82,5 +82,3 @@ var atlas = (function () {
   api.draw = draw; api.drawH = drawH; api.fit = fit; api.rect = rect;
   return api;
 })();
-// global for the other modules and tests
-globalThis.atlas = atlas;

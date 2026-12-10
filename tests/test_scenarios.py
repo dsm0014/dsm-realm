@@ -5,18 +5,18 @@ import json, os, shutil, subprocess, unittest
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 
 DRIVER = r'''
-const fs = require('fs'), vm = require('vm');
 const WEB = process.argv[process.argv.length - 1];
-const box = { Math, String, Object, Array, Number, JSON, Date, URLSearchParams };
-vm.createContext(box);
-for (const f of ['demo.js', 'scenarios.js']) vm.runInContext(fs.readFileSync(WEB + '/' + f, 'utf8'), box);
-const D = vm.runInContext('Demo', box), out = { names: D.scenarios, worlds: {}, again: {}, bad: D.scenario('nope'), proto: D.scenario('constructor') };
+const imp = (f) => import(require('url').pathToFileURL(WEB + '/js/' + f).href);
+(async () => {
+const D = (await imp('demo.js')).Demo; await imp('scenarios.js');
+const out = { names: D.scenarios, worlds: {}, again: {}, bad: D.scenario('nope'), proto: D.scenario('constructor') };
 for (const n of D.scenarios) { out.worlds[n] = D.scenario(n); out.again[n] = D.scenario(n); }
 const fq = (q) => { const r = D.fromQuery(q); return { repos: r.world.repos.length, still: r.still, error: r.error, zoom: r.q.get('zoom') }; };
 const gp = (q) => D.fromQuery(q).world.global.gpu;
 out.gpu = [gp('?gpu=0.5'), gp('?gpu=7'), gp('?gpu=-2'), gp('?gpu=abc'), gp('')];
 out.q = { none: fq(''), named: fq('?demo=1&scenario=fleet'), still: fq('?still=1'), bad: fq('?scenario=nope&zoom=2') };
 console.log(JSON.stringify(out));
+})().catch((e) => { console.error(e); process.exit(1); });
 '''
 
 NAMES = ["idle", "running", "halted", "kill-switch", "executor-offline", "unknown", "many", "fleet", "failures", "long-names"]
