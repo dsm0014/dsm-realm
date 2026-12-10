@@ -66,3 +66,7 @@ All taken from the local demo (2026-12-06), not from the cluster: the realm is n
 - `stop` can only see swarm processes if the Hermes pod sets `shareProcessNamespace: true`.
 - The realm never changes the maintainer (spec 12): suspend and resume are always refused; use `make maint-suspend` and `make maint-resume` in dsm-shai.
 - Whether two concurrent swarms share the 2-slot local cap is unverified, so the executor allows one swarm at a time across repos.
+- The live page ignores `?select`, `?plan` and `?replay`; they work only in demo mode.
+- Hand-off lane marks need audit records with the event handoff, which the swarm does not write yet, so live pages show none; the demo shows one.
+- Parcels (open pull requests) are inferred from the audit, which records no merge or close, so the tooltip says inferred and a pull request closed by hand is not seen.
+- Only Chrome on the owner's machine is supported and checked.
