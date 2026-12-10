@@ -4,9 +4,9 @@ For the owner. The cluster side (Deployment, ingress, network policy, Flux stage
 
 Status on 2026-12-10: realm 0.2.1 runs in the namespace `hermes`. Flux deploys it from the `dsm-shai` repository, and the image is pinned by digest. It is never applied by hand. `make demo` (see [`README.md`](../README.md)) still runs the realm against a fake swarm on your machine.
 
-## Rollout order
+## First rollout (done 2026-12-10)
 
-Each step is a task in dsm-shai's task list, marked for you because it needs a password or a decision.
+These were the one-time steps of the first rollout, all done by 2026-12-10 (dsm-shai spec 17). They are kept as a record; a new version follows Releasing a new version below.
 
 1. **Build and load the image.** From this repository: `docker build -t dsm-shai/realm:0.1.0 .`, then `docker save dsm-shai/realm:0.1.0 | sudo k3s ctr images import -`, then read the sha256 digest with `sudo k3s ctr images ls | grep dsm-shai/realm`. Run `make smoke` first to check the image starts and answers. Put the 64-hex-digit digest in dsm-shai `deploy/realm/realm.yaml`; the placeholder there is deliberately invalid so an unpinned image never runs.
 2. **Create the token secret.** Generate the value in the shell and write it into `deploy/secrets/realm-token.sops.yaml` with `sops`, as in dsm-shai `deploy/realm/README.md`; commit only ciphertext. Until the secret exists the realm starts and refuses every command with 403.
