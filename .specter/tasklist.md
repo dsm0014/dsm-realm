@@ -21,14 +21,12 @@ Small single-file tasks drawn from the specs, for the swarm:
 
 
 Build order (each is one `/do-spec` run; sizes are guesses):
-- [ ] [needs-owner] **Spec 17, deployment and release (S left):** the realm 0.2.0 is rolled out and most live checks passed (2026-12-10). Left: seeing a second `run` refused `busy` while a swarm is running, a `stop` that ends a running swarm, and a `make swarm-run` swarm seen by the executor (the example swarm takes about 25 seconds, so the second command has to be sent within seconds of the first, e.g. with two requests in flight).
 
 ## B. App
 
 - [ ] [swarm] **River caption test (S):** add a Node smoke check in the file tests/river_caption.test.js (the only backticked path) that the app passes a caption to the river drawing for a known level (the caption reads "GPU memory 70% (11469 of 16384 MB)") and for an unknown level (the caption reads "GPU memory: unknown"). Read web/app.js and web/scenery.js for the call; do not edit them.
 - [ ] [swarm] **River legend (S):** add a short paragraph to the file docs/operations.md (the only backticked path) saying the river is GPU memory: water fills the bed by VRAM used over total, and it is fogged with the caption "GPU memory: unknown" when Prometheus is unreachable.
 
-- [ ] [needs-owner] **Wire to the live swarm (S left):** the realm runs in the cluster (0.2.0, 2026-12-10) and the live checks mostly passed; the same three left as in the spec 17 item above (busy refusal, a `stop` of a running swarm, a `make swarm-run` swarm seen by the executor).
 
 ## D. Scenery tileset (the owner's first sheet, `scenery.png` in the sheets folder; packed 2026-12-09 into 111 sprites by `art/layouts/scenery.json`)
 
@@ -39,4 +37,3 @@ The sheet holds: ground (three greens of grass, dirt, cobble, mossy stone, sand,
 
 Reference: StarNet (androoAGI/starnet). Read specs/23-living-station.md first. Ambient motion is decoration only; state motion keeps its rules.
 
-- [ ] [needs-owner] **Living-station review (S, owner):** look at the station in the demo and the live cluster with motion on and off, and decide whether it reads as alive without implying state.
