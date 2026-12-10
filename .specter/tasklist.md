@@ -23,7 +23,7 @@ Small single-file tasks drawn from the specs, for the swarm:
 
 Build order (each is one `/do-spec` run; sizes are guesses):
 - [ ] [needs-owner] **Spec 07, sprite integration (S left):** draw the chimney on the tavern roof and its `smoke` (owner decided 2026-12-09; the grey fog stays, no `fog` tiles); `river_h` belongs to spec 08. Every other sprite in the atlas is drawn.
-- [ ] [needs-owner] **Spec 08, scenery and ground (L):** pack the first tileset sheet (the owner's reference sheet, saved under the Claude uploads folder) and draw grass, paths and decoration.
+- [ ] [needs-owner] **Spec 08, scenery and ground (L):** the sheet is packed (111 sprites, `art/layouts/scenery.json`); draw grass, paths and decoration.
 - [ ] [needs-owner] **Spec 10, quest board and plan view (S left):** note sprites (spec 07) and a try with a real dry run once the realm runs in the cluster; the dsm-shai copy of the executor is merged. The running board and the dry-run plan view are built.
 - [ ] [needs-owner] **Spec 09, animation and effects (S left):** the Motion toggle, the table-driven animation test and a hidden-tab check; the event effects (`web/effects.js`) are built.
 - [ ] [needs-owner] **Spec 14 leftovers (S):** keyboard panning of the zoomed map and a keyboard-only walk in headless Chrome (owner decided 2026-12-09 that `make a11y` plus that walk replace the manual screen-reader pass). The List view, keyboard map navigation, announcements, contrast checks and 200% zoom layout are built.
@@ -33,7 +33,6 @@ Build order (each is one `/do-spec` run; sizes are guesses):
 - [ ] [needs-owner] **Spec 20 leftovers (S):** the static-layer cache counter test and a hidden-tab frame check. The draw benchmark `make perf` (within budget on this machine, 2026-12-09), texture caching, the frame loop, the page-weight check and the 50-repository snapshot test and the ten-clients test are done.
 - [ ] [needs-owner] **Spec 17, deployment and release (M):** the rollout tasks in dsm-shai's task list and its live checks (the 0.2.0 release note, the snapshot version field and the image smoke script are done).
 - [ ] [needs-owner] **Spec 12 leftovers (S):** the List view wording (needs spec 14) and a Node test of the panel render. The dsm-shai copy is merged.
-- [ ] [needs-owner] **Spec 06 leftovers (S):** make the packer deterministic, remove the magenta fringe, add the packer test (the check script and make target are in section A).
 
 ## B. App
 
@@ -44,11 +43,10 @@ Build order (each is one `/do-spec` run; sizes are guesses):
   rollout tasks (image, token secret, Prometheus allow rule, executor patch) are done. Then run the live checks in spec 17.
   any real run.
 
-## D. Scenery tileset (the owner's first sheet, `scenery.png` in the sheets folder, not yet packed)
+## D. Scenery tileset (the owner's first sheet, `scenery.png` in the sheets folder; packed 2026-12-09 into 111 sprites by `art/layouts/scenery.json`)
 
 The sheet holds: ground (three greens of grass, dirt, cobble, mossy stone, sand, water with shoreline edges, a wooden bridge, a stone arch); landmarks (ruins, a rune circle, a market stall, a well, an angel statue, a castle, a wizard tower); props (signposts, lamp posts, fences, crates, barrels, benches, chests, a campfire, torches, a crystal, banners); vegetation (four trees, bushes, flowers in ten colours, mushrooms, reeds, lily pads, a dead tree); rocks, a pond, a skull. Spec 08 names most of them. The decor it does not name is in the first item below. Order: packing first, then the pure modules (they need no art), then the wiring, then the owner's review.
 
-- [ ] [needs-owner] **Pack the scenery sheet (S, your machine):** with Pillow installed, pack the sheet into the `scenery` atlas using a layout file `art/layouts/scenery.json` (ids in reading order, from spec 08). Then check the packer's count matches the layout, and look at a labelled contact sheet of the cells to confirm each id sits on the right cell. Commit the layout and the packed files.
 - [ ] [needs-owner] **Draw the scenery (M, after packing and the pure modules):** wire ground and decor into the village panels in web/art.js and the Scenery toggle in the header (spec 08 acceptance criteria). Refresh the visual baselines on purpose and look at each difference before accepting it.
 - [ ] [needs-owner] **Review the packed scenery (S, owner):** check the decor and the ground against the sheet and the spec's "no overlap" rule, and decide whether the castle and the tower stay on the map's edge.
 

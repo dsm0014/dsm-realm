@@ -9,7 +9,7 @@
  */
 export const atlas = (function () {
   'use strict';
-  var index = null, img = null;
+  var sources = [];   // one { index, img } per atlas that loaded (the sprites, then the scenery); an id resolves to the first that has it
   var api = { ready: false };
 
   function load(imageUrl, jsonUrl) {
@@ -24,21 +24,24 @@ export const atlas = (function () {
       i.src = imageUrl;
     });
     return Promise.all([data, image]).then(function (v) {
-      index = v[0]; img = v[1]; api.ready = true;
+      sources.push({ index: v[0], img: v[1] }); api.ready = true;
       return api;
     }, function () {
-      api.ready = false;
-      return api;
+      return api;   // this atlas is missing: its sprites stay false and draw procedurally
     });
   }
 
-  function has(id) { return api.ready && Object.prototype.hasOwnProperty.call(index, id); }
-  function frames(id) { return has(id) ? index[id].frames : 0; }
-  function size(id) { return has(id) ? { w: index[id].w, h: index[id].h } : null; }
+  function src(id) {
+    for (var i = 0; i < sources.length; i++) if (Object.prototype.hasOwnProperty.call(sources[i].index, id)) return sources[i];
+    return null;
+  }
+  function has(id) { return src(id) !== null; }
+  function frames(id) { var s = src(id); return s ? s.index[id].frames : 0; }
+  function size(id) { var s = src(id); return s ? { w: s.index[id].w, h: s.index[id].h } : null; }
 
   function pick(id, frame) {
-    var e = index[id], n = e.frames, f = ((Math.floor(frame || 0) % n) + n) % n;
-    return { sx: e.x + f * e.w, sy: e.y, w: e.w, h: e.h };
+    var s = src(id), e = s.index[id], n = e.frames, f = ((Math.floor(frame || 0) % n) + n) % n;
+    return { sx: e.x + f * e.w, sy: e.y, w: e.w, h: e.h, img: s.img };
   }
 
   function blit(ctx, id, frame, dx, dy, dw, dh) {
@@ -46,7 +49,7 @@ export const atlas = (function () {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, p.sx, p.sy, p.w, p.h, dx, dy, dw, dh);
+    ctx.drawImage(p.img, p.sx, p.sy, p.w, p.h, dx, dy, dw, dh);
     ctx.restore();
     return true;
   }
@@ -54,21 +57,21 @@ export const atlas = (function () {
   // Bottom centre at (x, y); scale multiplies the atlas pixel size.
   function draw(ctx, id, frame, x, y, scale) {
     if (!has(id)) return false;
-    var s = scale || 1, e = index[id];
+    var s = scale || 1, e = src(id).index[id];
     return blit(ctx, id, frame, x - e.w * s / 2, y - e.h * s, e.w * s, e.h * s);
   }
 
   // Bottom centre at (x, y), scaled so the sprite is `height` units tall.
   function drawH(ctx, id, frame, x, y, height) {
     if (!has(id)) return false;
-    var e = index[id], s = height / e.h;
+    var e = src(id).index[id], s = height / e.h;
     return blit(ctx, id, frame, x - e.w * s / 2, y - height, e.w * s, height);
   }
 
   // Scaled to fit inside the box (bx, by, bw, bh), aspect kept, centred across and sitting on the box's bottom edge.
   function fit(ctx, id, frame, bx, by, bw, bh) {
     if (!has(id)) return false;
-    var e = index[id], s = Math.min(bw / e.w, bh / e.h);
+    var e = src(id).index[id], s = Math.min(bw / e.w, bh / e.h);
     return blit(ctx, id, frame, bx + (bw - e.w * s) / 2, by + bh - e.h * s, e.w * s, e.h * s);
   }
 

@@ -9,9 +9,9 @@ All feature specs for `dsm-realm`. Statuses: `TODO` | `IN PROGRESS` | `DONE` | `
 | 03 | [Command Path (write side)](./03-command-path.md) | DONE |
 | 04 | [Kingdom Map (layout, interaction, panels)](./04-kingdom-map.md) | IN PROGRESS |
 | 05 | [Visual Vocabulary (what each thing means)](./05-visual-vocabulary.md) | IN PROGRESS |
-| 06 | [Sprite Atlas Pipeline](./06-sprite-atlas-pipeline.md) | IN PROGRESS |
+| 06 | [Sprite Atlas Pipeline](./06-sprite-atlas-pipeline.md) | DONE |
 | 07 | [Sprite Integration (the rest of the picture)](./07-sprite-integration.md) | IN PROGRESS |
-| 08 | [Scenery and Ground](./08-scenery-and-ground.md) | TODO |
+| 08 | [Scenery and Ground](./08-scenery-and-ground.md) | IN PROGRESS |
 | 09 | [Animation and Effects](./09-animation-and-effects.md) | IN PROGRESS |
 | 10 | [Quest Board and Plan View](./10-quest-board-and-plan-view.md) | IN PROGRESS |
 | 11 | [History and Replay](./11-history-and-replay.md) | IN PROGRESS |
