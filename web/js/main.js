@@ -11,6 +11,9 @@ import './art/villagers.js';
 import './art/stations.js';
 import './art/icons.js';
 import './art/terrain.js';
+import './art/ground.js';
+import { SceneryUI } from './scenery-ui.js';
+import { Metrics } from './metrics.js';
 import { Village } from './village.js';
 import { Parts } from './parts.js';
 import { Panel } from './panel.js';
@@ -30,9 +33,7 @@ import * as World from './world.js';
   'use strict';
 
   var MAP_W = 1000, MAP_H = 700;          // logical map units; the canvas scales to the stage width
-  var MILL = { x: 392, y: 300, w: 56, h: 44 };
-  var GRANARY = { x: 552, y: 300, w: 56, h: 44 };
-  var RIVER = { x0: 240, x1: 760, y: 372, h: 26 };
+  var MILL = Metrics.MAP.mill, GRANARY = Metrics.MAP.granary, RIVER = Metrics.MAP.river;
 
   var state = {
     world: null,          // last snapshot, or null before the first one
@@ -53,7 +54,7 @@ import * as World from './world.js';
   var regions = [];      // hit regions from the last paint, in paint order (later = on top)
   var lastSig = '', changedAt = null;
   var rafId = null, animating = false;
-  var reduced = Input.reducedMotion(function (v) { reduced = v; schedule(); });   // the reduced-motion preference
+  var reduced = Input.reducedMotion(function (v) { reduced = v; SceneryUI.follow(); schedule(); });   // the reduced-motion preference
   var canvas, ctx, stage, tipEl, dpr = 1, scale = 1, still = false;
 
   function $(id) { return document.getElementById(id); }
@@ -99,20 +100,9 @@ import * as World from './world.js';
     var live = reduced ? [] : fx.active(t);          // event effects (spec 09)
     animating = !reduced && !still && (live.length > 0 || animate && list.some(function (r) { return r.running && typeof r.running === 'object'; }));
     var root = makeT(0, 0, 1, null);
-    var mx = MILL.x + MILL.w / 2, my = MILL.y + MILL.h / 2, gx = GRANARY.x + GRANARY.w / 2;
 
-    // roads first, so the villages sit on top of them
-    safely(function () {                         // scenery must never hide the status picture
-      lay.ring.forEach(function (v) {
-        art.road(ctx, v.cx, v.cy, mx, my);
-        art.road(ctx, v.cx, v.cy, gx, my);
-      });
-      if (lay.laneY !== null) {                  // hamlets share one lane with a single trunk to the mill and granary
-        art.road(ctx, 40, lay.laneY, 960, lay.laneY);
-        art.road(ctx, 500, lay.laneY, mx, my);
-        art.road(ctx, 500, lay.laneY, gx, my);
-      }
-    });
+    // roads, and the scenery's ground decoration, first, so the villages sit on top of them
+    safely(function () { art.drawMapGround(ctx, lay, Metrics.MAP); });   // scenery must never hide the status picture
 
     // river: water level is VRAM used / total; fogged when either is unknown
     var gpu = g.gpu || {}, vUsed = num(gpu.vram_used_mb), vTotal = num(gpu.vram_total_mb);
@@ -438,7 +428,7 @@ import * as World from './world.js';
 
   function start() {
     atlas.load('assets/atlas.png', 'assets/atlas.json').then(render);
-    atlas.load('assets/scenery.png', 'assets/scenery.json').then(render);  // the scenery tileset (spec 08), its own atlas and palette  // sprites; every draw falls back to the procedural art until it loads
+    atlas.load('assets/scenery.png', 'assets/scenery.json').then(render);  // the scenery tileset (spec 08); every draw falls back to the procedural art until it loads
     canvas = $('map');
     ctx = canvas.getContext('2d');
     stage = $('stage');
@@ -457,6 +447,7 @@ import * as World from './world.js';
       if (v) { state.token = v; render(); }
     });
     $('btn-lock').addEventListener('click', function () { state.token = null; render(); });
+    SceneryUI.attach($('btn-scenery'), function () { return reduced; }, render);
     $('btn-view').addEventListener('click', function () { state.view = state.view === 'list' ? 'map' : 'list'; render(); });
     $('panel-toggle').addEventListener('click', function () {
       var collapsed = $('panel').classList.toggle('collapsed');

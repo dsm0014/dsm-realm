@@ -13,7 +13,7 @@ export const Metrics = (function () {
     selectRing: 24, gauge: 28,
     scarecrow: 26, sheaf: 12, wateringCan: 10,
     questionMax: 20,       // the question mark on a fog panel is as tall as the panel up to this
-    sparkle: 16, bellWaves: 22,
+    sparkle: 16, bellWaves: 22, smoke: 24,
     board: null            // the idle notice board is as tall as the board's box (art.drawBoard passes h)
   };
 
@@ -74,5 +74,8 @@ export const Metrics = (function () {
     return out;
   }
 
-  return { H: H, BOX: BOX, L: L, VW: VW, VH: VH, villageBoxes: villageBoxes };
+  // The map's fixed stations (1000 x 700 map units): the mill, the granary and the river. main.js draws them here, the scenery layout keeps clear of them.
+  var MAP = { w: 1000, h: 700, mill: { x: 392, y: 300, w: 56, h: 44 }, granary: { x: 552, y: 300, w: 56, h: 44 }, river: { x0: 240, x1: 760, y: 372, h: 26 } };
+
+  return { H: H, BOX: BOX, L: L, MAP: MAP, VW: VW, VH: VH, villageBoxes: villageBoxes };
 })();
