@@ -19,7 +19,8 @@ class Env:
                 "maint_repos": ["dsm0014/dsm-shai"], "swarm_run": "/x/swarm/run.sh", "maint_run": "/x/maint/run.sh"}
         base.update(ov)
         self.ecfg = executor.config(base)
-        self.scfg = state.config({"state": self.state_dir, "haiku_state": self.data + "/claude-haiku", "data": self.data, "spool": self.spool})
+        self.scfg = state.config({"state": self.state_dir, "haiku_state": self.data + "/claude-haiku", "data": self.data, "spool": self.spool,
+                                   "maint_state": self.data + "/maintainer"})   # not /opt/data/maintainer: in the swarm pod that is the real maintainer state
 
     def publish_catalog(self):
         executor.write_json(self.spool + "/catalog.json", executor.load_catalog(self.ecfg))
