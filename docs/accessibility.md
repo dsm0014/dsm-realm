@@ -9,7 +9,7 @@ behavior; the canvas map is one focusable element (`tabindex=0`) whose keys are 
 | Open or close a hamlet | Focus its house with the arrows, Enter; Escape closes | `tests/test_input.py` (Enter runs the focused region's click action; a hamlet is such a region) |
 | Clear the selection | Escape | `tests/test_input.py` |
 | Zoom in, out, back to fit | `+`, `-`, `0`; the map's Zoom and Fit buttons are ordinary buttons | `tests/test_input.py` |
-| Pan while zoomed X
+| Pan while zoomed | Shift + arrow keys pan by an eighth of the view (plain arrows still move the focus and scroll it into view) | `tests/test_input.py`; `tools/walk_check.py` keyboard walk |
 | Hover tooltip | Focusing a region announces its tooltip text in the polite live region | `tests/test_announce.py` |
 | Pick a village from a list | Roster chips and the List view are buttons | `tests/test_listview.py`, `make layout` (every control at least 44 px) |
 | Pause, Stop, Run, Dry-run plan, Maintainer pass | Buttons; a disabled one says why in its `title` and in the page text | `tests/test_panel.py` |
