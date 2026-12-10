@@ -7,6 +7,7 @@ import { Metrics } from './metrics.js';
 import { art } from './art/core.js';
 import { PlanView } from './planview.js';
 import { Living } from './living.js';
+import { Maint } from './maint.js';
 export const Village = (function () {
   'use strict';
 
@@ -33,6 +34,9 @@ export const Village = (function () {
 
     if (rep.allowed === false) {
       art.drawGate(c, VW, VH);
+      T.reg(62, 28, 76, 96, 'Gate and portcullis: this repository is not in the allowlist, so it is closed and commands for it are refused');
+      T.reg(40, 100, 24, 26, 'Guard: stands at the closed gate, this repository is refused');
+      T.reg(136, 100, 24, 26, 'Guard: stands at the closed gate, this repository is refused');
     } else {
       // quest board (top left)
       var ghost = run === null && rep.ghost ? rep.ghost : null;                 // a dry-run plan shown on an idle board (spec 10)
@@ -56,12 +60,17 @@ export const Village = (function () {
       }
 
       // town crier with bell: maintainer mode on the banner, last status as its colour
+      var pass = Maint.of(rep), ringing = pass === true;
       art.drawBanner(c, L.banner.x, L.banner.y, L.banner.w, L.banner.h, mt.mode ? String(mt.mode) : '?',
         mt.last_status ? art.statusColor(mt.last_status) : art.COL.unknown, mt.last_status);
-      if (isHalted) art.drawGateOpen(c, L.gateOpen.x, L.gateOpen.y);
+      if (isHalted) {
+        art.drawGateOpen(c, L.gateOpen.x, L.gateOpen.y);
+        T.reg(L.gateOpen.x - 10, L.gateOpen.y - 26, 20, 26, 'Open gate: the realm is halted, so no new work starts');
+      }
       art.drawEmblem(c, L.emblem.x, L.emblem.y, mt.mode);
-      art.drawVillager(c, 'crier', L.crier.x, L.crier.y, at, mt.running === true ? 'bell' : 'stand');   // rings only while a maintainer pass is provably running (spec 09)
-      T.reg(L.banner.x, L.banner.y, L.banner.w, 62 - L.banner.y, maintainerTip(mt));
+      art.drawVillager(c, 'crier', L.crier.x, L.crier.y, at, ringing && animate ? 'bell' : 'stand');   // rings only while a pass runs: Maint.of (spec 05)
+      T.reg(L.crier.x - 6, L.crier.y - 22, 14, 22, 'Town crier: ' + (pass === true ? 'ringing, a maintainer pass is running now' : pass === false ? 'quiet, no maintainer pass is running' : 'maintainer pass state unknown'));
+      T.reg(L.banner.x, L.banner.y, L.banner.w, 62 - L.banner.y, maintainerTip(mt) + (pass === true ? ' · a pass is running now, the crier rings' : ''));
 
       // fields: one per chat step; state drives soil, crop and farmer
       if (run === undefined) {

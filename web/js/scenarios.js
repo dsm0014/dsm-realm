@@ -14,7 +14,7 @@ import { Demo } from './demo.js';
              chat_calls: 3, haiku_calls: 1, seconds: 60, dry_run: false, pr_url: pr ? 'https://example.com/pull/' + i : null };
   }
   function village(name, i, mode) {
-    return { repo: 'demo/' + name, allowed: true, maintainer: { mode: mode || 'observe', suspended: null, last_ts: NOW - 600, last_status: 'ok' },
+    return { repo: 'demo/' + name, allowed: true, maintainer: { mode: mode || 'observe', suspended: null, last_ts: NOW - 600, last_status: 'ok', pass_running: false },
              running: null, last: i === 1 ? { task: 'task-1', run_id: 'r1', ts: NOW - 3600, status: 'ok', pr_url: null, did_work: true, steps: [{ id: 's0', title: 'summarise a.md', tag: 'normal', worker: 'chat', state: 'passed', deps: [] }, { id: 's1', title: 'research', tag: 'hard', worker: 'haiku', state: 'queued', deps: ['s0'] }] } : null, recent: [run('ok', i, true), run('ok', i + 1, false)], tasks: [{ name: 'task-0', kind: 'swarm' }] };
   }
   function many(n) {

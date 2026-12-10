@@ -18,7 +18,7 @@ Say which things move, when, how fast, and what the picture does when the user a
 | Farmer | its field's step is running | `farmer_work`, 4 frames at 140 ms |
 | Cook | its cauldron's step is running | `cook_stir`, 4 at 130 ms; `cookpot_running` 3 at 170 ms |
 | Fisherman | its pond's step is running | `fisher_reel`, 2 at 450 ms; `pond` 2 at 900 ms |
-| Town crier | a maintainer pass is running (`maintainer.running === true`; the snapshot does not carry that yet, so today the crier only idles) | `crier_ring`, 4 at 160 ms; otherwise `crier_idle` at 500 ms |
+| Town crier | a maintainer pass is running (`Maint.of(rep)` is true: the server reports the pass lock held, `maintainer.pass_running`, or a `maint-run` command is running; null is unknown and does not ring; spec 05) | `crier_ring`, 4 at 160 ms; otherwise `crier_idle` at 500 ms |
 | Mill wheel | any local slot is in use | `mill_wheel`, 4 frames, one turn per cycle of the wheel angle |
 | Resting villagers | the realm is idle | `rester_drink` 2 at 900 ms; `rester_sit` when halted (a halted realm draws the still frame) |
 | Chimney smoke | a village is running | `smoke`, 4 frames (drawn with the tavern chimney by spec 07, owner decision 2026-12-09; not in this spec's tests) |

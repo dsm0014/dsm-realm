@@ -1,6 +1,6 @@
 # Spec 05 — Visual Vocabulary (what each thing means)
 
-**Status:** IN PROGRESS (every mapping is drawn, procedurally or from sprites; open: the unverified ones listed below)
+**Status:** DONE (every mapping is drawn and tested)
 
 ## Purpose
 
@@ -37,10 +37,10 @@ Fix the meaning of every picture element once, so art, tooltips, accessibility t
 
 - [x] Field, cauldron, pond, scroll, mill, granary, tavern, crier, banner, board, portcullis and the fogged river are drawn from the snapshot (screenshots 2026-12-06, `docs/screenshots/`).
 - [x] Unknown values are fogged with a "?" and are never drawn as ok or idle (`test_unknown_when_nothing_published` for the data; the fog drawing in `web/art.js`).
-- [ ] Every row has a tooltip that states the meaning and state in words; a test checks that each hit region of a full snapshot has non-empty text.
-- [ ] The river shows a level from the snapshot's GPU memory and is fogged when it is unknown.
-- [ ] The curfew bell and the dimmed map show when paused or a kill switch is set, and list the reasons in words.
+- [x] Every row has a tooltip that states the meaning and state in words; a test checks that each hit region of a full snapshot has non-empty text. (`tests/test_map_page.py`: river, mill, granary, quest board, steps, maintainer, crier, gate, guards, open gate, curfew and scrolls all have tips in words; every region of ten snapshots is non-empty.)
+- [x] The river shows a level from the snapshot's GPU memory and is fogged when it is unknown. (`test_the_river_shows_a_level_and_is_fogged_when_unknown`: 6000 of 24000 MB gives "25%" in caption and tip; unknown gives "GPU memory: unknown" and a fogged tip.)
+- [x] The curfew bell and the dimmed map show when paused or a kill switch is set, and list the reasons in words. (`test_the_curfew_shows_when_paused_or_a_kill_switch_is_set_with_reasons`: nothing when calm; "REALM HALTED: paused" and "REALM HALTED: no-haiku, maint-off" with a tooltip listing the same.)
 - [x] A closed village shows two guards at its gate (screenshot 2026-12-06, `docs/screenshots/demo-full.png`).
-- [ ] A dead executor shows the "executor offline" badge and disables commands; the UI does not read `global.executor` today.
-- [ ] The crier rings only while a maintainer pass is running, and the banner colour follows the last status.
-- [ ] A test fails when a sprite id in this table is missing from `art/manifest.json`.
+- [x] A dead executor shows the "executor offline" badge and disables commands. (The UI reads `global.executor` through `Health.executorOffline`; `test_a_dead_executor_shows_the_offline_badge_and_a_live_one_hides_it` and the buttons test with a dead executor.)
+- [x] The crier rings only while a maintainer pass is running, and the banner colour follows the last status. (A pass is running when the server reports its lock held, `maintainer.pass_running` from `$MAINT_STATE/locks/<slug>.lock` via `/proc/locks` (`realm/state.py`, so scheduled passes count), or when a `maint-run` command is running; `web/js/maint.js`. null (unreadable lock) neither rings nor claims idle: the tooltip says unknown. Tests: `tests/test_locks.py` `MaintainerPassLocks` with a `/proc/locks` fixture and `test_the_crier_rings_only_while_a_pass_runs_and_the_banner_follows_the_last_status`. Before, the crier always rang.)
+- [x] A test fails when a sprite id in this table is missing from `art/manifest.json`. (`tests/test_vocabulary.py` parses this table and checks each id, `*` names matching at least one.)

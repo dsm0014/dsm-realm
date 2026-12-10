@@ -3,12 +3,15 @@
 import { Fmt } from './format.js';
 import { PlanView } from './planview.js';
 import { Replay } from './replay.js';
+import { Maint } from './maint.js';
 
 export function halted(g) { return !!g && (g.paused === true || (Array.isArray(g.kill_switches) && g.kill_switches.length > 0)); }
 export function glob(world) { return (world && world.global) || {}; }
 export function repos(state) {
   var list = state.world && Array.isArray(state.world.repos)
-    ? state.world.repos.filter(function (r) { return r && typeof r.repo === 'string'; })
+    ? state.world.repos.filter(function (r) { return r && typeof r.repo === 'string'; }).map(function (r) {
+      return Maint.passRunning(state.world, r.repo) ? Object.assign({}, r, { pass_running: true }) : r;      // the crier rings only then (spec 05)
+    })
     : [];
   var rp = state.replay, pv = state.plan;                 // a replayed village shows the past run; a planned one its ghosted plan; the others stay live
   if (pv && !list.some(function (r) { return PlanView.active(pv, r, Date.now()); })) pv = state.plan = null;

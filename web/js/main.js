@@ -79,11 +79,12 @@ import './art/living.js';
 
   // A transform for drawing one village-sized block at (ox, oy) with scale s. T.reg registers a
   // hit region in local units; sub-regions default to the block's click handler.
+  var ageTxt = '';                                  // the data's age, added to every tooltip (spec 04)
   function makeT(ox, oy, s, onClick) {
     return {
       ox: ox, oy: oy, s: s,
-      reg: function (x, y, w, h, tip, click, focus) {
-        regions.push({ x: ox + x * s, y: oy + y * s, w: w * s, h: h * s, tip: tip || '', click: click || onClick || null, focus: !!focus });
+      reg: function (x, y, w, h, tip, click, focus, bare) {
+        regions.push({ x: ox + x * s, y: oy + y * s, w: w * s, h: h * s, tip: tip ? tip + (bare ? '' : ageTxt) : '', click: click || onClick || null, focus: !!focus });
       }
     };
   }
@@ -96,6 +97,7 @@ import './art/living.js';
     if (reduced) t = 0;                              // reduced motion: working poses, no movement
     Input.view(ctx, dpr, scale);
     regions = [];
+    ageTxt = Tips.ageNote(state.world, Date.now() / 1000, state.demo);
     art.background(ctx, MAP_W, MAP_H);
     if (!state.world) {
       art.text(ctx, 'Waiting for the realm...', MAP_W / 2, MAP_H / 2, 22, art.COL.muted, 'center');
@@ -131,21 +133,18 @@ import './art/living.js';
     var level = vUsed !== null && vTotal !== null && vTotal > 0 ? Math.min(1, vUsed / vTotal) : null;
     var riverCaption = level === null ? 'GPU memory: unknown' : 'GPU memory ' + Math.round(level * 100) + '% (' + vUsed + ' of ' + vTotal + ' MB)';
     art.drawRiver(ctx, RIVER.x0, RIVER.x1, RIVER.y, RIVER.h, level, riverCaption);
-    root.reg(RIVER.x0, RIVER.y, RIVER.x1 - RIVER.x0, RIVER.h,
-      level === null ? 'River: VRAM level unknown' : 'River: VRAM ' + vUsed + ' of ' + vTotal + ' MB used', null, true);
+    root.reg(RIVER.x0, RIVER.y, RIVER.x1 - RIVER.x0, RIVER.h, Tips.river(vUsed, vTotal), null, true);
 
     // mill (Ollama): millstones = local slot cap, lit while in use; the wheel turns only while in use
     var sl = g.local_slots || {}, inUse = num(sl.in_use), cap = num(sl.cap);
     art.drawMill(ctx, MILL.x, MILL.y, { inUse: inUse, cap: cap, angle: animate ? art.wheelAngle(t, inUse) : 0 });
-    root.reg(MILL.x, MILL.y, MILL.w, MILL.h + 16, 'Mill (local model): ' +
-      (inUse === null || cap === null ? 'slots unknown' : inUse + ' of ' + cap + ' millstones in use'), null, true);
+    root.reg(MILL.x, MILL.y, MILL.w, MILL.h + 16, Tips.mill(inUse, cap), null, true);
 
     // granary (Haiku daily cap): filled fraction = 1 - used / cap
     var hk = g.haiku || {}, hUsed = num(hk.used_today), hCap = num(hk.daily_cap);
     var frac = hCap !== null && hCap > 0 && hUsed !== null ? Math.max(0, Math.min(1, 1 - hUsed / hCap)) : null;
     art.drawGranary(ctx, GRANARY.x, GRANARY.y, GRANARY.w, GRANARY.h, frac);
-    root.reg(GRANARY.x, GRANARY.y, GRANARY.w, GRANARY.h + 4, 'Granary (Haiku daily cap): used ' +
-      txt(hUsed) + ' of ' + txt(hCap) + (haikuLeft() === null ? '' : ', ' + haikuLeft() + ' left'), null, true);
+    root.reg(GRANARY.x, GRANARY.y, GRANARY.w, GRANARY.h + 4, Tips.granary(hUsed, hCap, haikuLeft()), null, true);
 
     lay.ring.forEach(function (v) {
       var T = makeT(v.x, v.y, v.s, function () { select(v.rep.repo); });
@@ -155,7 +154,7 @@ import './art/living.js';
     lay.hamlets.forEach(function (h) {
       var open = state.openHamlet === h.rep.repo;
       art.drawHouse(ctx, h.x, h.y, h.w, h.h, shortName(h.rep.repo), open);
-      root.reg(h.x, h.y, h.w, h.h, 'Hamlet: ' + h.rep.repo + ' (click to open)', function () {
+      root.reg(h.x, h.y, h.w, h.h, Tips.hamlet(h.rep.repo, open), function () {
         state.openHamlet = open ? null : h.rep.repo;
         render();
       }, true);
@@ -164,13 +163,13 @@ import './art/living.js';
     if (isHalt) {
       var why = (g.paused === true ? ['paused'] : []).concat(Array.isArray(g.kill_switches) ? g.kill_switches : []);
       art.drawCurfew(ctx, MAP_W, MAP_H, why.join(', ') || 'kill switch');
-      root.reg(0, 0, MAP_W, 40, 'Realm halted (' + why.join(', ') + '): villagers sit idle, nothing runs');
+      root.reg(0, 0, MAP_W, 40, Tips.curfew(why.length ? why : ['kill switch']));
     }
 
     // an expanded hamlet opens as a larger village over a dimmed map
     var ov = state.openHamlet ? findRepo(state.openHamlet) : null;
     if (ov) {
-      root.reg(0, 0, MAP_W, MAP_H, 'Click outside to close', function () { state.openHamlet = null; render(); });
+      root.reg(0, 0, MAP_W, MAP_H, 'Click outside to close', function () { state.openHamlet = null; render(); }, false, true);
       ctx.fillStyle = 'rgba(8,6,4,0.7)';
       ctx.fillRect(0, 0, MAP_W, MAP_H);
       var OT = makeT(380, 250, 1.2, function () { state.openHamlet = null; select(ov.repo); });
@@ -477,6 +476,6 @@ import './art/living.js';
     render();
   }
 
-  window.__realm = { render: render, paint: paint, setWorld: setWorld, state: state, regions: function () { return regions; }, effects: function () { return fx.active(performance.now()).length; }, motion: motion, input: Input };
+  window.__realm = { render: render, paint: paint, setWorld: setWorld, state: state, regions: function () { return regions; }, select: select, effects: function () { return fx.active(performance.now()).length; }, motion: motion, input: Input };
   start();
 })();
