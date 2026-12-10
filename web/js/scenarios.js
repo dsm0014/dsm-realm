@@ -6,7 +6,7 @@ import { Demo } from './demo.js';
   'use strict';
 
   var NOW = 1790000000;
-  var NAMES = ['idle', 'running', 'halted', 'kill-switch', 'executor-offline', 'unknown', 'many', 'fleet', 'failures', 'long-names'];
+  var NAMES = ['idle', 'running', 'halted', 'kill-switch', 'executor-offline', 'unknown', 'many', 'fleet', 'failures', 'long-names', 'living'];
 
   function base() { return Demo.sample(NOW); }
   function run(status, i, pr) {
@@ -25,6 +25,7 @@ import { Demo } from './demo.js';
     return w;
   }
 
+  var idle = function () { return BUILD.idle(); };
   var BUILD = {
     idle: function () {
       var w = base();
@@ -54,6 +55,13 @@ import { Demo } from './demo.js';
       w.commands.recent = [{ id: 'f1', ts: NOW, verb: 'run', repo: 'demo/beta', task: 'catalog-refresh', state: 'refused', message: 'busy' }];
       return w;
     },
+    living: function () {                           // a hand-off 30 s ago (and one 10 minutes ago), and a parcel for an open pull request (spec 23)
+      var w = idle();
+      w.global.handoffs = [{ from: 'demo/beta', to: 'demo/alpha', ts: NOW - 600 }, { from: 'demo/alpha', to: 'demo/beta', ts: NOW - 30 }];
+      w.repos[0].pr = { state: 'open', url: 'https://github.com/demo/alpha/pull/7', number: 7, ts: NOW - 3600 };
+      w.repos[1].pr = { state: 'merged', url: 'https://github.com/demo/beta/pull/2', number: 2, ts: NOW - 7200 };
+      return w;
+    },
     'long-names': function () {
       var w = base(), long = 'a-very-long-repository-name-that-keeps-going-and-going';
       w.repos[0].repo = 'demo/' + long;
@@ -70,7 +78,8 @@ import { Demo } from './demo.js';
     var q = new URLSearchParams(search), name = q.get('scenario'), world = name ? Demo.scenario(name) : null;
     var w = world || Demo.sample(), f = parseFloat(q.get('gpu'));
     if (isFinite(f)) w.global.gpu = { vram_used_mb: Math.round(Math.max(0, Math.min(1, f)) * 16384), vram_total_mb: 16384 };   // ?gpu=0.7 gives the river a level (screenshots)
-    return { world: w, still: q.get('still') === '1' || !!world, q: q,
+    return { world: w, still: q.get('still') === '1' || (!!world && q.get('animate') !== '1'),   // ?animate=1 lets a scenario's clock run (perf and motion checks)
+                  q: q,
              error: name && !world ? 'Unknown scenario "' + name + '". Known: ' + NAMES.join(', ') + '.' : '' };
   };
   // The world for a scenario name, or null when the name is unknown.

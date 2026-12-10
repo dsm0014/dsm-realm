@@ -4,6 +4,8 @@ Rule: a value we cannot prove is None / absent, never a guess. Every reader swal
 `global.source_errors` so the UI can fog the affected part instead of showing stale or invented state."""
 import datetime, json, os, re, time, urllib.parse, urllib.request
 
+from . import living
+
 UNASSIGNED = "unassigned"
 RECENT_PER_REPO = 8
 AUDIT_TAIL_BYTES = 1_000_000
@@ -389,6 +391,8 @@ def build_world(cfg=None, now=None):
 
     modes = maint_modes(catalog)
     for e in audit:
+        if e.get("event") == "handoff":                # between two repositories: not a run of either (spec 23)
+            continue
         r = repo_obj(repo_for_entry(e, task_repo))
         if e.get("event") == "run":
             r["maintainer"] = {"mode": modes.get(r["repo"]), "suspended": None, "last_ts": e.get("ts"), "last_status": e.get("status")}
@@ -420,6 +424,11 @@ def build_world(cfg=None, now=None):
         target = repo_obj(repo)
         if target["running"] is None:
             target["last"] = last
+
+    prs = living.pr_infos([e for e in audit if e.get("event") != "handoff"], lambda e: repo_for_entry(e, task_repo))
+    for name, r in repos.items():
+        r["pr"] = prs.get(name)                      # None: no pull request known
+    hand = living.handoffs(audit, set(repos))
 
     gpu = {"vram_used_mb": None, "vram_total_mb": None}
     if cfg["prom_url"]:
@@ -469,6 +478,7 @@ def build_world(cfg=None, now=None):
             "gpu": gpu,
             "executor": {"alive": executor_alive, "ts": hb},
             "source_errors": errors,
+            "handoffs": hand,
         },
         "repos": sorted(repos.values(), key=lambda r: (r["repo"] == UNASSIGNED, r["repo"])),
         "commands": {"recent": command_log(cfg, now)},

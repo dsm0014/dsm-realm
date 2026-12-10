@@ -33,5 +33,7 @@ export const Tips = (function () {
   }
 
 
-  return { village: village, planStep: planStep, step: step, board: board, maintainer: maintainer, recent: recent };
+  function parcel(p) { return 'Parcel: pull request open (' + clean(p.url, 120) + ') · click to open it in a new tab'; }
+
+  return { parcel: parcel, village: village, planStep: planStep, step: step, board: board, maintainer: maintainer, recent: recent };
 })();
