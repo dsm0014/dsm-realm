@@ -41,6 +41,9 @@ Build order (each is one `/do-spec` run; sizes are guesses):
 
 ## B. App
 
+- [ ] [swarm] **River caption test (S):** add a Node smoke check in the file tests/river_caption.test.js (the only backticked path) that the app passes a caption to the river drawing for a known level (the caption reads "GPU memory 70% (11469 of 16384 MB)") and for an unknown level (the caption reads "GPU memory: unknown"). Read web/app.js and web/scenery.js for the call; do not edit them.
+- [ ] [swarm] **River legend (S):** add a short paragraph to the file docs/operations.md (the only backticked path) saying the river is GPU memory: water fills the bed by VRAM used over total, and it is fogged with the caption "GPU memory: unknown" when Prometheus is unreachable.
+
 - [ ] [needs-owner] **Wire to the live swarm (needs dsm-shai spec 17 rollout):** the realm cannot be run against real state until the dsm-shai Spec 17 (specs/17-deployment-and-release.md) covers the rollout.
   rollout tasks (image, token secret, Prometheus allow rule, executor patch) are done. Then run the live checks in spec 17.
   any real run.
