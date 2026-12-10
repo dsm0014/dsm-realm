@@ -137,6 +137,19 @@ class WorldTests(unittest.TestCase):
         self.assertEqual(w["repos"][-1]["repo"], "unassigned")
         self.assertIsNotNone(w["repos"][-1]["running"])
 
+    def test_unassigned_is_marked_as_not_a_repository(self):
+        self.e.publish_catalog()
+        self.e.make_run("20269999T000000", STEPS)
+        by = {r["repo"]: r for r in self.world()["repos"]}
+        u = by["unassigned"]
+        self.assertEqual(u["kind"], "unassigned")
+        self.assertIsNone(u["allowed"])                      # no allowlist applies: neither allowed nor refused
+        self.assertEqual(u["tasks"], [])
+        for name, r in by.items():
+            if name != "unassigned":
+                self.assertNotIn("kind", r)
+                self.assertIsInstance(r["allowed"], bool)
+
     def test_kill_switches(self):
         os.makedirs(self.e.data + "/maintainer", exist_ok=True)
         open(self.e.data + "/ESTOP", "w").close()

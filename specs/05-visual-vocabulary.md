@@ -21,7 +21,7 @@ Fix the meaning of every picture element once, so art, tooltips, accessibility t
 | Tavern and resting villagers | idle: nothing running for that repo, or the realm halted | villagers sit and drink; asleep when halted | `tavern`, `rester_*` |
 | Town crier and banner | the maintainer: its mode and last pass | banner label is the mode (`observe`, `merge`, `merge-and-run`); colour is the last status; the crier rings when a pass is running | `crier_*`, `banner_*`, `emblem_*` |
 | Scroll | one recent run | colour and stamp: ok (check), failed (cross), capped (hourglass), skipped (dash); a sealed letter beside it when the run opened a PR | `scroll_*`, `sealed_letter` |
-| Gate and portcullis | a repo that is not allowed | closed gate with the portcullis down | `gate_open`, `gate_closed` |
+| Gate and portcullis | a repo that is not allowed (never the `unassigned` runs entry, which is not a repo) | closed gate with the portcullis down | `gate_open`, `gate_closed` |
 | Curfew bell and dimmed map | the realm is halted: paused or a kill switch is set | bell rings, map dims, the reasons are listed in words | `bell`, `bell_waves` |
 | Guard | a repo that is not allowed (with the gate row) | two guards stand at the closed gate | `guard_*` |
 | Executor offline | the executor's heartbeat is older than 30 s | not a picture element: a text badge "executor offline" in the header, and every command button disabled with that reason | none |

@@ -19,6 +19,9 @@ export function repos(state) {
     return rp && r.repo === rp.repo ? Object.assign({}, r, { running: Replay.runningAt(rp.detail, rp.t) }) : pv && r.repo === pv.repo ? Object.assign({}, r, { ghost: pv.plan }) : r;
   }) : list;
 }
+// The pseudo-repo of runs that belong to no repository (server marks it kind: "unassigned"): never a village on the map.
+export function isUnassigned(rep) { return !!rep && rep.kind === 'unassigned'; }
+export function mapRepos(state) { return repos(state).filter(function (r) { return !isUnassigned(r); }); }
 export function findRepo(state, name) {
   var list = repos(state);
   for (var i = 0; i < list.length; i++) if (list[i].repo === name) return list[i];
@@ -31,6 +34,7 @@ export function haikuLeft(world) {
   return used === null || cap === null ? null : Math.max(0, cap - used);
 }
 export function statusWord(rep) {
+  if (isUnassigned(rep)) return 'runs, no repository';
   if (rep.allowed === false) return 'refused';
   if (rep.running === undefined) return 'unknown';
   return rep.running === null ? 'idle' : 'running';

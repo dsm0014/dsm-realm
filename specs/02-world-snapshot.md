@@ -14,7 +14,7 @@ Define the one JSON document the picture is drawn from, where each field comes f
 
 **Snapshot** (`GET /api/world`, and SSE event `world`)
 - `global`: `paused`, `kill_switches`, `haiku` (`used_today`, `daily_cap`), `local_slots`, `haiku_slots`, `gpu`, `executor` (`alive`, `ts`), `source_errors`.
-- `repos[]`, one per repository in the catalog, plus the pseudo-repo `unassigned` for runs that cannot be attributed: `repo`, `allowed`, `maintainer`, `running`, `recent`, `tasks`.
+- `repos[]`, one per repository in the catalog, plus the pseudo-repo `unassigned` for runs that cannot be attributed: `repo`, `allowed`, `maintainer`, `running`, `recent`, `tasks`. The `unassigned` entry is not a repository: it carries `"kind": "unassigned"` and `"allowed": null` (no allowlist applies), and no other entry has `kind`.
 - `commands.recent`: the latest commands and their results, oldest first.
 - `repos[].recent` is ordered oldest first, newest last.
 
@@ -37,7 +37,7 @@ Define the one JSON document the picture is drawn from, where each field comes f
 - [x] Recent runs map to repos and are ordered newest last (`test_recent_maps_task_to_repo_and_orders_newest_last`).
 - [x] Running runs, step inference and the slot caps (`test_running_run_and_slot_caps`, `test_cap_never_exceeded_with_many_ready_steps`).
 - [x] Finished, stale and plan-less runs are not shown as running (`test_finished_stale_and_planless_runs_are_not_running`).
-- [x] Unattributable runs go to `unassigned` (`test_unattributable_run_goes_to_unassigned`).
+- [x] Unattributable runs go to `unassigned` (`test_unattributable_run_goes_to_unassigned`), marked `kind: "unassigned"` with `allowed: null` (`test_unassigned_is_marked_as_not_a_repository`).
 - [x] Kill switches and the pause flag are reported (`test_kill_switches`).
 - [x] The Haiku gauge reads the counter and a missing file is zero used (`test_haiku_gauge_and_missing_file_is_zero`).
 - [x] An unreachable Prometheus is unknown plus an entry in `source_errors`, not an error (`test_prometheus_down_is_unknown_not_error`).

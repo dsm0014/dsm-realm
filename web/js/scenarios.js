@@ -6,7 +6,7 @@ import { Demo } from './demo.js';
   'use strict';
 
   var NOW = 1790000000;
-  var NAMES = ['idle', 'running', 'halted', 'kill-switch', 'executor-offline', 'unknown', 'many', 'fleet', 'failures', 'long-names', 'living'];
+  var NAMES = ['idle', 'running', 'halted', 'kill-switch', 'executor-offline', 'unknown', 'many', 'fleet', 'failures', 'long-names', 'living', 'unassigned'];
 
   function base() { return Demo.sample(NOW); }
   function run(status, i, pr) {
@@ -60,6 +60,12 @@ import { Demo } from './demo.js';
       w.global.handoffs = [{ from: 'demo/beta', to: 'demo/alpha', ts: NOW - 600 }, { from: 'demo/alpha', to: 'demo/beta', ts: NOW - 30 }];
       w.repos[0].pr = { state: 'open', url: 'https://github.com/demo/alpha/pull/7', number: 7, ts: NOW - 3600 };
       w.repos[1].pr = { state: 'merged', url: 'https://github.com/demo/beta/pull/2', number: 2, ts: NOW - 7200 };
+      return w;
+    },
+    unassigned: function () {                       // runs with no repository: listed, never drawn as a village (the server marks it kind: "unassigned")
+      var w = idle();
+      w.repos.push({ repo: 'unassigned', kind: 'unassigned', allowed: null, maintainer: null, running: null, last: null, tasks: [],
+                     recent: [{ ts: NOW - 86400 * 20, task: 'rehearsal-forced-failure', run_id: 'r20', status: 'failed', reason: 'forced failure', chat_calls: 0, haiku_calls: 0, seconds: 5, dry_run: false, pr_url: null }] });
       return w;
     },
     'long-names': function () {

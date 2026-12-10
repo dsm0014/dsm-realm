@@ -21,6 +21,8 @@ A `repo-work-<owner>-<repo>` task (the swarm's main workload) writes no `plan.js
 A task's repo comes from the catalog (`repo:` in `task.yaml`); a task named `repo-work-<owner>-<repo>` belongs to that repository when it is one of the allowed (`swarm_repos`) ones; audit lines without a repo and an unknown task map to the
 pseudo-repo `unassigned`.
 
+The `unassigned` entry is **not a repository**: it only lists runs that belong to none. The server marks it `"kind": "unassigned"` (no other entry has `kind`) and sets `"allowed": null`, since no allowlist applies to it. The page never draws it as a village (no gate, no guards, no closed or refused look), shows it in the List view and the roster as "Runs with no repository" with no allow state, and offers no command or task for it. Clients must test `kind`, not the name.
+
 ## World snapshot (`GET /api/world`, and SSE event `world`, same JSON)
 
 ```json
@@ -41,6 +43,7 @@ pseudo-repo `unassigned`.
   "repos": [{
     "repo": "dsm0014/dsm-shai",
     "allowed": true,
+    "kind": "unassigned",
     "maintainer": {"mode": "merge-and-run", "suspended": null, "last_ts": 1790000000, "last_status": "ok", "pass_running": false},
     "running": {"task": "swarm-example", "run_id": "...", "started_ts": 1790000000, "dry_run": false,
                 "steps": [{"id": "s0", "title": "summarise a.md", "tag": "normal", "worker": "chat",

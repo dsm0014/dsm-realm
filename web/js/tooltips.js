@@ -7,6 +7,7 @@ export const Tips = (function () {
 
   function village(rep) {
     var run = rep.running;
+    if (rep.kind === 'unassigned') return 'Runs not tied to a repository: not a village, so no allowlist state' + (run ? ' · running ' + txt(run.task) : '');
     var access = rep.allowed === false ? 'refused (not in the allowlist)' : rep.allowed === true ? 'allowed' : 'allowed: unknown';
     var work = run === undefined ? 'run state unknown' : run === null ? 'idle' : 'running ' + txt(run.task);
     return rep.repo + ' · ' + access + ' · ' + work;

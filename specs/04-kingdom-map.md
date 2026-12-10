@@ -12,6 +12,7 @@ Specify the map screen: where villages and shared stations sit, what can be sele
 - One canvas (`#map`) in a stage that scales to its width. Logical size 1000 x 700 map units; a village is 200 x 150 units.
 - One village per repository. The first 8 repositories stand on an ellipse (centre 500, 340; radii 370 and 215), the first at the top, in the order of the snapshot. Further repositories are hamlet houses, 78 x 30 units, twelve to a row, rows stacked upward from y = 664 with a shared lane road above the top row. Each extra row shrinks the ring (and from two rows its villages are drawn at 0.85) so nothing overlaps. The layout is `web/layout.js`.
 - Shared stations sit in the middle: the mill (local model slots and GPU), the granary (Haiku daily cap) and the river across the map (GPU memory). Dashed roads join each village to the mill and granary.
+- The `unassigned` entry (`kind: "unassigned"`, runs that belong to no repository) is not a village: it is never drawn on the map and never closed, refused or allowed. It stays in the roster ("runs, no repository"), the List view ("Runs with no repository") and the details panel (recent runs only, no gate, task picker or command button; `tests/test_unassigned.py`).
 - A village that is not `allowed` is drawn closed (the portcullis, no fields); unknown data is fogged (spec 05).
 - The animation clock redraws every frame while the page is visible and the realm is not halted; a halted realm draws still frames, and a hidden tab draws nothing (spec 20).
 
