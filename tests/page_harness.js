@@ -52,7 +52,7 @@ async function loadPage(opts = {}) {
   }
   const page = { net: { world: opts.world || null, session: { commands_enabled: true }, fail: false }, calls, els, ES };
   globalThis.document = doc;
-  globalThis.window = { location: { search: opts.search || '' }, devicePixelRatio: 1, addEventListener() {}, console, confirm: () => true };
+  globalThis.window = { location: { search: opts.search || '' }, devicePixelRatio: 1, addEventListener() {}, requestAnimationFrame: () => 1, cancelAnimationFrame() {}, console, confirm: () => true };
   if (!opts.noES) { globalThis.window.EventSource = ES; globalThis.EventSource = ES; }
   globalThis.performance = { now: () => 0 };
   globalThis.requestAnimationFrame = () => 1;

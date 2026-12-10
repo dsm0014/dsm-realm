@@ -66,7 +66,7 @@ class VillageLayoutTests(unittest.TestCase):
         for name, opts in SCENES.items():
             rs = rects(boxes(opts), atlas)
             cells = sum(1 for x in range(200) for y in range(150) if any(r[2] <= x < r[2] + r[4] and r[3] <= y < r[3] + r[5] for r in rs))
-            self.assertGreaterEqual(cells / 30000.0, floor[name], "%s: only %.0f%% of the village is used" % (name, cells / 300.0))
+            self.assertGreaterEqual(cells / 30000.0, floor.get(name, 0.3), "%s: only %.0f%% of the village is used" % (name, cells / 300.0))
             by = {}
             for g, k, x, y, w, h in rs:
                 by.setdefault(g, {})[k] = (x, y, w, h)
