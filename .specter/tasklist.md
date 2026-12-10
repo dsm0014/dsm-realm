@@ -13,7 +13,6 @@ All 23 specs are DONE and realm 0.2.1 runs in the cluster, deployed by Flux from
 
 The README and the development guide:
 
-- [ ] [swarm] **Development merge rules (XS, after Development layout):** edit `docs/development.md`: add two rules at the end of the numbered list under "## Rules", numbered 7 and 8, and change nothing else. "7. **Keep web/js/main.js small**: it is close to its 24000-character limit, so new code goes in a new module." "8. **Merge pull requests that touch web/js/main.js or the visual baselines one at a time**: merge origin/main into the branch, resolve conflicts in the baseline PNG files by taking the main side, re-render with make visual, look at the renders, and only then refresh the baselines with make visual-update." In the text you add, put file names, paths, commands and URL parameters in backticks, as the rest of the file does.
 
 ## N. Needs you
 

@@ -27,3 +27,5 @@ make demo
 4. **The picture never asserts state**: The harness cannot prove unknown state; it is shown as fog.
 5. **The app works with no art**: Functionality must remain intact without visual assets.
 6. **New behaviour needs an offline test**: All new features require corresponding offline tests.
+7. **Keep `web/js/main.js` small**: it is close to its 24000-character limit, so new code goes in a new module.
+8. **Merge pull requests that touch `web/js/main.js` or the visual baselines one at a time**: merge `origin/main` into the branch, resolve conflicts in the baseline PNG files by taking the main side, re-render with `make visual`, look at the renders, and only then refresh the baselines with `make visual-update`.
