@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Make the realm usable on a phone and on the browsers the owner uses, so the picture can be checked from anywhere on the LAN or through a port-forward.
+Make the realm usable on a phone and in Chrome, the only supported browser, so the picture can be checked from anywhere on the LAN or through a port-forward.
 
 ## Behavior
 
@@ -19,7 +19,7 @@ Make the realm usable on a phone and on the browsers the owner uses, so the pict
 - The canvas is drawn at the device pixel ratio (up to 3) so sprites stay sharp.
 
 **Browsers**
-- Current and previous major versions of Chrome, Edge, Firefox and Safari (macOS and iOS). Features used: `fetch`, `Promise`, `EventSource` (polling is the fallback), `ResizeObserver` (the window resize event is the fallback), `URLSearchParams`, Canvas 2D with `imageSmoothingQuality`. No other feature is used without a fallback.
+- Only Chrome is supported, and only on one machine: the owner's Windows PC, driven from WSL (owner decision, 2026-12-09). Firefox, Safari, Edge and iOS are out of scope and not tested. Features used: `fetch`, `Promise`, `EventSource` (polling is the fallback), `ResizeObserver` (the window resize event is the fallback), `URLSearchParams`, Canvas 2D with `imageSmoothingQuality`. No other feature is used without a fallback.
 - The page works with the atlas missing and with JavaScript errors in optional features (scenery, effects) isolated so the map still draws.
 
 ## Acceptance Criteria
@@ -28,6 +28,6 @@ Make the realm usable on a phone and on the browsers the owner uses, so the pict
 - [x] At 360, 390, 768 and 1920 px wide the page does not scroll horizontally and every control is at least 44 x 44 px below 761 px (`tools/layout_check.py`, `make layout`: loads the demo in an iframe of each width in real Chrome and measures every visible button, chip, input and select; all four widths pass; it was shown to fail, naming the controls, with the 44 px rule removed; on desktop widths the controls keep their smaller mouse size, which is how this criterion is read). Between 761 and 1100 px the panel sits under the map so the map keeps the full width.
 - [ ] Pinch-zoom, pan, double-tap-to-zoom and "Fit" work with pointer events (done: `tests/test_input.py` covers Ctrl+wheel, pinch, drag-pan with click suppression, double tap, Fit, limits 1x to 4x and hit-testing under zoom, and a zoomed phone-width screenshot looks right; open: the manual check on a phone). Plain wheel still scrolls the page; the map's `touch-action` is `pan-y` at Fit and `none` when zoomed.
 - [x] Hit regions are padded to 44 px for pointing at every zoom level (`hitAt` in `web/input.js`: when nothing is exactly under the pointer, the nearest clickable region within 44 CSS pixels of its centre answers; exact hits win; checked in `tests/test_input.py`).
-- [ ] Firefox and Safari (macOS and iOS) show the map, the panel and the log; the owner records the versions checked here.
+- [x] Chrome is the only supported browser, on the owner's PC (owner decision 2026-12-09; the Firefox, Safari and iOS criterion is withdrawn, not met). The Chrome checks above are the evidence.
 - [ ] With `EventSource` or `ResizeObserver` removed (a test stub), the page falls back to polling and to the resize event.
 - [x] An exception thrown by scenery or effects code leaves the status picture drawn (roads and effects run inside `safely()` in `web/app.js`; `background`, `ground`, `road` and `drawProps` are guarded in `web/scenery.js`; `tests/test_scenery_guard.py` throws inside them under Node. The river carries the water level, so it is not guarded).
